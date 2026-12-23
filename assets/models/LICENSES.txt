@@ -1,0 +1,71 @@
+DARK HOUSE — modèles 3D tiers (uniquement les modèles placés dans la maison)
+Sources officielles, téléchargées le 2026-12-21. Aucun script téléchargé.
+
+=== KayKit Furniture Bits 1.0 — Kay Lousberg ===
+Source : https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0
+Page créateur : https://kaylousberg.itch.io/furniture-bits
+Texture atlas réduite (512px) et reteintée nuit chaude pour DARK HOUSE.
+
+	
+
+	KayKit : Furniture Bits (1.0)
+
+	Created/distributed by Kay Lousberg (www.kaylousberg.com)
+	Creation date: 08/09/2023 09:00
+
+			------------------------------
+
+	License: (Creative Commons Zero, CC0)
+	http://creativecommons.org/publicdomain/zero/1.0/
+
+	This content is free to use in personal, educational and commercial projects.
+
+	Support me by crediting Kay Lousberg, www.kaylousberg.com (this is not mandatory)
+
+			------------------------------
+
+	This asset pack is here thanks to all the wonderful people who support KayKit on Patreon and those who buy our EXTRA or SOURCE packs on itch.io.
+
+	And a big, special thank you to my Super Supporters:
+
+	- Brian McBarron
+	- Silva
+
+
+
+			------------------------------
+
+
+	Patreon:  http://patreon.com/kaylousberg
+
+	Follow on Twitter for updates:
+	http://twitter.com/KayLousberg
+
+=== Kenney Furniture Kit 2.0 — Kenney ===
+Source : https://kenney.nl/assets/furniture-kit
+Archive officielle kenney_furniture-kit.zip, SHA-256 e67652d0932cee41683f74711c03d3e192a2af9979ef8e6b237711f5482d46b0
+
+	
+
+	Furniture Kit (2.0)
+
+	Created/distributed by Kenney (www.kenney.nl)
+	Creation date: 20-10-2018 16:21
+
+			------------------------------
+
+	License: (Creative Commons Zero, CC0)
+	http://creativecommons.org/publicdomain/zero/1.0/
+
+	This content is free to use in personal, educational and commercial projects.
+
+	Support us by crediting Kenney or www.kenney.nl (this is not mandatory)
+
+			------------------------------
+
+	Donate:   http://support.kenney.nl
+	Request:  http://request.kenney.nl
+	Patreon:  http://patreon.com/kenney/
+
+	Follow on Twitter for updates:
+	http://twitter.com/KenneyNL
