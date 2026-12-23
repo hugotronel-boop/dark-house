@@ -55,7 +55,7 @@ test('soin personnel annulable, trois impacts, clé unique, caméra et libérati
   act(s,1,'heal');step(s,2);step(s,.03,{x:1,mode:'stand'});assert(!t.heal&&t.med&&t.hits===1);
   act(s,1,'heal');step(s,4.99);assert(t.med);step(s,.02);assert(!t.med&&!t.hits);
   const k=s.items.find(q=>q.type==='key');k.x=t.x;k.z=t.z+.3;use(s,1);assert(t.key);
-  const last=s.lastKey;t.med=1;t.batteryStock=2;shoot(s,3);
+  const last=s.lastKey;t.med=1;t.batteryStock=2;act(s,1,'lamp');shoot(s,3);
   assert(t.jailed&&!t.med&&!t.batteryStock&&!t.key&&t.lamp);assert.notEqual(s.lastKey,last);
   assert.equal(s.items.filter(q=>q.type==='key').length,1);
   act(s,1,'cam',{index:3});assert.equal(t.cam,3);act(s,2,'cam',{index:0});assert.equal(u.cam,-1);
@@ -75,7 +75,9 @@ test('fatigue pendant dix secondes, batterie, barillet, cartouche, micro',()=>{
   const s=match(),[a,t]=s.players;
   for(let i=0;i<66;i++)step(s,.1,{run:true,x:i%2?1:-1});
   assert(t.tired);step(s,9);assert(t.tired);step(s,1);assert(!t.tired);
-  const charge=t.battery;act(s,1,'lamp');step(s,20);assert.equal(charge,t.battery);
+  assert(s.players.every(p=>!p.lamp&&p.battery===100));
+  act(s,0,'lamp');act(s,1,'lamp');step(s,2);
+  const charge=t.battery;assert(charge<100);act(s,1,'lamp');step(s,20);assert.equal(charge,t.battery);
   t.batteryStock=1;act(s,1,'battery');assert(t.lamp&&t.battery===100);
   act(s,1,'mic',{level:.1});assert(!t.flash);act(s,1,'mic',{level:.51});assert.equal(t.flash,1);step(s,1);assert(!t.flash);
   shoot(s);a.ammo=1;act(s,0,'reload');assert.equal(a.rounds,5);step(s,.6);assert.equal(a.rounds,6);
@@ -187,6 +189,7 @@ test('deux onglets sans liaison ICE échangent une vraie trame locale, puis se s
   await until(()=>b.connected);
   assert.equal(a.s.players.length,2);assert.equal(a.tabs.size,1);
   assert(a.start(1,300));await until(()=>b.s.phase==='play');
+  assert(!b.me.lamp);b.act({type:'lamp'});await until(()=>a.member(b.id).lamp);
   b.act({type:'lamp'});await until(()=>!a.member(b.id).lamp);
   b.stop(true);await until(()=>a.s.phase==='results');
   assert.equal(a.s.winner,'hunters');assert.equal(a.tabs.size,0)

@@ -2,6 +2,9 @@
 
 [Ouvrir le jeu](https://hugotronel-boop.github.io/dark-house/)
 
+Le clair de lune passe par les fenêtres. Les luminaires, les écrans et la cheminée restent éteints.
+En visite comme en partie, tu démarres dans le noir. Appuie sur **Lampe** pour allumer ou éteindre ta torche.
+
 ## Partie entre amis
 
 Choisis **Jouer entre amis**, saisis ton pseudo et crée un salon. Les autres

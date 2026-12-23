@@ -30,13 +30,13 @@ function join(s,id,name,dye){
 }
 function init(p){
   Object.assign(p,{hunter:false,jailed:false,hits:0,mode:'stand',hiding:-1,cam:-1,pitch:0,yaw:Math.PI,
-    speed:0,stamina:1,tired:false,step:0,battery:100,lamp:true,med:1,batteryStock:0,key:false,
+    speed:0,stamina:1,tired:false,step:0,battery:100,lamp:false,med:1,batteryStock:0,key:false,
     ammo:0,drum:0,rounds:0,heal:0,reload:0,swap:false,cool:0,slow:0,phrase:0,noise:0,
     flash:0,power:0,shots:0,tags:0,captures:0,rescues:0,loot:0,ack:0})
 }
 function spawn(p,xy){[p.x,p.z]=xy;p.pitch=0;p.yaw=Math.PI;p.speed=0;p.hiding=-1;p.cam=-1;p.mode='stand'}
 function arm(p,i){
-  spawn(p,guards[i%3]);p.hunter=true;p.jailed=false;p.hits=0;p.lamp=true;p.battery=100;
+  spawn(p,guards[i%3]);p.hunter=true;p.jailed=false;p.hits=0;p.lamp=false;p.battery=100;
   p.tired=false;p.stamina=1;p.rounds=6;p.key=false;p.batteryStock=0;p.med=0;p.slow=p.heal=0;
   p.yaw=i===0?0:Math.PI
 }

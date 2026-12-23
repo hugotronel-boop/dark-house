@@ -20,6 +20,7 @@ class HouseCanvas{
     this.img=this.ctx.createImageData(w,h);
     this.pixels=new Uint32Array(this.img.data.buffer);
     this.depth=new Float32Array(w*h)
+    this.surface=new Uint8Array(w*h)
   }
   texture(map){
     if(!map?.image?.width)return null;
@@ -39,20 +40,20 @@ class HouseCanvas{
     const proj=camera.projectionMatrix.elements;
     this.fx=this.w*.5*proj[0];this.fy=this.h*.5*proj[5];
     this.cx=this.w*.5*(1+proj[12]);this.cy=this.h*.5*(1-proj[13]);
-    this.depth.fill(0);this.pixels.fill(0xff100b09);
+    this.depth.fill(0);this.surface.fill(0);this.pixels.fill(0xff090503);
     this.vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
     this.frustum.setFromProjectionMatrix(this.vp);
     const glowing=[],lights=[];this.light=0;this.dark=false;
     scene.traverseVisible(o=>{
       if(o.isSprite&&o.material.opacity>.15)lights.push(o);
       if(o.isHemisphereLight)this.dark=o.intensity<.35;
-      if(o.isSpotLight&&o.castShadow)this.light=o.intensity;
+      if(o.isSpotLight&&o.castShadow&&!o.userData.cctv)this.light=o.intensity;
       if(!o.isMesh||!o.material.color||!o.material.visible||o.material.opacity<.14)return;
       if(o.frustumCulled&&!o.isInstancedMesh&&!this.frustum.intersectsObject(o))return;
       if(o.material.depthTest===false)glowing.push(o);
       else this.mesh(o,camera)
     });
-    this.shade();
+    this.shade(camera.matrixWorld.elements,scene.userData.moonPool);
     if(!this.ortho)for(const o of lights)this.halo(o,camera);
     for(const g of glowing)this.mesh(g,camera);
     this.ctx.putImageData(this.img,0,0)
@@ -60,7 +61,8 @@ class HouseCanvas{
   mesh(o,camera){
     const geom=o.geometry,mat=o.material,pos=geom.attributes.position,uv=geom.attributes.uv,
       attr=mat.vertexColors&&geom.attributes.color,idx=geom.index?.array,
-      tex=uv&&this.texture(mat.map),c=mat.color,tint=mat.emissive,glow=mat.emissiveIntensity||0;
+      tex=uv&&this.texture(mat.map),c=mat.color,tint=mat.emissive,glow=mat.emissiveMap?0:mat.emissiveIntensity||0;
+    this.kind=o.userData.nightSky?1:mat.lightMap?2:glow&&tint?.getHex()?3:0;
     const count=o.isInstancedMesh?o.count:1;
     this.overlay=mat.depthTest===false;
     if(this.vertex.length<pos.count*3)this.vertex=new Float32Array(pos.count*3);
@@ -88,7 +90,7 @@ class HouseCanvas{
         const facing=this.ortho?nz:nz*z-nx*x-ny*y;
         if(facing<=0&&mat.side===THREE.FrontSide)continue;
         const normal=Math.sqrt(nx*nx+ny*ny+nz*nz)||1;
-        const factor=(.36+.84*Math.max(0,(-.36*nx+.61*ny+.71*nz)/normal))*(this.overlay?mat.opacity:1);
+        const factor=this.kind===1?.55:(.36+.84*Math.max(0,(-.36*nx+.61*ny+.71*nz)/normal))*(this.overlay?mat.opacity:1);
         let r=c.r,g=c.g,b=c.b;
         if(attr){r*=attr.getX(ia);g*=attr.getY(ia);b*=attr.getZ(ia)}
         if(tex){
@@ -135,7 +137,7 @@ class HouseCanvas{
       for(let X=left;X<=right;X++,i++,A+=stepA,B+=stepB){
         if(A<0||B<0||A+B>1)continue;
         const depth=z+q*A+d*B;
-        if(depth>this.depth[i]||this.overlay){this.depth[i]=depth;this.pixels[i]=col}
+        if(depth>this.depth[i]||this.overlay){this.depth[i]=depth;this.pixels[i]=col;this.surface[i]=this.kind}
       }
     }
   }
@@ -157,19 +159,26 @@ class HouseCanvas{
       }
     }
   }
-  shade(){
+  shade(m,pool){
     if(this.ortho)return;
     const power=Math.min(1.6,this.light/19);
     for(let y=0,i=0;y<this.h;y++){
-      const dy=((y-this.cy)/this.fy)**2;
+      const v=(this.cy-y)/this.fy,dy=v*v;
       for(let x=0;x<this.w;x++,i++){
-        const inv=this.depth[i];if(!inv)continue;
+        const inv=this.depth[i],kind=this.surface[i];if(!inv||kind===1||kind===3)continue;
         const dist=1/inv,col=this.pixels[i];
-        const beam=power*Math.max(0,1-2.55*(dy+((x-this.cx)/this.fx)**2))**2*Math.max(0,1-dist/8);
-        const amb=(this.dark?.19:.78)/(1+dist*dist*.006);
-        const r=Math.min(255,(col&255)*(amb+1.35*beam));
-        const g=Math.min(255,(col>>8&255)*(amb+1.12*beam));
-        const b=Math.min(255,(col>>16&255)*(amb*1.14+.92*beam)+3);
+        const u=(x-this.cx)/this.fx;
+        const beam=power*Math.max(0,1-2.55*(dy+u*u))**2*Math.max(0,1-dist/8);
+        let moon=0;
+        if(kind===2&&pool){
+          const wx=m[12]+dist*(u*m[0]+v*m[4]-m[8]),wz=m[14]+dist*(u*m[2]+v*m[6]-m[10]);
+          const px=Math.floor((wx+18)*pool.width/36),pz=Math.floor((wz+13)*pool.height/26);
+          if(px>=0&&pz>=0&&px<pool.width&&pz<pool.height)moon=pool.data[4*(pz*pool.width+px)+2]/255
+        }
+        const amb=(this.dark?.135:.78)/(1+dist*dist*.006);
+        const r=Math.min(255,(col&255)*(.68*amb+.29*moon+1.35*beam));
+        const g=Math.min(255,(col>>8&255)*(.91*amb+.44*moon+1.12*beam));
+        const b=Math.min(255,(col>>16&255)*(amb*1.32+.67*moon+.92*beam)+2);
         this.pixels[i]=0xff000000|(b<<16)|(g<<8)|r
       }
     }

@@ -19,10 +19,22 @@ global.fetch=async req=>new Response(fs.readFileSync(require('node:path').join(_
 
 const html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
 const src=html.split('<script>')[1].split('</script>')[0]
-  .replace('resetGame();\nH.x=', 'window.db={prepareHouse,state,actors,setRoom:r=>room=r,drawOnline,camDots,scene,roomAt,models:()=>modelsReady};resetGame();\nH.x=')
+  .replace('resetGame();\nH.x=', 'window.db={prepareHouse,state,actors,setRoom:r=>room=r,drawOnline,camDots,scene,roomAt,models:()=>modelsReady,P,G,doors,playerSpot,playerCone,startVisitNow,startGameNow,toggleLamp,rebuildLayoutMeshes};resetGame();\nH.x=')
   .replace('setTimeout(__dhInit,30);','__dhInit();');
 require('node:vm').runInThisContext(src);
 const M=DarkMatch;
+function night(){
+  const lit=[],windows=[];
+  db.scene.traverseVisible(o=>{
+    if(o.userData.nightSky){windows.push(o);return}
+    if((o.isSpotLight||o.isPointLight)&&o.intensity>0)lit.push(o.type);
+    if(o.material?.emissive?.getHex()&&o.material.emissiveIntensity>0)lit.push(o.type);
+    if(o.isSprite&&o.material.opacity>0&&o.material.color.getHex()!==0x6f9be0)lit.push('halo')
+  });
+  assert.equal(windows.length,6);assert.deepEqual(lit,[]);
+  assert(!db.playerCone.visible&&!db.P.lamp);
+  assert(db.doors.every(d=>!d.glowMat.opacity))
+}
 for(const map of [0,1])test(M.maps[map]+' · huit joueurs, collisions, objets, vues et résultats',async()=>{
  for(let i=0;i<100&&!db.models();i++)await new Promise(r=>setTimeout(r,25));
  assert(db.models());
@@ -31,6 +43,7 @@ for(const map of [0,1])test(M.maps[map]+' · huit joueurs, collisions, objets, v
  const host={id:0,s,lead:true,me:s.players[0],member:id=>s.players.find(p=>p.id===id),
    act:a=>M.action(s,w,host.id,a),peers:new Map()};
  db.setRoom(host);M.start(s,w,1,300,map);db.state(s);frame();
+ night();
  if(typeof els.err.textContent==='string')throw Error(els.err.textContent);
  assert.equal(db.actors.size,7);assert(w.hides.length>=14);assert(w.clutter.length>0);
  const blocked=(x,z,jailed=false)=>M.floorBlocked(s,w,{jailed},x,z,'stand');
@@ -66,6 +79,7 @@ for(const map of [0,1])test(M.maps[map]+' · huit joueurs, collisions, objets, v
  db.scene.updateMatrixWorld(true);db.scene.traverse(o=>assert(o.matrixWorld.elements.every(Number.isFinite)));
  host.me=free;host.id=1;free.hiding=0;db.state(s);db.drawOnline(.05,3);
  M.tick(s,w,new Map(),305);db.state(s);frame();db.setRoom(null);
+ night();
  assert.equal(db.actors.size,0);
  if(typeof els.err.textContent==='string')throw Error(els.err.textContent)
 });
@@ -76,4 +90,29 @@ test('rendu de secours · tampons de couleur et de profondeur',()=>{
   canvas.texture=()=>null;canvas.setSize(400,220);
   canvas.render(db.scene,db.scene.children.find(o=>o.isPerspectiveCamera));
   assert(new Set(canvas.pixels).size>50);assert(canvas.depth.some(x=>x>0))
+});
+
+test('nuit · visite, mobilier rechargé, lampe manuelle et nouvelle partie solo',()=>{
+  db.startVisitNow();frame();night();
+  db.rebuildLayoutMeshes();frame();night();
+  const canvas=new HouseCanvas(),camera=db.scene.children.find(o=>o.isPerspectiveCamera);
+  canvas.ctx.createImageData=(w,h)=>({data:new Uint8ClampedArray(w*h*4)});
+  canvas.texture=()=>null;canvas.setSize(400,220);
+  const brightness=()=>{
+    canvas.prev=0;canvas.render(db.scene,camera);
+    // Mesurer le faisceau au centre de l’image, sans les bords hors du cône.
+    let sum=0;
+    for(let y=60;y<160;y++)for(let x=150;x<250;x++){
+      const c=canvas.pixels[y*400+x];
+      sum+=(c&255)+(c>>8&255)+(c>>16&255)
+    }
+    return sum/30000
+  };
+  const dark=brightness();assert(dark<26);
+  db.toggleLamp();frame();assert(db.playerSpot.intensity>0&&db.playerCone.visible);
+  assert(brightness()>dark*1.5);
+  db.toggleLamp();frame();night();assert(Math.abs(brightness()-dark)<1);
+  db.toggleLamp();frame();db.startGameNow();frame();night();
+  const pool=db.scene.userData.moonPool;
+  assert(pool.data.some((v,i)=>i%4===2&&v>50))
 });
