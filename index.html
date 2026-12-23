@@ -512,7 +512,7 @@ var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduc
 var AC=null,soundOn=true,master=null;
 var sfxBuffers={};
 function loadSfx(){
-  ['step','door','shot','reload'].forEach(function(name){
+  ['step','door','shot','reload','creak','click','impact','breath','break','drop','rustle','heartbeat'].forEach(function(name){
     fetch('assets/sfx-'+name+'.mp3').then(function(r){if(!r.ok)throw Error('audio');return r.arrayBuffer()})
       .then(function(b){return AC.decodeAudioData(b)}).then(function(b){sfxBuffers[name]=b}).catch(function(){})
   })
@@ -544,17 +544,17 @@ function sndStep(surface,vol,pan){if(sample('step',vol*(surface==='carpet'?.65:1
   else if(surface==='tile')playNoise(.07,1800,'bandpass',vol*.8,pan);
   else if(surface==='concrete')playNoise(.08,700,'lowpass',vol*.7,pan);
   else playNoise(.09,500,'lowpass',vol*.8,pan)}
-function sndCreak(loud,pan,vol){var f=rand(300,520);playTone(f,f*rand(1.4,2),loud?.55:.3,'sawtooth',(loud?.16:.07)*vol,pan);
+function sndCreak(loud,pan,vol){if(sample('creak',vol*(loud?.55:.28),pan,loud?.9:1.08))return;var f=rand(300,520);playTone(f,f*rand(1.4,2),loud?.55:.3,'sawtooth',(loud?.16:.07)*vol,pan);
   playTone(f*2.03,f*2.7,loud?.4:.22,'triangle',(loud?.08:.035)*vol,pan)}
 function sndDoor(pan,vol){if(sample('door',vol*.55,pan))return;playNoise(.16,400,'lowpass',.25*vol,pan)}
 function sndShot(x,z){var pv=panVol(x,z,34),v=Math.max(.12,pv.vol);
   if(sample('shot',v*.85,pv.pan))return;playNoise(.32,3200,'lowpass',.95*v,pv.pan);playNoise(.14,600,'lowpass',.8*v,pv.pan);
   playTone(140,45,.25,'sine',.7*v,pv.pan)}
-function sndClick(vol,pan){playNoise(.045,2600,'highpass',vol||.18,pan)}
-function sndPickup(){playTone(660,990,.12,'triangle',.16);setTimeout(function(){playTone(990,1320,.1,'triangle',.12)},70)}
-function sndKey(){playTone(1560,1560,.14,'sine',.14);setTimeout(function(){playTone(2090,2090,.2,'sine',.12)},110)}
-function sndHit(){playNoise(.2,300,'lowpass',.7);playTone(110,55,.3,'sine',.6)}
-function sndBreath(hard){playNoise(hard?.5:.32,900,'bandpass',hard?.16:.07)}
+function sndClick(vol,pan){if(sample('click',vol||.18,pan))return;playNoise(.045,2600,'highpass',vol||.18,pan)}
+function sndPickup(){}
+function sndKey(){}
+function sndHit(){if(sample('impact',.75))return;playNoise(.2,300,'lowpass',.7);playTone(110,55,.3,'sine',.6)}
+function sndBreath(hard){if(sample('breath',hard?.28:.12,0,hard?1:.92))return;playNoise(hard?.5:.32,900,'bandpass',hard?.16:.07)}
 async function sndVoice(x,z,index=0){
   if(!soundOn||!AC||multi)return;
   loadLines();const buffer=await voiceBuffer;
@@ -564,7 +564,7 @@ async function sndVoice(x,z,index=0){
   voice.pan.setPosition(pv.pan,0,-Math.sqrt(Math.max(0,1-pv.pan*pv.pan)));
   source.onended=()=>releaseVoice(voice);playSlice(source,index)
 }
-function sndHeartbeat(vol){playTone(58,40,.14,'sine',vol);setTimeout(function(){playTone(52,38,.12,'sine',vol*.7)},170)}
+function sndHeartbeat(vol){if(sample('heartbeat',vol))return;playTone(58,40,.14,'sine',vol);setTimeout(function(){playTone(52,38,.12,'sine',vol*.7)},170)}
 function vibrate(ms){if(haptics&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}}
 
 /* ================= SCÈNE ================= */
@@ -1204,7 +1204,7 @@ function door(x,z,orient,name){ /* orient 'v': mur vertical (x const), charnièr
 openings.forEach(function(a){door(a[0],a[1],a[2],a[3])});
 function setDoor(d,open,byHunter){if(d.open===open)return;d.open=open;d.target=open?-1.85:0;
   var pv=panVol(d.x,d.z,26);var loud=Math.random()<.25;
-  sndDoor(pv.pan,Math.max(.15,pv.vol));if(loud||Math.random()<.6)sndCreak(loud,pv.pan,Math.max(.2,pv.vol));
+  sndDoor(pv.pan,Math.max(.15,pv.vol));if(!sfxBuffers.door&&(loud||Math.random()<.6))sndCreak(loud,pv.pan,Math.max(.2,pv.vol));
   if(!byHunter)noiseEvent(d.x,d.z,loud?13:7.5,loud?'La porte grince fort !':'');
   else if(pv.d<16&&loud){toast('Une porte grince quelque part…');hunterReveal=Math.max(hunterReveal,.9)}}
 
@@ -2758,7 +2758,7 @@ function nearestInteract(){
   var gd=Math.hypot(P.x-13.5,P.z-9.7);
   if(gd<2.1&&(!best||gd<bd)&&P.z>8&&G.visit)best={label:prison.open?'Fermer la cellule':'Ouvrir la cellule',
     fn:function(){prison.open=!prison.open;prison.target=prison.open?1.9:0;
-      playNoise(.35,350,'lowpass',.35);sndClick(.25);
+      if(!sample('reload',.35))sndClick(.25);
       toast(prison.open?'Cellule ouverte — entre visiter.':'Cellule refermée.')}};
   else if(gd<2.1&&(!best||gd<bd)&&P.z>8&&!prison.open)best={label:P.hasKey?'Ouvrir la cellule avec la clé':'Cellule verrouillée — il faut la clé',
     fn:function(){if(P.hasKey)freePrisoners();else{toast('Verrouillée. La clé unique est quelque part dans la maison.');sndClick(.3)}}};
@@ -2774,9 +2774,9 @@ function enterHide(hs){P.hidden=hs;P.x=hs.x;P.z=hs.z;P.yaw=hs.yaw;P.pitch=0;inpu
   $('hideVeil').className=hs.veil||'sofa';
   sndNoiseLocal();toast(G.visit?'Caché : '+hs.name+'. Vision limitée.':'Caché : '+hs.name+'. Vision limitée, reste silencieux.');refreshHUD()}
 function exitHide(){var hs=P.hidden;P.hidden=null;P.x=hs.ix;P.z=hs.iz;$('hideVeil').className='';sndNoiseLocal();refreshHUD()}
-function sndNoiseLocal(){playNoise(.14,500,'lowpass',.18);noiseEvent(P.x,P.z,4.5,'')}
+function sndNoiseLocal(){if(!sample('rustle',.25))playNoise(.14,500,'lowpass',.18);noiseEvent(P.x,P.z,4.5,'')}
 function freePrisoners(){prison.open=true;prison.target=1.9;P.hasKey=false;G.freed=2;
-  sndKey();setTimeout(function(){playNoise(.4,350,'lowpass',.4)},200);
+  if(!sample('reload',.35))sndClick(.25);
   noiseEvent(P.x,P.z,12,'Cellule ouverte ! Les prisonniers s’échappent !');
   subtitle('« Merci ! On se cache, tiens bon jusqu’au bout ! »');
   spawnBurst(13.5,BASE+1.2,9.7,0xffc23c,42,2.2,1.6);
@@ -2862,8 +2862,7 @@ function endGame(win,reason){if(G.visit)return;G.state='ended';
     '<div class="stat"><b>'+G.shots+'</b><span>Tirs du chasseur</span></div>'+
     '<div class="stat"><b>'+G.itemsGot+'</b><span>Objets ramassés</span></div>'+
     '<div class="stat"><b>'+G.noisePeaks+'</b><span>Bruits forts émis</span></div>';
-  if(win){playTone(523,523,.25,'triangle',.2);setTimeout(function(){playTone(659,659,.25,'triangle',.2)},220);
-    setTimeout(function(){playTone(784,784,.45,'triangle',.22)},440);vibrate([60,60,120])}
+  if(win){vibrate([60,60,120])}
   else{sndVoice(H.x,H.z,3);vibrate(220)}}
 document.querySelectorAll('.dur').forEach(function(b){b.addEventListener('click',function(){
   document.querySelectorAll('.dur').forEach(function(x){x.classList.remove('on')});
@@ -3464,9 +3463,7 @@ function hunterShoot(dt){
   var d=Math.hypot(P.x-H.x,P.z-H.z);
   if(d>13||P.hidden||!los(H.x,H.z,P.x,P.z))return;
   if(H.bullets<=0){H.reloadUntil=G.elapsed+2.6;H.bullets=6;
-    var pv=panVol(H.x,H.z,24);sndClick(.3*pv.vol,pv.pan);
-    setTimeout(function(){sndClick(.35*pv.vol,pv.pan)},900);
-    setTimeout(function(){sndClick(.4*pv.vol,pv.pan)},1800);
+    var pv=panVol(H.x,H.z,24);if(!sample('reload',.45*pv.vol,pv.pan))sndClick(.3*pv.vol,pv.pan);
     toast('Il recharge son revolver… cours !');return}
   H.bullets--;G.shots++;H.shotCool=G.elapsed+1.45;
   var py=groundY(P.x,P.z)+eyeHeight();
@@ -3687,7 +3684,7 @@ function updatePlayer(dt,time){
           clutterOverrides[c.itemId]={rz:Math.PI/2,y:groundY(c.x,c.z)+.17};
           var cit=layoutItems.find(function(o){return o.id===c.itemId});
           if(cit)updateItemVisual(cit)
-          playNoise(.25,1500,'bandpass',.4);
+          if(!sample('break',.45))playNoise(.25,1500,'bandpass',.4);
           spawnBurst(c.x,groundY(c.x,c.z)+.35,c.z,0xc9a06a,22,1.7,.9);
           noiseEvent(c.x,c.z,11,'Objet renversé ! Le bruit porte loin.');
           setTimeout(function(){if(multi||!clutter.includes(c))return;c.fallen=false;delete clutterOverrides[c.itemId];
@@ -3712,7 +3709,7 @@ function updatePlayer(dt,time){
     else{P.healing-=dt;$('healFill').style.width=((5-P.healing)/5*100)+'%';
       if(P.healing<=0){P.healing=0;P.medkit--;P.impacts=Math.max(0,P.impacts-1);
         $('healWrap').classList.add('hidden');$('damage').style.opacity=P.impacts>=2?.45:P.impacts?.18:0;
-        toast('Soin terminé : un impact retiré.');playTone(520,780,.25,'triangle',.16);refreshHUD()}}}
+        toast('Soin terminé : un impact retiré.');sample('rustle',.16);refreshHUD()}}}
   /* lampe */
   if(!G.visit&&P.lamp&&P.battery>0){P.battery=Math.max(0,P.battery-dt*(100/170));
     if(P.battery<=0){toast('Lampe épuisée ! Cherche une batterie.');sndClick(.3);vibrate(80);refreshHUD()}}
@@ -4034,7 +4031,7 @@ function effects(s,e){
       if(self){kick=1;vibrate(58)}break;
     case 'hit':
       if(self){sndHit();P.shake=1;vibrate([55,24,80]);toast('Touché · '+a.hits+' / 3')}
-      else playNoise(.24,420,'lowpass',v*.65,pan);break;
+      else if(!sample('impact',v*.5,pan))playNoise(.24,420,'lowpass',v*.65,pan);break;
     case 'capture':
       if(self){vibrate([120,50,160]);fadeTo('#3a0804',1);setTimeout(()=>fadeTo('#050201',0),500);toast('En cellule · tu peux consulter les caméras.')}
       else if(a.hunter)toast('Survivant capturé');break;
@@ -4045,11 +4042,11 @@ function effects(s,e){
     case 'empty':if(self){vibrate(90);toast('Lampe épuisée')}break;
     case 'healed':if(self)toast('Soin terminé · un impact retiré');break;
     case 'clatter':
-      playNoise(.32,e.broken?4200:1450,'bandpass',volume(14)*.72,pan);
+      if(!sample(e.broken?'break':'drop',volume(14)*.65,pan))playNoise(.32,e.broken?4200:1450,'bandpass',volume(14)*.72,pan);
       if(e.broken)spawnBurst(e.x,groundY(e.x,e.z)+.4,e.z,0xe8c69f,17,1.6,.6);break;
-    case 'rustle':playNoise(.22,620,'lowpass',volume(4)*.21,pan);break;
+    case 'rustle':if(!sample('rustle',volume(4)*.25,pan))playNoise(.22,620,'lowpass',volume(4)*.21,pan);break;
     case 'battery':case 'drop':case 'reload':
-      if(e.type==='reload'&&sample('reload',v*.5,pan)){}else{if(v>.01)sndClick(v*.32,pan);playNoise(.17,e.type==='drop'?560:1800,'bandpass',.3*v,pan)}
+      if(sample(e.type==='reload'?'reload':e.type==='drop'?'drop':'click',v*.5,pan)){}else{if(v>.01)sndClick(v*.32,pan);playNoise(.17,e.type==='drop'?560:1800,'bandpass',.3*v,pan)}
       if(self)vibrate(24);break
   }
 }
