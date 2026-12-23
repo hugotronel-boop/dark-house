@@ -510,8 +510,22 @@ var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduc
 
 /* ================= AUDIO (sources réelles uniquement) ================= */
 var AC=null,soundOn=true,master=null;
+var sfxBuffers={};
+function loadSfx(){
+  ['step','door','shot','reload'].forEach(function(name){
+    fetch('assets/sfx-'+name+'.mp3').then(function(r){if(!r.ok)throw Error('audio');return r.arrayBuffer()})
+      .then(function(b){return AC.decodeAudioData(b)}).then(function(b){sfxBuffers[name]=b}).catch(function(){})
+  })
+}
+function sample(name,vol,pan,rate){
+  if(!AC||!soundOn||!sfxBuffers[name])return false;
+  var source=AC.createBufferSource(),gain=AC.createGain(),out=gain;
+  source.buffer=sfxBuffers[name];source.playbackRate.value=rate||1;gain.gain.value=Math.max(0,vol);
+  if(pan!==undefined&&AC.createStereoPanner){var stereo=AC.createStereoPanner();stereo.pan.value=clamp(pan,-1,1);gain.connect(stereo);out=stereo}
+  source.connect(gain);out.connect(master);source.start();return true
+}
 function audioInit(){if(AC){if(AC.state==='suspended')AC.resume();return}
-  try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.9;master.connect(AC.destination);}catch(e){}}
+  try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.9;master.connect(AC.destination);loadSfx();}catch(e){}}
 function noiseBuf(dur){var b=AC.createBuffer(1,AC.sampleRate*dur,AC.sampleRate),d=b.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
 function playNoise(dur,freq,type,vol,pan){if(!AC||!soundOn)return;var s=AC.createBufferSource();s.buffer=noiseBuf(dur);
   var f=AC.createBiquadFilter();f.type=type||'lowpass';f.frequency.value=freq;
@@ -526,15 +540,15 @@ function playTone(freq0,freq1,dur,type,vol,pan){if(!AC||!soundOn)return;var o=AC
 function panVol(x,z,range){var dx=x-P.x,dz=z-P.z,d=Math.sqrt(dx*dx+dz*dz);
   var right=-Math.cos(P.yaw),rz=Math.sin(P.yaw);var pan=d>0.1?(dx*right+dz*rz)/d:0;
   return{pan:pan,vol:clamp(1-d/range,0,1),d:d}}
-function sndStep(surface,vol,pan){if(surface==='carpet')playNoise(.09,300,'lowpass',vol*.5,pan);
+function sndStep(surface,vol,pan){if(sample('step',vol*(surface==='carpet'?.65:1.2),pan,surface==='carpet'?.9:surface==='tile'?1.12:1))return;if(surface==='carpet')playNoise(.09,300,'lowpass',vol*.5,pan);
   else if(surface==='tile')playNoise(.07,1800,'bandpass',vol*.8,pan);
   else if(surface==='concrete')playNoise(.08,700,'lowpass',vol*.7,pan);
   else playNoise(.09,500,'lowpass',vol*.8,pan)}
 function sndCreak(loud,pan,vol){var f=rand(300,520);playTone(f,f*rand(1.4,2),loud?.55:.3,'sawtooth',(loud?.16:.07)*vol,pan);
   playTone(f*2.03,f*2.7,loud?.4:.22,'triangle',(loud?.08:.035)*vol,pan)}
-function sndDoor(pan,vol){playNoise(.16,400,'lowpass',.25*vol,pan)}
+function sndDoor(pan,vol){if(sample('door',vol*.55,pan))return;playNoise(.16,400,'lowpass',.25*vol,pan)}
 function sndShot(x,z){var pv=panVol(x,z,34),v=Math.max(.12,pv.vol);
-  playNoise(.32,3200,'lowpass',.95*v,pv.pan);playNoise(.14,600,'lowpass',.8*v,pv.pan);
+  if(sample('shot',v*.85,pv.pan))return;playNoise(.32,3200,'lowpass',.95*v,pv.pan);playNoise(.14,600,'lowpass',.8*v,pv.pan);
   playTone(140,45,.25,'sine',.7*v,pv.pan)}
 function sndClick(vol,pan){playNoise(.045,2600,'highpass',vol||.18,pan)}
 function sndPickup(){playTone(660,990,.12,'triangle',.16);setTimeout(function(){playTone(990,1320,.1,'triangle',.12)},70)}
@@ -4011,10 +4025,10 @@ function effects(s,e){
       if(v)sndStep(e.surface,[0,.06,.12,.27,.5][e.volume]*v,pan);
       if(e.creak)sndCreak(e.surface!=='parquet',pan,volume(16));break;
     case 'door':
-      sndDoor(pan,volume(13));sndCreak(e.loud,pan,volume(e.loud?22:9));
+      sndDoor(pan,volume(13));if(!sfxBuffers.door)sndCreak(e.loud,pan,volume(e.loud?22:9));
       if(e.closed&&(self||dist<2))vibrate(38);break;
     case 'shot':
-      v=volume(43);playNoise(.37,3400,'lowpass',.95*v,pan);playTone(133,33,.36,'sine',v,pan);
+      v=volume(43);if(!sample('shot',v*.85,pan)){playNoise(.37,3400,'lowpass',.95*v,pan);playTone(133,33,.36,'sine',v,pan)}
       spawnTracer(e.from.x,e.from.y,e.from.z,e.to.x,e.to.y,e.to.z);
       muzzle.position.copy(e.from);muzzle.intensity=28;
       if(self){kick=1;vibrate(58)}break;
@@ -4035,7 +4049,7 @@ function effects(s,e){
       if(e.broken)spawnBurst(e.x,groundY(e.x,e.z)+.4,e.z,0xe8c69f,17,1.6,.6);break;
     case 'rustle':playNoise(.22,620,'lowpass',volume(4)*.21,pan);break;
     case 'battery':case 'drop':case 'reload':
-      if(v>.01)sndClick(v*.32,pan);playNoise(.17,e.type==='drop'?560:1800,'bandpass',.3*v,pan);
+      if(e.type==='reload'&&sample('reload',v*.5,pan)){}else{if(v>.01)sndClick(v*.32,pan);playNoise(.17,e.type==='drop'?560:1800,'bandpass',.3*v,pan)}
       if(self)vibrate(24);break
   }
 }
