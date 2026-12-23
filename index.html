@@ -2887,8 +2887,6 @@ function renderEyes(dt,time){
   camera.rotation.z=(reduced?0:Math.sin(P.bob)*.006*clamp(P.speedNow/3,0,1))
     +(reduced?0:Math.sin(time*68)*.022*P.shake);
   camera.rotation.x+=(reduced?0:Math.cos(time*59)*.016*P.shake);
-    camera.position.set(P.x,gy+topH,P.z+.02);
-    camera.rotation.set(-Math.PI/2,0,0)}
   /* bras + lampe suivent le regard avec retard */
   var breathe=reduced?0:Math.sin(time*(P.exhausted?3.4:1.6))*(P.exhausted?.016:.006);
   viewArm.position.y=-.255+(reduced?0:Math.sin(P.bob*2)*.02*clamp(P.speedNow/3,0,1))+(P.mode==='crawl'?.047:0)+breathe;
