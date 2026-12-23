@@ -168,3 +168,26 @@ test('ramper sous un obstacle, entrer et sortir, objet brisé et bruit, verrouil
   p.jailed=true;p.x=14;p.z=10;act(s,1,'cam',{index:2},W);
   step(s,.2,{z:-1,pitch:1,yaw:2},W);assert.equal(p.z,10);assert.equal(p.pitch,0)
 });
+
+test('deux onglets sans liaison ICE échangent une vraie trame locale, puis se séparent',async t=>{
+  class NoICE extends FakePeer{connect(){return null}}
+  const ui={state(){},info(){},world:()=>w,input:()=>({x:0,z:0}),prepare(){},
+    link(){},unlink(){},error:e=>assert.fail(e)};
+  const original=global.window;
+  global.window=global;
+  const a=new DarkRoom(NoICE,{name:'Hôte',dye:0},'',ui);await flush();
+  const b=new DarkRoom(NoICE,{name:'Invité',dye:1},a.code,ui);
+  t.after(()=>{a.stop(false);b.stop(false);if(original===undefined)delete global.window;else global.window=original});
+  clearInterval(a.timer);clearInterval(b.timer);await flush();
+  const until=async fn=>{
+    for(let i=0;i<100&&!fn();i++)await new Promise(r=>setTimeout(r,5));
+    assert(fn())
+  };
+  b.localFallback(a.id);
+  await until(()=>b.connected);
+  assert.equal(a.s.players.length,2);assert.equal(a.tabs.size,1);
+  assert(a.start(1,300));await until(()=>b.s.phase==='play');
+  b.act({type:'lamp'});await until(()=>!a.member(b.id).lamp);
+  b.stop(true);await until(()=>a.s.phase==='results');
+  assert.equal(a.s.winner,'hunters');assert.equal(a.tabs.size,0)
+});

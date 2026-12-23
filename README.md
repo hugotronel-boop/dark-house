@@ -150,3 +150,11 @@ assets/models/kenney/       modèles Kenney (.glb)
 - Sons : bruitages Web Audio et cinq répliques originales générées en français sans profil vocal. Aucune musique en partie.
 - Le code du jeu lui-même n'a pas de licence accordée pour le moment : le dépôt
   est public pour jouer et regarder, pas pour republier le jeu.
+
+### Essai avec deux onglets
+
+Si la liaison WebRTC ne s’ouvre pas en quelques secondes, deux onglets du même
+profil de navigateur peuvent échanger leurs données par BroadcastChannel sur
+la même origine. Le salon indique « onglet local » à côté du joueur concerné.
+Ce secours est limité à la simulation, aux actions et au chat écrit. Les voix
+en direct et les connexions entre appareils différents utilisent WebRTC.

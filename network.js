@@ -13,6 +13,28 @@ function send(c,data){
   if(!c||!c.open)return false;
   try{c.send(data);return true}catch(e){return false}
 }
+// Deux onglets d'un même navigateur peuvent se retrouver sans candidat ICE.
+// Chaque boîte reçoit uniquement les paquets destinés à son identifiant.
+class TabLink{
+  constructor(room,peer,token){
+    this.peer=peer;this.token=token;this.room=room;this.listeners={};
+    this.channel=new BroadcastChannel('dh.in.'+peer);
+    this.open=false;this.closed=false
+  }
+  on(event,fn){this.listeners[event]=fn}
+  post(kind,payload){
+    if(!this.closed)this.channel.postMessage({from:this.room.id,token:this.token,kind,payload})
+  }
+  start(){if(!this.closed&&!this.open){this.open=true;this.listeners.open()}}
+  send(data){this.post('packet',data)}
+  close(remote=false){
+    if(this.closed)return;
+    if(!remote)this.post('close');
+    this.closed=true;this.open=false;this.channel.close();
+    if(this.room.tabs.get(this.peer)===this)this.room.tabs.delete(this.peer);
+    this.listeners.close?.()
+  }
+}
 class Room{
   constructor(Peer,profile,host,ui,resume){
     this.ui=ui;this.profile=profile;this.id=resume||prefix+code();
@@ -21,6 +43,11 @@ class Room{
     this.s=M.lobby();this.term=0;this.closed=false;this.connected=false;
     this.born=this.last=performance.now();this.lastPing=this.lastFrame=this.sent=0;
     this.pc=new Peer(this.id,{secure:true,debug:0});
+    this.tabs=new Map();
+    if(typeof window!=='undefined'&&typeof BroadcastChannel==='function')try{
+      this.inbox=new BroadcastChannel('dh.in.'+this.id);
+      this.inbox.onmessage=({data})=>this.tabMessage(data)
+    }catch(e){this.inbox=null}
     this.pc.on('open',()=>{
       if(this.closed)return;
       if(this.lead&&!this.connected){
@@ -35,7 +62,10 @@ class Room{
     this.pc.on('error',e=>{
       if(this.closed)return;
       if(e.type==='unavailable-id'||e.type==='invalid-id')this.fail('Identifiant déjà utilisé. Ferme l’ancien onglet et réessaie.');
-      else if(!this.connected)ui.info('Connexion en cours… Vérifie le code et le réseau.')
+      else if(!this.connected){
+        this.lastProblem=e.type;
+        ui.info(e.type==='peer-unavailable'?'Salon introuvable. Vérification du code…':'Nouvelle tentative de connexion…')
+      }
     });
     this.timer=setInterval(()=>this.loop(),33)
   }
@@ -43,15 +73,41 @@ class Room{
   get code(){return this.leader.slice(prefix.length)}
   member(id){return this.s.players.find(p=>p.id===id)}
   get me(){return this.member(this.id)}
+  tabMessage(m){
+    if(this.closed||!m||!valid(m.from)||m.from===this.id||!valid(m.token))return;
+    const id=m.from;
+    let c=this.tabs.get(id);
+    if(m.kind==='probe'){
+      if(this.peers.has(id)||(!this.lead&&!this.member(id)))return;
+      if(c)c.close();
+      c=new TabLink(this,id,m.token);this.tabs.set(id,c);this.bind(c);
+      c.post('ready');c.start();return
+    }
+    if(!c||c.token!==m.token)return;
+    if(m.kind==='ready')c.start();
+    if(m.kind==='packet'&&c.open)c.listeners.data(m.payload);
+    if(m.kind==='close')c.close(true)
+  }
+  localFallback(id){
+    if(!this.inbox||this.closed||this.peers.has(id)||this.tabs.has(id))return;
+    const c=new TabLink(this,id,prefix+code());
+    this.tabs.set(id,c);this.bind(c);c.post('probe');
+    setTimeout(()=>{if(!c.open)c.close()},3000)
+  }
   dial(id){
     if(this.closed||id===this.id||!valid(id)||this.peers.has(id)||this.waiting.has(id)||!this.pc.open)return;
-    const c=this.pc.connect(id,{reliable:true,serialization:'json'});
-    if(c){this.waiting.set(id,performance.now());this.bind(c)}
+    this.waiting.set(id,performance.now());
+    if(this.inbox)setTimeout(()=>this.localFallback(id),3200);
+    try{
+      const c=this.pc.connect(id,{reliable:true,serialization:'json'});
+      if(c)this.bind(c)
+    }catch(e){this.lastProblem='webrtc'}
   }
   bind(c){
     const id=c.peer;
     if(!valid(id)||this.closed)return c.close();
-    c.on('open',()=>{
+    const ready=()=>{
+      if(this.peers.get(id)===c)return;
       if(this.closed||this.peers.has(id))return c.close();
       if(id!==this.leader&&!this.member(id)&&(!this.lead||this.s.phase!=='lobby'||this.s.players.length>=8)){
         send(c,{t:'deny'});setTimeout(()=>c.close(),300);return
@@ -59,12 +115,14 @@ class Room{
       this.waiting.delete(id);this.peers.set(id,c);this.seen.set(id,performance.now());
       send(c,{t:'hi',name:this.profile.name,dye:this.profile.dye});
       if(this.member(id))this.ui.link(id)
-    });
+    };
+    c.on('open',ready);
     c.on('data',m=>{
       if(!this.closed&&c===this.peers.get(id)&&m&&typeof m==='object')this.receive(id,m)
     });
     const close=()=>{if(this.peers.get(id)===c){this.peers.delete(id);this.commands.delete(id);this.ui.unlink(id)}};
-    c.on('close',close);c.on('error',close)
+    c.on('close',close);c.on('error',close);
+    if(c.open)ready()
   }
   receive(id,m){
     const now=performance.now(),p=this.member(id),s=this.s;
@@ -98,7 +156,11 @@ class Room{
       this.ui.message(p,m.text.slice(0,200));return
     }
     if(!this.lead)return;
-    if(m.t==='input'&&m.i&&typeof m.i==='object')this.commands.set(id,{...m.i,stamp:now});
+    if(m.t==='input'&&m.i&&typeof m.i==='object'){
+      this.commands.set(id,{...m.i,stamp:now});
+      // Les navigateurs ralentissent les minuteries des onglets en arrière-plan.
+      if(now-this.last>=33)this.loop()
+    }
     if(m.t==='action')M.action(s,this.ui.world(),id,m.a)
   }
   live(id){return id===this.id||performance.now()-(this.seen.get(id)??-Infinity)<3900}
@@ -182,7 +244,13 @@ class Room{
         if((!this.lead&&this.id<p.id)||p.id===this.leader)this.dial(p.id);
         send(this.peers.get(p.id),{t:'ping'})
       }
-      if(!this.connected&&now-this.born>20000)return this.fail('Connexion impossible. Vérifie le code ou essaie sur le même Wi-Fi.');
+      if(!this.connected&&!this.lead&&this.peers.has(this.leader))
+        send(this.peers.get(this.leader),{t:'hi',name:this.profile.name,dye:this.profile.dye});
+      if(!this.connected&&now-this.born>20000){
+        if(this.lastProblem==='peer-unavailable')return this.fail('Salon introuvable. Vérifie le code et que l’hôte est en ligne.');
+        if(!this.pc.open)return this.fail('Le service de mise en relation est injoignable.');
+        return this.fail('Liaison directe indisponible. Essaie sur le même Wi-Fi que l’hôte.')
+      }
       if(this.connected&&!this.lead&&!this.live(this.leader)){
         if(!this.retryAt){this.retryAt=now;this.ui.info('Connexion perdue · reconnexion en cours…')}
         this.elect(false);
@@ -211,6 +279,7 @@ class Room{
     if(this.closed)return;
     this.closed=true;clearInterval(this.timer);
     if(announce)this.peers.forEach(c=>send(c,{t:'bye'}));
+    this.tabs.forEach(c=>c.close());this.inbox?.close();
     setTimeout(()=>this.pc.destroy(),announce?240:0)
   }
 }

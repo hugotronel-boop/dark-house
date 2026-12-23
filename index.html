@@ -494,7 +494,7 @@ body.editor #vignette{opacity:.35}body.editor #grain{opacity:.025}body.editor #t
 <script src="assets/three.min.js"></script>
 <script src="canvas.js"></script>
 <script src="match.js"></script>
-<script src="network.js"></script>
+<script src="network.js?v=5"></script>
 <script>
 function __dhInit(){
 "use strict";
@@ -4363,7 +4363,7 @@ function state(s){
   if(s.phase==='lobby'){
     $('roomTitle').textContent='Salon · '+s.players.length+' / 8';
     $('copyCode').textContent='⧉  '+room.code;
-    $('names').textContent=s.players.map(p=>p.name+(p.id===room.id?' (toi)':'')+(p.id===room.leader?' ★':'')).join('  ·  ');
+    $('names').textContent=s.players.map(p=>p.name+(p.id===room.id?' (toi)':'')+(p.id===room.leader?' ★':'')+(room.tabs.get(p.id)?.open?' (onglet local)':'')).join('  ·  ');
     $('launch').disabled=s.players.length<=Number($('hunters').value);
     info(!room.lead?'L’hôte lance la partie.':s.players.length<2?'Partage le code avec un ami.':$('launch').disabled?'Il faut au moins un survivant.':'')
   }else info(room.lead?'':'En attente du retour au salon…')
