@@ -23,6 +23,12 @@ button{font-family:inherit;cursor:pointer;touch-action:manipulation}
 .plate{background:linear-gradient(180deg,rgba(38,19,7,.78),rgba(14,7,3,.78));border:2px solid rgba(255,160,60,.5);border-radius:10px;box-shadow:0 4px 0 rgba(0,0,0,.55),inset 0 1px 0 rgba(255,210,150,.25);backdrop-filter:blur(3px)}
 #timer{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);padding:4px 18px 6px;font-size:30px;font-weight:800;letter-spacing:2px;font-variant-numeric:tabular-nums;color:#ffd9a0;text-shadow:0 2px 0 #000}
 #timer.low{color:#ff5a3c}
+#introVideo{position:fixed;inset:0;z-index:26;background:#000;transition:opacity .45s ease}
+#introVideo video{width:100%;height:100%;object-fit:cover;display:block}
+#introVideo.gone{opacity:0;pointer-events:none}
+#hideCount{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%);z-index:27;text-align:center;pointer-events:none;color:#ffd9a0;text-shadow:0 2px 0 #000,0 4px 18px rgba(0,0,0,.9)}
+#hideCount small{display:block;font-size:13px;font-weight:800;letter-spacing:3px}
+#hideCount b{font-size:44px;font-weight:800;letter-spacing:2px;font-variant-numeric:tabular-nums;line-height:1}
 #status{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);left:10px;padding:8px 12px;font-size:13px;line-height:1.5}
 #impacts{display:flex;gap:5px;align-items:center;font-weight:700}
 .pip{width:16px;height:16px;border-radius:4px;background:#3a2415;border:2px solid #ff9a3c;display:inline-block}
@@ -191,6 +197,9 @@ h1 span{color:#fff3e2}
 <div id="game"></div>
 <div id="vignette"></div><div id="hideVeil"></div><div id="noiseFlash"></div><div id="damage"></div><div id="grain"></div><div id="fade"></div>
 <div id="err"></div>
+
+<div id="introVideo" class="hidden"><video id="introVid" src="assets/intro-chasseur.mp4" playsinline preload="auto" disablepictureinpicture></video></div>
+<div id="hideCount" class="hidden"><small id="hideCountLabel">CACHE-TOI</small><b id="hideCountNum">28</b></div>
 
 <div id="hud" class="hidden">
   <div id="timer" class="plate">5:00</div>
@@ -2123,7 +2132,42 @@ var P={x:3.4,z:11,yaw:2.74,pitch:0,mode:'stand',hidden:null,impacts:0,
   slowUntil:0,healing:0,stepAcc:0,noiseLevel:0,noiseRadius:0,speedNow:0,bob:0,shake:0,lampOn:false};
 var H={x:-2,z:1.5,yaw:0,state:'patrol',path:[],pi:0,target:null,lastSeen:null,lastHeard:null,
   detect:0,bullets:6,reloadUntil:0,shotCool:0,loseTimer:0,waitUntil:0,stepAcc:0,speedNow:0,phraseCool:0,searchUntil:0,recoil:0};
-var G={state:'menu',visit:false,duration:300,timeLeft:300,elapsed:0,freed:0,shots:0,hitsTaken:0,noisePeaks:0,itemsGot:0,menuT:0};
+var G={state:'menu',visit:false,duration:300,timeLeft:300,elapsed:0,freed:0,shots:0,hitsTaken:0,noisePeaks:0,itemsGot:0,menuT:0,hideLeft:0};
+/* Phase de cachette au lancement (28 s, durée de la vidéo du chasseur).
+   En multi, le décompte vient de l'état partagé s.hide ; en solo, G.hideLeft. */
+var HIDE_TIME=28,introRound=-1;
+function showHideCount(left,label){
+  var on=left>0;
+  $('hideCount').classList.toggle('hidden',!on);
+  if(on){$('hideCountNum').textContent=Math.ceil(left);$('hideCountLabel').textContent=label}
+}
+function stopIntroVideo(){
+  var wrap=$('introVideo'),vid=$('introVid');
+  introRound=-1;
+  try{vid.pause()}catch(e){}
+  wrap.classList.add('gone');
+  setTimeout(function(){wrap.classList.add('hidden');wrap.classList.remove('gone')},480);
+}
+function playIntroVideo(round){
+  if(introRound===round)return;
+  introRound=round;
+  var wrap=$('introVideo'),vid=$('introVid');
+  wrap.classList.remove('hidden','gone');
+  vid.style.display='';
+  try{vid.currentTime=0}catch(e){}
+  vid.muted=false;
+  var p=vid.play();
+  if(p&&p.catch)p.catch(function(){
+    // Autoplay avec son refusé : on relance en muet, le décompte partagé
+    // reste maître de la libération.
+    vid.muted=true;
+    var q=vid.play();if(q&&q.catch)q.catch(function(){vid.style.display='none'});
+  });
+}
+document.getElementById('introVid').addEventListener('error',function(){
+  // Vidéo introuvable ou illisible : fond noir + décompte, libération à l'heure.
+  document.getElementById('introVid').style.display='none';
+},true);
 var patrolPoints=[[-15.45,1.2],[-11.25,8.35],[-5.25,9.75],[-2.25,2.75],[-12.75,-7.25],
   [-6.25,-7.75],[2.25,-6.25],[2.25,1.25],[3.75,9.25],[5.75,-2.25],
   [9.25,-9.25],[15.25,-6.25],[8.75,4.25],[12.25,7.25],[11.75,10.75],[11.25,1.25]];
@@ -2583,7 +2627,7 @@ function resetGame(){
   P.healing=0;P.noiseLevel=0;input.run=false;input.joyX=0;input.joyY=0;
   H.x=-15.25;H.z=1.25;H.waitUntil=0;H.yaw=0;H.state='patrol';H.path=[];H.pi=0;H.detect=0;H.bullets=6;
   H.lastSeen=null;H.lastHeard=null;H.reloadUntil=0;H.shotCool=2;H.phraseCool=8;H.target=null;
-  G.timeLeft=G.duration;G.elapsed=0;G.freed=0;G.shots=0;G.hitsTaken=0;G.noisePeaks=0;G.itemsGot=0;
+  G.timeLeft=G.duration;G.elapsed=0;G.hideLeft=0;G.freed=0;G.shots=0;G.hitsTaken=0;G.noisePeaks=0;G.itemsGot=0;
   doors.forEach(function(d){d.open=false;d.angle=0;d.target=0;d.pivot.rotation.y=0});
   prison.open=false;prison.angle=0;prison.target=0;gatePivot.rotation.y=0;
   var ks=pick(keySpots);keyItem.x=ks[0];keyItem.z=ks[1];keyItem.y=ks[2];keyItem.taken=false;
@@ -2625,15 +2669,15 @@ function startVisitNow(){audioInit();G.visit=true;resetGame();G.state='playing';
 function startGameNow(){audioInit();loadLines();G.visit=false;resetGame();G.state='playing';applyVisitUI();
   $('menu').classList.add('hidden');$('end').classList.add('hidden');$('pause').classList.add('hidden');
   $('hud').classList.remove('hidden');
-  toast('Tiens '+fmtTime(G.duration)+' sans être capturé. La clé est cachée quelque part…');
-  setTimeout(function(){if(G.state==='playing'&&!multi&&!G.visit&&panVol(H.x,H.z,26).vol>.02)subtitle('« Je vous trouverai… »')},2600);
-  setTimeout(function(){if(G.state==='playing'&&!multi&&!G.visit)sndVoice(H.x,H.z)},2600)}
-function pauseGame(){if(multi)return controls();if(G.state!=='playing')return;G.state='paused';
+  // Phase de cachette : le chasseur IA attend, invisible, le chrono ne tourne pas.
+  G.hideLeft=HIDE_TIME;hunterVis.g.visible=false;hunterGlow.visible=false;
+  toast('Cache-toi ! Le chasseur arrive dans '+HIDE_TIME+' secondes…')}
+function pauseGame(){if(multi)return controls();if(G.state!=='playing')return;G.state='paused';showHideCount(0);
   $('pauseTag').textContent=G.visit?'Visite en pause. La maison t’attend, sans chasseur.':'Le chasseur attend. Toi aussi, respire.';
   $('restartBtn').textContent=G.visit?'Recommencer la visite':'Recommencer la partie';
   $('pause').classList.remove('hidden')}
 function resumeGame(){if(G.state!=='paused')return;G.state='playing';$('pause').classList.add('hidden');audioInit()}
-function toMenu(){fadeTo('#050201',1);
+function toMenu(){showHideCount(0);stopIntroVideo();fadeTo('#050201',1);
   setTimeout(function(){G.state='menu';G.visit=false;applyVisitUI();
     $('pause').classList.add('hidden');$('end').classList.add('hidden');
     $('hud').classList.add('hidden');$('menu').classList.remove('hidden');resetGame();
@@ -3020,9 +3064,19 @@ function animate(){requestAnimationFrame(animate);frameNo++;
     }else if(G.state==='playing'&&multi){drawOnline(dt,time)
     }else if(G.state==='playing'){
       viewArmL.visible=true;
-      G.elapsed+=dt;if(!G.visit)G.timeLeft-=dt;
+      if(!multi&&!G.visit&&G.hideLeft>0){
+        G.hideLeft=Math.max(0,G.hideLeft-dt);
+        showHideCount(G.hideLeft,'CACHE-TOI · LE CHASSEUR ARRIVE');
+        if(G.hideLeft<=0){
+          hunterVis.g.visible=true;hunterGlow.visible=true;
+          toast('Le chasseur est lâché ! Tiens '+fmtTime(G.duration)+' sans être capturé.');
+          if(panVol(H.x,H.z,26).vol>.02)subtitle('« Je vous trouverai… »');
+          sndVoice(H.x,H.z);
+        }
+      }else if(!multi)showHideCount(0);
+      if(G.hideLeft<=0||G.visit){G.elapsed+=dt;if(!G.visit)G.timeLeft-=dt}
       updatePlayer(dt,time);
-      if(!G.visit)updateHunter(dt,time);
+      if(!G.visit&&G.hideLeft<=0)updateHunter(dt,time);
       updatePrisoners(dt,time);
       if(!G.visit&&G.timeLeft<=0){G.timeLeft=0;
         endGame(true,'Le chrono est écoulé et tu es toujours libre. Même les prisonniers gagnent.'+
@@ -3310,7 +3364,7 @@ function drawActor(s,p,i,dt,time){
   const {rig,meshes,reveal,cone,glow}=actors.get(p.id)||addActor(p,i),g=rig.g;
   const lit=room.me.hunter&&!p.hunter&&p.flash>0;
   const h=world.hides[p.hiding],low=p.mode==='crawl'||h?.veil==='underbed';
-  g.visible=!h||h.veil!=='wardrobe'||lit;
+  g.visible=(!h||h.veil!=='wardrobe'||lit)&&!(p.hunter&&s.hide>0);
   const k=M.dist(g.position,p)>1.5?1:Math.min(1,dt*15);
   g.position.x=lerp(g.position.x,p.x,k);g.position.z=lerp(g.position.z,p.z,k);
   g.position.y=groundY(p.x,p.z);g.rotation.y=p.yaw;
@@ -3435,6 +3489,7 @@ function controls(){
 }
 function sendAction(type,params={}){
   if(!multi||sheetOpen)return;
+  if(room.me.hunter&&room.s.hide>0)return;
   room.act({type,...params,yaw:P.yaw,pitch:P.pitch})
 }
 function onlineUse(){
@@ -3442,6 +3497,8 @@ function onlineUse(){
   if(it)sendAction('use',{kind:it.type,id:it.id})
 }
 function onlineInput(){
+  if(room.me.hunter&&room.s.hide>0)
+    return {x:0,z:0,mode:P.mode,yaw:P.yaw,pitch:P.pitch,seq:++serial,run:false};
   const keys=input.keys;
   const x=input.joyX+Number(!!(keys.KeyD||keys.ArrowRight))-Number(!!(keys.KeyQ||keys.KeyA||keys.ArrowLeft));
   const z=input.joyY+Number(!!(keys.KeyS||keys.ArrowDown))-Number(!!(keys.KeyZ||keys.KeyW||keys.ArrowUp));
@@ -3489,11 +3546,13 @@ function enterPlay(s){
   multi=true;G.state='playing';meterAt=kick=lastSound=wasHealing=0;poseKey='';
   $('messages').replaceChildren();$('compose').value='';$('chat').textContent='Chat';
   $('hud').classList.add('multi');show('hud',true);show('online',false);loadLines();
-  toast(M.maps[s.map]+' · '+(room.me.hunter?'Chasseur · capture les survivants':'Survivant · tiens '+fmtTime(s.duration)))
+  toast(M.maps[s.map]+' · '+(room.me.hunter?'Chasseur · regarde… puis capture les survivants':
+    'Survivant · cache-toi, le chasseur arrive !'))
 }
 function clearPlay(){
   if(!multi)return;
   multi=false;closeSheet();stopVoices();G.state='menu';show('hud',false);
+  showHideCount(0);stopIntroVideo();
   actors.forEach((v,id)=>removeActor(id));props.forEach(emptyGroup);props.clear();extras.clear();
   gun.visible=shoes.visible=false;viewArm.scale.x=.58;playerSpot.distance=8;
   $('hud').classList.remove('multi','hunting');
@@ -3531,6 +3590,15 @@ function state(s){
   phaseSeen=s.phase;roundSeen=s.round;
   if(s.phase==='play'){
     if(changed)enterPlay(s);
+    // Phase de cachette pilotée par l'état partagé s.hide : les survivants
+    // se cachent, les chasseurs regardent la vidéo, libération synchrone.
+    if(s.hide>0){
+      showHideCount(s.hide,room.me.hunter?'PRÉPARE-TOI':'CACHE-TOI · LE CHASSEUR ARRIVE');
+      if(room.me.hunter)playIntroVideo(s.round);
+    }else{
+      showHideCount(0);
+      if(introRound>=0){stopIntroVideo();if(room.me.hunter)toast('À la chasse !')}
+    }
     syncPose(room.me);syncHouse(s);listen(s);
     for(const e of s.events)effects(s,e);
     return

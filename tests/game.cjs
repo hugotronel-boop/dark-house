@@ -14,6 +14,7 @@ function lobby(n=4){
 function match(n=4,world=w){
   const s=lobby(n);
   assert(M.start(s,world,1,300,0));
+  s.hide=0; // la phase de cachette a son propre test ci-dessous
   s.players.forEach((p,i)=>Object.assign(p,{x:0,z:i*2,yaw:0}));
   return s
 }
@@ -34,8 +35,21 @@ test('2–8 joueurs, 1–3 chasseurs, durées et rotation',()=>{
   for(const time of [300,480,600,900]){
     assert(M.start(s,w,3,time,1));assert(s.players[i].hunter);assert.equal(s.players.filter(q=>q.hunter).length,3);
     assert.notEqual(key,s.lastKey);key=s.lastKey;
-    step(s,time);assert.equal(s.winner,'survivors');s.phase='lobby';i=(i+3)%8
+    step(s,time+M.hideTime);assert.equal(s.winner,'survivors');s.phase='lobby';i=(i+3)%8
   }
+});
+test('phase de cachette : chasseur figé, survivants libres, chrono arrêté',()=>{
+  const s=lobby(4);assert(M.start(s,w,1,300,0));
+  assert.equal(s.hide,M.hideTime);assert.equal(s.time,0);
+  const [h,t]=s.players;Object.assign(h,{x:0,z:0,yaw:0});Object.assign(t,{x:0,z:2,yaw:0});
+  act(s,0,'shot');act(s,0,'phrase',{index:0});act(s,0,'lamp');
+  assert.equal(h.shots,0);assert.equal(h.phrase,0);assert.equal(h.lamp,false);
+  assert.equal(M.interact(s,w,h),null);
+  for(let i=0;i<100;i++)M.tick(s,w,new Map([[0,{x:1,yaw:0,mode:'stand'}],[1,{x:1,yaw:0,mode:'stand'}]]),.1);
+  assert.equal(h.x,0);assert(t.x!==0);assert.equal(s.time,0);assert(s.hide>0);
+  step(s,M.hideTime);assert.equal(s.hide,0);assert.equal(s.time,10);
+  act(s,0,'shot');assert.equal(h.shots,1);assert(t.hits===1);
+  step(s,290);assert.equal(s.winner,'survivors')
 });
 test('les parois, les meubles, les portes et les barreaux arrêtent les tirs',()=>{
   for(const kind of ['wall','furniture','door','bars']){

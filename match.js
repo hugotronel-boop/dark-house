@@ -8,6 +8,11 @@ const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const free=p=>!p.hunter&&!p.jailed;
 const labels={battery:'une batterie',key:'la clé',med:'une trousse',ammo:'des cartouches',drum:'un barillet'};
 const maps=['Maison familiale','Ancienne pension'];
+// Phase de cachette au lancement : les survivants se cachent pendant que
+// les chasseurs regardent la vidéo d'intro (28 s). Le chrono de la manche
+// ne démarre qu'à leur libération. s.hide = secondes restantes, partagé
+// dans l'état synchronisé pour que tous les clients soient d'accord.
+const hideTime=28;
 const guards=[[12.2,7.15],[9,9.15],[11.68,10.67]];
 const starts=[[3.4,11],[-12.75,-7.25],[2.25,-6.25],[-15.45,1.2],[-2.25,2.75],[-11.25,8.35],[2.25,1.25]];
 const cells=[[14.42,9.18],[15.48,10.28],[16.65,10.25],[14.38,11.72],[14.34,10.41],[17.31,9.97],[14.34,9.8]];
@@ -20,7 +25,7 @@ function sample(a,n){
   return out
 }
 function lobby(){
-  return {phase:'lobby',round:0,seq:0,time:0,duration:300,count:1,rotation:0,players:[],history:[],events:[],map:0}
+  return {phase:'lobby',round:0,seq:0,time:0,hide:0,duration:300,count:1,rotation:0,players:[],history:[],events:[],map:0}
 }
 function join(s,id,name,dye){
   if(s.players.some(p=>p.id===id)||s.phase!=='lobby'||s.players.length>=8)return false;
@@ -55,7 +60,7 @@ function newKey(s,w){
 function start(s,w,count,duration,map){
   if(s.phase!=='lobby'||s.players.length<2||s.players.length>8||s.players.some(p=>p.offline)||
     ![1,2,3].includes(count)||count>=s.players.length||![300,480,600,900].includes(duration))return false;
-  Object.assign(s,{phase:'play',count,duration,map,round:s.round+1,time:0,doors:w.doors.map(()=>false),
+  Object.assign(s,{phase:'play',count,duration,map,round:s.round+1,time:0,hide:hideTime,doors:w.doors.map(()=>false),
     items:[],next:0,events:[],history:[],winner:'',broken:{},gate:0});
   const n=s.players.length,order=sample(starts,n-count);
   s.players.forEach(init);
@@ -122,6 +127,7 @@ function gain(s,w,a,b,range){
   return vol
 }
 function interact(s,w,p){
+  if(p.hunter&&s.hide>0)return null;
   if(p.hiding>=0)return {type:'out',label:'Sortir de la cachette'};
   if(p.cam>=0||p.jailed||p.offline||s.phase!=='play')return null;
   let best=null,score=Infinity;
@@ -262,6 +268,9 @@ function fire(s,w,p){
 function action(s,w,id,a){
   const p=s.players.find(q=>q.id===id);
   if(!p||p.offline||s.phase!=='play'||!a||typeof a!=='object')return;
+  // Pendant la phase de cachette, le chasseur regarde la vidéo : aucune
+  // action acceptée (tir, interaction, phrase, lampe, micro).
+  if(p.hunter&&s.hide>0)return;
   if(p.cam<0&&p.hiding<0&&['shot','use'].includes(a.type)&&Number.isFinite(a.yaw)&&Number.isFinite(a.pitch)){
     p.yaw=a.yaw;p.pitch=clamp(a.pitch,-1.37,1.35)
   }
@@ -383,15 +392,24 @@ function disconnect(s,w,id,voluntary){
 }
 function tick(s,w,commands,dt){
   if(s.phase!=='play'||dt<=0)return;
-  s.time=Math.min(s.duration,s.time+dt);s.gate=Math.max(0,s.gate-dt);
-  if(s.time>=s.duration){finish(s,'survivors');return}
+  // Phase de cachette : le chrono de la manche ne tourne pas encore.
+  // Seul le surplus éventuel au-delà de la libération compte dans s.time.
+  let hunt=dt;
+  if(s.hide>0){
+    hunt=Math.max(0,dt-s.hide);
+    s.hide=Math.max(0,s.hide-dt);
+    if(s.hide>0)hunt=0;
+  }
+  s.time=Math.min(s.duration,s.time+hunt);s.gate=Math.max(0,s.gate-dt);
+  if(s.hide<=0&&s.time>=s.duration){finish(s,'survivors');return}
   for(const p of [...s.players]){
     if(p.offline&&(p.offline+=dt)>=60){disconnect(s,w,p.id,false);if(s.phase!=='play')return;continue}
-    const cmd=commands.get(p.id);
+    // Le chasseur est figé devant sa vidéo pendant la cachette.
+    const cmd=p.hunter&&s.hide>0?null:commands.get(p.id);
     // Aucun déplacement en rattrapant une suspension longue du navigateur.
     if(dt>.25)update(s,w,p,null,dt);
     else for(let t=0;t<dt-1e-8;t+=.04)update(s,w,p,cmd,Math.min(dt-t,.04))
   }
 }
-root.DarkMatch={lobby,join,start,action,tick,interact,disconnect,floorBlocked,ray,trace,aim,gain,dist,height,reward,maps,labels,free,cells,guards};
+root.DarkMatch={lobby,join,start,action,tick,interact,disconnect,floorBlocked,ray,trace,aim,gain,dist,height,reward,maps,labels,free,cells,guards,hideTime};
 })(globalThis);
