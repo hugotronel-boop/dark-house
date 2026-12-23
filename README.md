@@ -1,31 +1,72 @@
-# DARK HOUSE — prototype solo
+# DARK HOUSE
 
-Cache-cache horreur à la première personne, dans une maison plongée dans le noir.
-Le chasseur entend tes pas et voit ta lampe. Trouve la clé, libère la cellule du
-sous-sol, et tiens jusqu'à la fin du chrono sans te faire attraper.
+[Ouvrir le jeu](https://hugotronel-boop.github.io/dark-house/)
 
-Ce dépôt contient un **prototype jouable en solo contre un chasseur IA**, issu du
-cahier des charges multijoueur de Hugo (2 à 8 joueurs, 1 à 3 chasseurs contre des
-survivants, furtivité sonore, prison au sous-sol, clé unique). Le multijoueur
-n'est pas dans cette version : ici, un seul joueur, un chasseur contrôlé par l'IA.
+## Partie entre amis
 
-## Jouer
+Choisis **Jouer entre amis**, saisis ton pseudo et crée un salon. Les autres
+joueurs ouvrent la même version et entrent ton code à huit caractères. Restez
+dans l’onglet pendant la manche. Le micro se lance uniquement via **Micro**.
+Il se coupe en arrière-plan et en fin de partie.
 
-Version jouable (GitHub Pages) : <https://hugotronel-boop.github.io/dark-house/>
+- L’hôte choisit de 1 à 3 chasseurs pour 2 à 8 joueurs, en gardant au moins un survivant. Durées de 5, 8, 10 ou 15 minutes. Chacun prend la chasse à tour de rôle.
+- Le tirage choisit la maison familiale ou l’ancienne pension. Cette dernière réutilise le bâtiment avec des cloisons, passages, meubles et sols différents. Les meubles personnalisés restent réservés au solo et à la visite.
+- La chasse commence au sous-sol avec six balles. **+1 balle** consomme une cartouche et **Barillet** utilise un barillet de remplacement. Les deux se trouvent dans la maison. Les obstacles arrêtent les tirs. Un chasseur peut ouvrir les armoires pour vérifier leur contenu.
+- Les survivants ont une lampe permanente et une trousse au départ. Le bouton d’interaction s’adapte à la direction du regard. **Sac** permet de laisser une batterie, la clé ou une trousse au sol. Le soin prend cinq secondes et s’annule en bougeant ou en appuyant une deuxième fois.
+- Au troisième impact, le survivant part en cellule. Il y garde sa lampe et peut sélectionner quatre vues fixes avec **Vidéo**. Les conversations restent localisées près de son personnage. Un voyant s’allume sur chaque caméra consultée.
+- La clé délivre toute la cellule. Elle change de place après une capture ou une libération et tombe lors d’un départ volontaire. Si un survivant reste libre à la fin, les prisonniers gagnent aussi.
+- **Chat** échange directement entre survivants et prisonniers. **Voix** diffuse une des cinq répliques françaises du chasseur. Les voix et les sons tiennent compte de la distance et des cloisons. Un bruit fort au micro révèle brièvement une silhouette au chasseur.
+- Une fois les résultats affichés, l’hôte ramène le groupe au salon. Le code change si une autre personne reprend l’hébergement.
 
-Le jeu est 100 % statique : `index.html` + le dossier `assets/` (Three.js et les
-modèles 3D). Aucun serveur, aucun compte, aucune installation. Pour le lancer en
-local, sers le dossier en HTTP (les modèles 3D ne se chargent pas depuis un
-`file://`) :
+## Points à valider en conditions réelles
+
+Il s’agit d’une première version entre amis. PeerJS 1.5.5 se charge depuis
+jsDelivr à l’ouverture d’une connexion. PeerJS Cloud assure la mise en
+relation. Chaque appareil communique ensuite directement avec les autres
+par WebRTC. Aucun relais TURN dédié au projet n’est configuré. Certains
+réseaux peuvent refuser les connexions ou couper des flux audio. Le code
+est une invitation, à réserver à des personnes de confiance. L’hôte et son
+remplaçant ont l’état de simulation. Le chat écrit exclut les chasseurs.
+Le mixage du micro est effectué chez le destinataire. Une voix atténuée
+ne constitue donc pas une conversation confidentielle.
+
+La reconnexion d’un survivant dure jusqu’à 60 secondes dans l’onglet ouvert.
+Son personnage reste vulnérable. Fermer ou recharger la page perd la session.
+Le départ d’un chasseur déclenche son remplacement, sauf victoire immédiate
+du dernier survivant libre. La migration repose sur les pairs encore reliés.
+Une coupure simultanée ou la suspension des navigateurs peut scinder le salon.
+
+Le barème est provisoire. La participation rapporte 40 XP et 20 pièces,
+la victoire ajoute 60 XP et 30 pièces. Chaque capture ou libération ajoute
+15 points de mérite et chaque collecte 2. Un point vaut 1 XP et une demi-pièce arrondi par défaut sur le total. Quitter en cellule retire 25 % des
+gains de la manche. Le cumul reste local dans `dh.gains`, sans compte ni
+protection contre la modification. Les vibrations dépendent du navigateur.
+
+## Vérification
+
+Depuis la racine du dépôt avec Node 22 ou plus récent, lance
+`node --test tests/*.cjs`. Les tests chargent les modèles et calculent les
+chemins sur les deux cartes. Le DOM, le rendu GPU et les connexions réseau
+sont simulés. Pour la recette sur téléphone, utiliser HTTPS et tester les
+points suivants avec au moins trois appareils.
+
+1. Tester Safari et Chrome, dans les deux orientations. Démarrer avec un micro refusé et un autre autorisé.
+2. Traverser chaque escalier, tester une porte fermée puis ouverte, écouter derrière le mur, tirer au-dessus et contre un meuble.
+3. Vérifier les communications d’un prisonnier, le voyant de chaque caméra, la libération collective et la fin au chrono.
+4. Couper brièvement le réseau d’un survivant, puis tester une coupure de plus de 60 secondes. Faire quitter l’hôte, vérifier le chrono, la relève et la rotation à la relance.
+
+## Lancement local
+
+Le site peut être servi en HTTP sur localhost pour charger les modèles.
 
 ```bash
 python3 -m http.server 8000
 # puis ouvrir http://localhost:8000/
 ```
 
-## Les trois modes
+## Modes locaux
 
-- **JOUER** — la partie solo : chrono, chasseur IA qui patrouille, entend les
+- **SOLO** — la partie solo : chrono, chasseur IA qui patrouille, entend les
   bruits (pas, portes qui grincent, objets) et voit ta lampe torche. Batterie
   limitée, cachettes (armoires, sous les lits…), clé à trouver, cellule du
   sous-sol, trois impacts de revolver et c'est fini.
@@ -33,7 +74,7 @@ python3 -m http.server 8000
   lampe illimitée. Toutes les pièces, sous-sol et cellule compris.
 - **PLACER LES MEUBLES** — l'éditeur : inventaire complet des meubles et décors,
   placement au doigt (glisser, rotation, hauteur, duplication), vue haute,
-  annuler/rétablir. **ENREGISTRER** applique ta disposition partout (partie,
+  annuler/rétablir. **ENREGISTRER** applique ta disposition en local (solo,
   visite, collisions, cachettes, navigation du chasseur). **Exporter** produit un
   fichier `dark-house-modele.json` que tu peux partager ou réimporter avec
   **Importer un modèle JSON**.
@@ -78,14 +119,16 @@ développée dans ce dépôt GitHub. Les deux versions évoluent indépendamment
 Ces sources ne dépendent d'**aucun outillage
 interne Muse** : c'est du HTML/JavaScript classique, tous les chemins sont
 relatifs, et le jeu tourne tel quel sur n'importe quel hébergement statique
-(GitHub Pages sous `/dark-house/` comme à la racine d'un domaine). La seule
-ressource externe est la police Google Fonts, facultative : sans réseau, le jeu
-retombe sur les polices système.
+(GitHub Pages sous `/dark-house/` comme à la racine d'un domaine). La police Google Fonts est facultative. Le mode entre amis nécessite une connexion.
 
 ## Structure
 
 ```
-index.html                  le jeu complet (interface, IA, éditeur, sons)
+index.html                  interface, rendu, audio, IA et éditeur
+match.js                    règles de manche et collisions
+network.js                  salons et commandes WebRTC
+assets/phrases.mp3          cinq répliques du chasseur
+tests/                      vérifications Node
 assets/three.min.js         Three.js + GLTFLoader, en local
 assets/models/LICENSES.txt  licences des modèles 3D
 assets/models/kaykit/       modèles KayKit (.gltf + .bin + texture)
@@ -101,6 +144,6 @@ assets/models/kenney/       modèles Kenney (.glb)
   `assets/models/LICENSES.txt`. Texture KayKit réduite et reteintée « nuit
   chaude » pour le jeu.
 - Moteur 3D : **Three.js** (<https://threejs.org>), licence MIT.
-- Sons : synthétisés en WebAudio, aucun fichier audio, aucune musique.
+- Sons : bruitages Web Audio et cinq répliques originales générées en français sans profil vocal. Aucune musique en partie.
 - Le code du jeu lui-même n'a pas de licence accordée pour le moment : le dépôt
   est public pour jouer et regarder, pas pour republier le jeu.

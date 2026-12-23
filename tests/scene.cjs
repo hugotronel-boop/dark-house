@@ -1,0 +1,70 @@
+// Charge les modèles et les volumes réels sans carte graphique. Le DOM et
+// le rendu GPU sont simulés. Aucune requête au serveur de signalisation.
+const test=require('node:test');
+const assert=require('node:assert/strict');
+require('../match.js');require('../network.js')
+const fs=require('fs');require('../assets/three.min.js');global.window=global;global.self=global;global.innerWidth=796;global.innerHeight=390;
+const nothing=()=>{};global.addEventListener=nothing;global.matchMedia=()=>({matches:false});
+global.requestAnimationFrame=f=>global.frame=f;
+let stub=()=>new Proxy(function(){return stub()},{get(o,k){if(k===Symbol.toPrimitive)return ()=>0;if(k==='then')return;if(k==='length')return 0;if(k in o)return o[k];return stub()}});
+let handlers={},saved={};
+let el=k=>{let ref=stub();ref.addEventListener=(key,cb)=>{handlers[k+'-'+key]=cb};ref.getBoundingClientRect=()=>({left:0,top:60,width:390,height:490});return ref}
+let els={};global.document={createElement:stub,createElementNS:stub,body:stub(),getElementById:k=>els[k]??=el(k),querySelectorAll:()=>[],addEventListener:nothing,documentElement:stub()};
+global.localStorage={getItem:k=>saved[k],setItem:(k,v)=>saved[k]=v};global.ProgressEvent=class{};
+THREE.WebGLRenderer=class{constructor(){return stub()}}
+THREE.TextureLoader.prototype.load=function(url,success){let t=new THREE.Texture();if(success)queueMicrotask(()=>success(t));return t}
+global.Request=class{constructor(url){this.url=url}}
+global.fetch=async req=>new Response(fs.readFileSync(require('node:path').join(__dirname,'..',req.url)),{status:200})
+
+const html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
+const src=html.split('<script>')[1].split('</script>')[0]
+  .replace('resetGame();\nH.x=', 'window.db={prepareHouse,state,actors,setRoom:r=>room=r,drawOnline,camDots,scene,roomAt,models:()=>modelsReady};resetGame();\nH.x=')
+  .replace('setTimeout(__dhInit,30);','__dhInit();');
+require('node:vm').runInThisContext(src);
+const M=DarkMatch;
+for(const map of [0,1])test(M.maps[map]+' · huit joueurs, collisions, objets, vues et résultats',async()=>{
+ for(let i=0;i<100&&!db.models();i++)await new Promise(r=>setTimeout(r,25));
+ assert(db.models());
+ const w=db.prepareHouse(map),s=M.lobby();
+ for(let n=0;n<8;n++)M.join(s,n,'Joueur '+n,n%6);
+ const host={id:0,s,lead:true,me:s.players[0],member:id=>s.players.find(p=>p.id===id),
+   act:a=>M.action(s,w,host.id,a),peers:new Map()};
+ db.setRoom(host);M.start(s,w,1,300,map);db.state(s);frame();
+ if(typeof els.err.textContent==='string')throw Error(els.err.textContent);
+ assert.equal(db.actors.size,7);assert(w.hides.length>=14);assert(w.clutter.length>0);
+ const blocked=(x,z,jailed=false)=>M.floorBlocked(s,w,{jailed},x,z,'stand');
+ for(const [x,z] of [...M.guards,...s.players.map(p=>[p.x,p.z]),...w.supplies])
+   assert(!blocked(x,z),'apparition bloquée '+[x,z]);
+ for(const [x,z] of M.cells)assert(!blocked(x,z,true),'cellule '+[x,z]);
+ const paths=new Map(),queue=[[12,7]];s.doors.fill(true);
+ for(let i=0;i<queue.length;i++){
+   const [x,z]=queue[i];if(paths.has(x+'#'+z)||blocked(x,z))continue;
+   paths.set(x+'#'+z,{x,z});
+   for(const [a,b] of [[.25,0],[-.25,0],[0,.25],[0,-.25]])queue.push([x+a,z+b])
+ }
+ const points=[...paths.values()];
+ assert.equal(new Set(points.map(q=>db.roomAt(q.x,q.z))).size,14);
+ for(const q of [...w.hides.map(h=>[h.ix,h.iz]),...s.players.map(p=>[p.x,p.z])])
+   assert(points.some(a=>M.dist(a,{x:q[0],z:q[1]})<.45),'inaccessible '+q);
+ for(const [x,z,y] of [...w.keys,...w.batteries,...w.supplies,[-3.7,-5.47,1.55]]){
+   const item={id:500,x,z,y,type:'key'};s.items.unshift(item);
+   assert(points.some(q=>Math.hypot(q.x-x,q.z-z)<1.75&&
+     M.interact(s,w,{...s.players[1],...q,yaw:Math.atan2(x-q.x,z-q.z)})?.id===500),'ramassage '+[x,z]);
+   s.items.shift()
+ }
+ const free=s.players[1];Object.assign(free,{x:12.48,z:9.6,yaw:Math.PI/2,key:true});
+ Object.assign(s.players[2],{jailed:true,x:14.42,z:9.18});
+ assert.equal(M.interact(s,w,free)?.type,'gate');
+ for(const p of s.players){p.flash=.7;p.power=.4;p.mode='crawl'}
+ M.tick(s,w,new Map(),.1);db.state(s);db.drawOnline(.05,1);
+ host.me=s.players[2];host.id=2;
+ for(let i=0;i<4;i++){
+   host.me.cam=i;db.state(s);db.drawOnline(.05,2);
+   assert(db.camDots[i].visible);assert.equal(db.camDots.filter(o=>o.visible).length,1)
+ }
+ db.scene.updateMatrixWorld(true);db.scene.traverse(o=>assert(o.matrixWorld.elements.every(Number.isFinite)));
+ host.me=free;host.id=1;free.hiding=0;db.state(s);db.drawOnline(.05,3);
+ M.tick(s,w,new Map(),305);db.state(s);frame();db.setRoom(null);
+ assert.equal(db.actors.size,0);
+ if(typeof els.err.textContent==='string')throw Error(els.err.textContent)
+});
