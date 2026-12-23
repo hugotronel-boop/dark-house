@@ -1,3 +1,4 @@
+require('../canvas.js');
 // Charge les modèles et les volumes réels sans carte graphique. Le DOM et
 // le rendu GPU sont simulés. Aucune requête au serveur de signalisation.
 const test=require('node:test');
@@ -67,4 +68,12 @@ for(const map of [0,1])test(M.maps[map]+' · huit joueurs, collisions, objets, v
  M.tick(s,w,new Map(),305);db.state(s);frame();db.setRoom(null);
  assert.equal(db.actors.size,0);
  if(typeof els.err.textContent==='string')throw Error(els.err.textContent)
+});
+
+test('rendu de secours · tampons de couleur et de profondeur',()=>{
+  const canvas=new HouseCanvas();
+  canvas.ctx.createImageData=(w,h)=>({data:new Uint8ClampedArray(w*h*4)});
+  canvas.texture=()=>null;canvas.setSize(400,220);
+  canvas.render(db.scene,db.scene.children.find(o=>o.isPerspectiveCamera));
+  assert(new Set(canvas.pixels).size>50);assert(canvas.depth.some(x=>x>0))
 });

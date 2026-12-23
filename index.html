@@ -492,6 +492,7 @@ body.editor #vignette{opacity:.35}body.editor #grain{opacity:.025}body.editor #t
 </div>
 
 <script src="assets/three.min.js"></script>
+<script src="canvas.js"></script>
 <script src="match.js"></script>
 <script src="network.js"></script>
 <script>
@@ -553,7 +554,16 @@ function vibrate(ms){if(haptics&&navigator.vibrate)try{navigator.vibrate(ms)}cat
 
 /* ================= SCÈNE ================= */
 var container=document.getElementById('game');
-var renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+var renderer;
+try{
+  const canvas=document.createElement('canvas');
+  const context=canvas.getContext('webgl2',{antialias:true,powerPreference:'high-performance'});
+  renderer=context?new THREE.WebGLRenderer({canvas,context,antialias:true}):new HouseCanvas()
+}catch(e){renderer=new HouseCanvas()}
+if(renderer instanceof HouseCanvas){
+  const note=document.createElement('p');note.className='note';note.textContent='Mode léger · rendu 3D simplifié sans WebGL';
+  document.querySelector('#menu .panel').appendChild(note)
+}
 var IS_COARSE=window.matchMedia&&window.matchMedia('(pointer: coarse)').matches;
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_COARSE?1.55:1.5));
 renderer.setSize(innerWidth,innerHeight);

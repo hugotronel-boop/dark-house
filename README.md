@@ -18,6 +18,8 @@ Il se coupe en arrière-plan et en fin de partie.
 - **Chat** échange directement entre survivants et prisonniers. **Voix** diffuse une des cinq répliques françaises du chasseur. Les voix et les sons tiennent compte de la distance et des cloisons. Un bruit fort au micro révèle brièvement une silhouette au chasseur.
 - Une fois les résultats affichés, l’hôte ramène le groupe au salon. Le code change si une autre personne reprend l’hébergement.
 
+Sur un navigateur sans WebGL 2, le mode léger dessine la même scène sur le processeur. Il réduit la résolution et simplifie l’éclairage, les textures et les ombres.
+
 ## Points à valider en conditions réelles
 
 Il s’agit d’une première version entre amis. PeerJS 1.5.5 se charge depuis
@@ -125,6 +127,7 @@ relatifs, et le jeu tourne tel quel sur n'importe quel hébergement statique
 
 ```
 index.html                  interface, rendu, audio, IA et éditeur
+canvas.js                   rendu logiciel de secours si WebGL 2 est indisponible
 match.js                    règles de manche et collisions
 network.js                  salons et commandes WebRTC
 assets/phrases.mp3          cinq répliques du chasseur
