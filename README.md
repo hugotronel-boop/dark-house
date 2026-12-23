@@ -53,17 +53,29 @@ chaque joueur** (`localStorage`) : elle ne quitte pas ton appareil, ne se
 synchronise pas entre téléphones, et peut disparaître si le navigateur efface
 ses données de site. Pour la garder ou la partager, utilise **Exporter**.
 
-La disposition par défaut livrée ici est celle de la version Muse, tant que
-Hugo n'a pas exporté son propre modèle depuis l'éditeur pour en faire la
-disposition officielle.
+## La maison
 
-## À propos de cette copie
+Depuis l’entrée, la porte de gauche mène au salon. À droite, la galerie longe le
+bureau et rejoint le couloir des chambres. La salle de bain relie la chambre
+parentale à la chambre d’enfant. La cuisine communique avec le salon et la salle
+à manger.
 
-Ceci est un **instantané du 23 décembre 2026** de la version développée dans
-Muse. Il n'est **pas synchronisé** avec l'app Muse (qui reste privée) : les
-améliorations futures n'apparaîtront ici que lors d'un nouvel export.
+Au bout du couloir, le palier donne sur le garage et le premier escalier de la
+cave. Un second escalier part du garage. Les deux débouchent près de la
+chaufferie et de la cellule. En visite libre, le bandeau en haut de l’écran
+indique le nom de la pièce.
 
-Contrairement à d'autres exports, ces sources ne dépendent d'**aucun outillage
+Les meubles et brouillons de ce plan utilisent des sauvegardes distinctes
+(version 2). Les anciennes données restent dans le navigateur. Les exports
+version 1 correspondent à l’ancien plan et ne peuvent pas être importés
+dans cette maison.
+
+## À propos du projet
+
+Le jeu vient d’un export de Muse du 23 décembre 2026. La nouvelle maison est
+développée dans ce dépôt GitHub. Les deux versions évoluent indépendamment.
+
+Ces sources ne dépendent d'**aucun outillage
 interne Muse** : c'est du HTML/JavaScript classique, tous les chemins sont
 relatifs, et le jeu tourne tel quel sur n'importe quel hébergement statique
 (GitHub Pages sous `/dark-house/` comme à la racine d'un domaine). La seule
