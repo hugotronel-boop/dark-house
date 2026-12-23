@@ -76,20 +76,16 @@ button{font-family:inherit;cursor:pointer;touch-action:manipulation}
 .act.on{background:linear-gradient(180deg,#ffb03c,#ff7d14);color:#2a1200;border-color:#ffe2b0}
 .act:disabled{opacity:.38}
 /* ---------- Overlays ---------- */
+#menu{background-image:linear-gradient(180deg,rgba(5,2,0,.18) 0%,rgba(5,2,0,.34) 55%,rgba(5,2,0,.72) 100%),url("assets/accueil.jpg");background-size:cover;background-position:center;background-repeat:no-repeat}
+#menu .panel{background:linear-gradient(180deg,rgba(30,15,5,.72),rgba(12,5,2,.82));text-align:center}
+#menu h1{text-transform:none}
+.subtitle{margin:6px 0 4px;font-size:clamp(16px,4.5vw,21px);color:#ffe9cb;font-weight:700;letter-spacing:.4px;text-shadow:0 2px 10px rgba(0,0,0,.9)}
 .overlay{position:fixed;inset:0;z-index:10;display:flex;align-items:flex-end;justify-content:center;padding:14px;padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 14px);background:linear-gradient(180deg,rgba(5,2,0,.05) 22%,rgba(5,2,0,.55) 62%,rgba(5,2,0,.88) 92%)}
 .panel{width:min(620px,100%);max-height:92dvh;overflow:auto;background:linear-gradient(180deg,rgba(52,26,9,.93),rgba(20,9,3,.96));border:3px solid #ff8a1e;border-radius:18px;padding:20px 22px;box-shadow:0 10px 0 rgba(60,24,0,.85),0 30px 70px rgba(0,0,0,.75),inset 0 2px 0 rgba(255,214,160,.35);animation:panelIn .45s cubic-bezier(.2,1.4,.4,1)}
 @keyframes panelIn{from{transform:translateY(26px);opacity:0}to{transform:none;opacity:1}}
-.chipRow{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
-.chip{font-size:11.5px;font-weight:800;letter-spacing:1.2px;color:#2a1200;background:linear-gradient(180deg,#ffc23c,#ff8a1e);border:2px solid #ffe2b0;border-radius:7px;padding:3px 9px;box-shadow:0 3px 0 #8a3c00}
-.chip.alt{background:rgba(20,10,4,.8);color:#ffcf9a;border-color:rgba(255,170,80,.55);box-shadow:0 3px 0 rgba(0,0,0,.6)}
 h1{margin:0;font-family:"Archivo Black","Arial Black",Impact,system-ui,sans-serif;font-size:clamp(40px,9vw,66px);letter-spacing:.5px;line-height:.95;color:#ffb03c;text-shadow:0 3px 0 #c75a08,0 6px 0 #7a2d00,0 12px 28px rgba(0,0,0,.85)}
 h1 span{color:#fff3e2}
 .tag{margin:8px 0 4px;font-size:16px;color:#ffd9a0;font-weight:600}
-.rules{display:grid;grid-template-columns:1fr 1fr;gap:7px 16px;margin:14px 0;font-size:13.5px;color:#ffe9cb}
-.rules div{display:flex;gap:8px;align-items:flex-start}
-.rules b{color:#ffc23c}
-.dot{flex:0 0 auto;width:9px;height:9px;border-radius:3px;background:#ff8a1e;margin-top:4px}
-.durLabel{font-weight:800;letter-spacing:1px;font-size:13px;color:#ffcf9a;margin:12px 0 8px}
 #durRow{display:flex;gap:8px;flex-wrap:wrap}
 .dur{flex:1 1 62px;min-height:52px;border-radius:14px;border:2px solid rgba(255,170,80,.5);background:#2a1506;color:#ffe2bd;font-size:16px;font-weight:800}
 .dur small{display:block;font-size:10px;font-weight:700;color:#ffb877;letter-spacing:1px}
@@ -99,11 +95,6 @@ h1 span{color:#fff3e2}
 .bigBtn:active{transform:translateY(5px);box-shadow:0 2px 0 #8a3c00}
 .playRow{display:flex;gap:10px;margin-top:16px}
 .playRow .bigBtn{margin-top:0;flex:1;padding-left:8px;padding-right:8px}
-#visitBtn{flex:1.25;font-size:18px;color:#ffd9a0;background:linear-gradient(180deg,rgba(58,30,10,.95),rgba(26,13,4,.95));border-color:#ffb03c;box-shadow:0 7px 0 rgba(0,0,0,.65)}
-#visitBtn:active{box-shadow:0 2px 0 rgba(0,0,0,.65)}
-#visitBtn small{display:block;margin-top:3px;font-family:"Barlow Semi Condensed",system-ui,sans-serif;font-size:11px;font-weight:800;letter-spacing:1.6px;color:#ffb877}
-#editorBtn{margin-top:10px;font-size:19px;color:#ffe9cb;background:linear-gradient(180deg,#5e3410,#2c1606);border-color:#ffc23c;box-shadow:0 7px 0 rgba(0,0,0,.65)}
-#editorBtn small{display:block;margin-top:3px;font-family:"Barlow Semi Condensed",system-ui,sans-serif;font-size:11px;font-weight:800;letter-spacing:1.4px;color:#ffb877}
 /* Vestiaire 3D */
 #castBtn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin-top:13px;
   min-height:44px;background:#1f110b;color:#ffe1b4;border:1px solid #af7440;border-radius:12px;
@@ -147,59 +138,8 @@ h1 span{color:#fff3e2}
   #castDesc{margin:5px 0 7px}
   #swatches i{width:28px;height:28px}
 }
-/* ---------- Éditeur de la maison ---------- */
-body.editor #vignette{opacity:.35}body.editor #grain{opacity:.025}body.editor #toast{top:calc(env(safe-area-inset-top,0px) + 172px)}
-#hud.editor #timer,#hud.editor #status,#hud.editor #inv,#hud.editor #noise,#hud.editor #eye,#hud.editor #btns,#hud.editor #pauseBtn,#hud.editor #visitBar,#hud.editor #interactBtn{display:none!important}
-#hud.editor #joy{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 96px)}
-#editorUI{position:fixed;inset:0;z-index:12;pointer-events:none;font-family:"Barlow Semi Condensed",system-ui,sans-serif}
-.edBar,#edHint,#edToolbar{touch-action:none}
-#editorUI button{pointer-events:auto}
-.edBar{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 10px);display:flex;align-items:center;gap:8px;padding:8px 10px}
-.edTitle{font-family:"Archivo Black","Arial Black",sans-serif;font-size:17px;letter-spacing:.5px;color:#ffc23c;white-space:nowrap}
-.edRoom{flex:1;min-width:0;font-size:14px;font-weight:800;color:#ffe2bd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.edBtn{min-height:42px;padding:8px 12px;border-radius:12px;border:2px solid rgba(255,190,110,.6);background:linear-gradient(180deg,rgba(58,30,10,.94),rgba(26,13,4,.94));color:#ffe2bd;font-size:14px;font-weight:800;box-shadow:0 4px 0 rgba(0,0,0,.55)}
-.edBtn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.55)}
-.edBtn.on{background:linear-gradient(180deg,#ffb03c,#ff7d14);color:#2a1200;border-color:#ffe2b0}
-.edBtn:disabled{opacity:.38}
-.edBtn.primary{background:linear-gradient(180deg,#ffc23c,#ff7d14);color:#2a1200;border-color:#ffe9c4}
-.edBtn.danger{color:#ffb199;border-color:rgba(255,110,80,.7)}
-#edToolbar{position:absolute;left:10px;right:10px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 10px);display:flex;gap:8px;padding:8px}
-#edToolbar .edBtn{flex:1;padding-left:6px;padding-right:6px}
-#edSaveBtn{flex:1.35!important;font-size:16px}
-#edHint{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 70px);width:min(94vw,620px);padding:7px 12px;text-align:center;font-size:13.5px;font-weight:700;color:#ffe9cb}
-#edSelection{position:absolute;right:10px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 82px);width:min(390px,calc(100vw - 20px));padding:10px 12px;pointer-events:auto}
-#edSelName{font-size:18px;font-weight:800;color:#ffc23c;line-height:1.15}
-#edSelWarn{font-size:13px;font-weight:700;color:#ffd9a0;min-height:18px;margin:3px 0 7px}
-#edSelWarn.bad{color:#ff7a5e}#edSelWarn.warn{color:#ffc23c}
-.edRow{display:flex;gap:7px;flex-wrap:wrap}.edRow .edBtn{flex:1;min-height:40px;padding:7px 6px;font-size:13.5px}
-#edRot{width:100%;accent-color:#ff8a1e;margin:8px 0 2px;pointer-events:auto}
-.edSheet{position:absolute;left:0;right:0;bottom:0;max-height:72dvh;display:flex;flex-direction:column;padding:14px 14px calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 14px);background:linear-gradient(180deg,rgba(52,26,9,.98),rgba(18,8,3,.99));border-top:3px solid #ff8a1e;border-radius:20px 20px 0 0;box-shadow:0 -18px 50px rgba(0,0,0,.7);pointer-events:auto}
-.edSheet h2{margin:0;font-family:"Archivo Black","Arial Black",sans-serif;font-size:24px;color:#ffc23c}
-.edSheet .sub{margin:4px 0 10px;color:#ffd9a0;font-size:14px;font-weight:600;line-height:1.35}
-#edSearch{width:100%;min-height:46px;border-radius:13px;border:2px solid rgba(255,190,110,.55);background:#180b03;color:#fff3e2;padding:10px 13px;font:700 16px "Barlow Semi Condensed",system-ui,sans-serif;outline:none}
-#edCats{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
-.edCat{min-height:36px;padding:6px 10px;border-radius:999px;border:2px solid rgba(255,190,110,.45);background:rgba(20,10,4,.85);color:#ffcf9a;font-size:13px;font-weight:800}
-.edCat.on{background:linear-gradient(180deg,#ffb03c,#ff7d14);color:#2a1200;border-color:#ffe2b0}
-#edGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;overflow:auto;padding:2px 2px 8px;-webkit-overflow-scrolling:touch}
-.edItem{min-height:104px;border-radius:15px;border:2px solid rgba(255,190,110,.42);background:linear-gradient(180deg,rgba(70,38,14,.92),rgba(28,14,5,.95));color:#ffe9cb;padding:9px 6px 7px;text-align:center;box-shadow:0 4px 0 rgba(0,0,0,.5)}
-.edItem:active{transform:translateY(3px)}
-.edItem svg{display:block;margin:0 auto 5px;color:#ffc23c}
-.edItem b{display:block;font-size:13.5px;line-height:1.12}
-.edItem span{display:block;margin-top:3px;font-size:10.5px;font-weight:800;letter-spacing:.7px;color:#ffb877;text-transform:uppercase}
-.edModalWrap{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:14px;padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 14px);background:rgba(5,2,0,.58);pointer-events:auto}
-.edModal{width:min(620px,100%);max-height:88dvh;overflow:auto;background:linear-gradient(180deg,rgba(52,26,9,.98),rgba(20,9,3,.99));border:3px solid #ff8a1e;border-radius:18px;padding:18px;box-shadow:0 10px 0 rgba(60,24,0,.85),0 30px 70px rgba(0,0,0,.75)}
-.edModal h2{margin:0 0 8px;font-family:"Archivo Black","Arial Black",sans-serif;font-size:25px;color:#ffc23c;line-height:1.1}
-.edModal p{color:#ffe9cb;font-size:15px;font-weight:600;line-height:1.45}
-.edModal .bigBtn{margin-top:10px}
-#edExportText,#edImportText{width:100%;min-height:118px;border-radius:13px;border:2px solid rgba(255,190,110,.5);background:#120702;color:#ffe9cb;padding:10px;font:600 12px ui-monospace,Menlo,monospace;resize:vertical}
-.edFile{display:block;margin-top:10px;color:#ffd9a0;font-weight:800;font-size:14px}
-@media (min-width:760px){#edGrid{grid-template-columns:repeat(5,1fr)}.edSheet{left:auto;width:min(680px,92vw);border-left:3px solid #ff8a1e;border-radius:20px 0 0 0}.edModalWrap{align-items:center}}
-@media (max-width:560px){#edSelection{padding:8px 10px}#edSelName{font-size:16px}#edSelWarn{font-size:12px;min-height:15px;margin:2px 0 5px}#edSelection .edBtn{min-height:36px;font-size:12.5px}#edRot{margin:5px 0 1px}.edTitle{font-size:14px}.edRoom{display:none}.edBar{gap:6px}.edBtn{font-size:13px;padding:8px 9px}#edHint{font-size:12.5px;top:calc(env(safe-area-inset-top,0px) + 66px)}#edSelection{left:10px;width:auto;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 80px)}#hud.editor #joy{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 262px);width:104px;height:104px}#edToolbar{gap:6px;padding:7px}#edToolbar .edBtn{font-size:12.5px}#edSaveBtn{font-size:14px}.edSheet{max-height:76dvh}#editorBtn{font-size:16px}}
 .ghostBtn{width:100%;margin-top:10px;padding:13px;font-size:16px;font-weight:800;color:#ffd9a0;background:transparent;border:2px solid rgba(255,170,80,.55);border-radius:16px}
 .note{margin:13px 0 0;font-size:12.5px;color:#d8a878;line-height:1.45}
-.credits{margin:9px 0 0;font-size:11px;color:#b98a5e;line-height:1.5}
-.credits a{color:#ffcf9a;text-decoration:underline;text-underline-offset:2px}
-.keys{margin-top:10px;font-size:12px;color:#c99a68}
 #endTitle{font-size:clamp(32px,8vw,50px)}
 #stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
 .stat{background:rgba(255,140,30,.1);border:1px solid rgba(255,160,70,.35);border-radius:14px;padding:11px 14px}
@@ -209,13 +149,13 @@ body.editor #vignette{opacity:.35}body.editor #grain{opacity:.025}body.editor #t
 @keyframes interactPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
 @media (prefers-reduced-motion:reduce){#interactBtn{animation:none}.panel{animation:none}}
 @media (min-width:760px){.overlay{align-items:center;justify-content:flex-start;padding-left:5vw}.panel{width:min(560px,92vw)}#objective{max-width:300px}}
-@media (max-width:560px){.panel{padding:14px 16px;max-height:79dvh}h1{font-size:36px}.tag{font-size:14px;margin:5px 0 2px}.rules{margin:9px 0;gap:5px 10px}.dur{flex:1 1 17%;min-height:46px;font-size:13px;padding:2px}.bigBtn{padding:13px;font-size:19px;margin-top:11px}.playRow{margin-top:11px;gap:8px}.playRow .bigBtn{margin-top:0;padding:11px 4px}#visitBtn{font-size:15px}#visitBtn small{font-size:9.5px;letter-spacing:1px}#visitBar{font-size:12.5px;gap:8px;padding:6px 6px 6px 12px}#visitBar em{display:none}#exitVisitBtn{padding:7px 10px;font-size:12px}.note{font-size:11.5px;margin-top:9px}.keys{display:none}.durLabel{margin:8px 0 6px}#status{font-size:11.5px;padding:6px 9px}#objective{display:none}#inv{font-size:12px;padding:6px 9px}#timer{font-size:21px;padding:3px 12px 5px}#inv{top:calc(env(safe-area-inset-top,0px) + 54px)}#pauseBtn{top:calc(env(safe-area-inset-top,0px) + 122px)}#eye{top:calc(env(safe-area-inset-top,0px) + 52px);font-size:11px}.rules{grid-template-columns:1fr 1fr;font-size:11.5px;line-height:1.3}.chipRow{margin-top:6px;flex-wrap:nowrap}.chip{font-size:9.5px;padding:2px 6px;white-space:nowrap}.chipRow .chip:nth-child(3),.chipRow .chip:nth-child(4){display:none}#btns{grid-template-columns:repeat(3,58px)}.act{height:58px}#joy{width:118px;height:118px}#noise{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 150px)}#subtitle{font-size:16px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 205px)}#interactBtn{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 252px)}}
+@media (max-width:560px){.panel{padding:14px 16px;max-height:79dvh}h1{font-size:36px}.tag{font-size:14px;margin:5px 0 2px}.dur{flex:1 1 17%;min-height:46px;font-size:13px;padding:2px}.bigBtn{padding:13px;font-size:19px;margin-top:11px}.playRow{margin-top:11px;gap:8px}.playRow .bigBtn{margin-top:0;padding:11px 4px}#visitBar{font-size:12.5px;gap:8px;padding:6px 6px 6px 12px}#visitBar em{display:none}#exitVisitBtn{padding:7px 10px;font-size:12px}.note{font-size:11.5px;margin-top:9px}#status{font-size:11.5px;padding:6px 9px}#objective{display:none}#inv{font-size:12px;padding:6px 9px}#timer{font-size:21px;padding:3px 12px 5px}#inv{top:calc(env(safe-area-inset-top,0px) + 54px)}#pauseBtn{top:calc(env(safe-area-inset-top,0px) + 122px)}#eye{top:calc(env(safe-area-inset-top,0px) + 52px);font-size:11px}#btns{grid-template-columns:repeat(3,58px)}.act{height:58px}#joy{width:118px;height:118px}#noise{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 150px)}#subtitle{font-size:16px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 205px)}#interactBtn{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 252px)}}
 
 #online,#sheet{z-index:24;justify-content:center;align-items:center;background:rgba(7,4,3,.65)}
 #sheet .panel,#online .panel{max-height:88dvh;max-width:470px;color:#ffe8ce;line-height:1.55;touch-action:pan-y}
 #sheet h2,#online h2{color:#ffbd75;margin:0 0 8px;letter-spacing:.03em}
 #sheet form,#online form,#hostTools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-#sheet button,#online button,#online input,#sheet input,#online select,#haptic{background:#24140b;color:#ffe0b6;border:1px solid #aa6d37;border-radius:12px;padding:10px;font:700 15px system-ui;min-height:44px;margin:6px 0}
+#sheet button,#online button,#online input,#sheet input,#online select{background:#24140b;color:#ffe0b6;border:1px solid #aa6d37;border-radius:12px;padding:10px;font:700 15px system-ui;min-height:44px;margin:6px 0}
 #sheet input,#online input{flex:1;min-width:100px;font-size:16px;user-select:text;touch-action:auto}
 #online #alias{margin-left:10px;width:70%}
 #roomCode{text-transform:uppercase}
@@ -226,7 +166,6 @@ body.editor #vignette{opacity:.35}body.editor #grain{opacity:.025}body.editor #t
 #messages{max-height:36dvh;overflow:auto;touch-action:pan-y}
 #roster div,#messages div{padding:7px;border-top:1px solid #704323;overflow-wrap:anywhere;white-space:pre-line;font-size:14px}
 #names,#roomMessage{overflow-wrap:anywhere}
-#haptic{width:100%}
 #hud:not(.multi) .net,#hud.multi #eye,#hud.multi #objective,#hud.multi.hunting .invItem,#hud.multi.hunting .pip{display:none}
 #hud.multi #status,#hud.multi #inv{font-size:12px;padding:5px 8px;max-width:38vw}
 #hud.multi #btns{grid-template-columns:repeat(3,clamp(46px,13vw,60px));gap:6px;right:max(9px,env(safe-area-inset-right))}
@@ -290,112 +229,6 @@ body.editor #vignette{opacity:.35}body.editor #grain{opacity:.025}body.editor #t
   </div>
 </div>
 
-<div id="editorUI" class="hidden">
-  <div class="edBar plate">
-    <div class="edTitle">ÉDITEUR</div>
-    <div class="edRoom" id="edRoom">Entrée · 0 objet</div>
-    <button class="edBtn" id="edLamp" aria-pressed="false">Lampe</button>
-    <button class="edBtn" id="edViewBtn">Vue haute</button>
-    <button class="edBtn" id="edQuitBtn">Quitter</button>
-  </div>
-  <div id="edHint" class="plate">Glisse à droite pour regarder autour de toi. Touche un objet pour le sélectionner, puis glisse l’objet sélectionné pour le déplacer. Enregistre, puis exporte le fichier pour Steve.</div>
-
-  <div id="edSelection" class="plate hidden">
-    <div id="edSelName">Objet</div>
-    <div id="edSelWarn"></div>
-    <div class="edRow">
-      <button class="edBtn" id="edRotL">⟲ 15°</button>
-      <button class="edBtn" id="edRotR">⟳ 15°</button>
-      <button class="edBtn" id="edDown">↓ Descendre</button>
-      <button class="edBtn" id="edUp">↑ Monter</button>
-    </div>
-    <input id="edRot" type="range" min="-180" max="180" step="1" value="0" aria-label="Rotation de l’objet">
-    <div class="edRow">
-      <button class="edBtn" id="edDuplicate">Dupliquer</button>
-      <button class="edBtn danger" id="edDelete">Retirer</button>
-      <button class="edBtn" id="edCancelSel">Annuler</button>
-      <button class="edBtn primary" id="edConfirmSel">Placer</button>
-    </div>
-  </div>
-
-  <div id="edToolbar" class="plate">
-    <button class="edBtn" id="edInventoryBtn">Inventaire</button>
-    <button class="edBtn" id="edUndoBtn" aria-label="Annuler la dernière action">↶</button>
-    <button class="edBtn" id="edRedoBtn" aria-label="Rétablir">↷</button>
-    <button class="edBtn primary" id="edSaveBtn">ENREGISTRER</button>
-    <button class="edBtn" id="edExportBtn">Exporter</button>
-    <button class="edBtn" id="edMoreBtn">Plus</button>
-  </div>
-
-  <div id="edInventory" class="edSheet hidden">
-    <h2>Inventaire</h2>
-    <p class="sub">Tous les meubles, objets et décors de la maison. Quantité illimitée : touche un objet, il apparaît devant toi, puis glisse-le à sa place.</p>
-    <input id="edSearch" type="search" placeholder="Rechercher : canapé, lampe, carton…" autocomplete="off">
-    <div id="edCats"></div>
-    <div id="edGrid"></div>
-    <button class="ghostBtn" id="edCloseInventory">Fermer l’inventaire</button>
-  </div>
-
-  <div id="edStart" class="edModalWrap hidden">
-    <div class="edModal">
-      <h2>Placer les meubles</h2>
-      <p>Tu places tout toi-même : inventaire complet, déplacement au doigt, rotation, hauteur, vue haute. Ta disposition enregistrée s’appliquera à la visite et aux parties, chasseur compris.</p>
-      <button class="bigBtn hidden" id="edStartDraft">↻ &nbsp;REPRENDRE MON BROUILLON</button>
-      <button class="bigBtn" id="edStartCurrent">PARTIR DE LA DISPOSITION ACTUELLE</button>
-      <button class="ghostBtn" id="edStartEmpty">Maison vide — tout placer moi-même</button>
-      <button class="ghostBtn" id="edStartCancel">Retour au menu</button>
-    </div>
-  </div>
-
-  <div id="edMore" class="edModalWrap hidden">
-    <div class="edModal">
-      <h2>Disposition</h2>
-      <p id="edMoreInfo"></p>
-      <button class="bigBtn" id="edMoreSave">ENREGISTRER MA DISPOSITION</button>
-      <button class="ghostBtn" id="edMagnetBtn">Magnétisme : activé</button>
-      <button class="ghostBtn" id="edImportOpen">Importer un modèle JSON</button>
-      <button class="ghostBtn" id="edResetBtn">Réinitialiser à la disposition d’origine</button>
-      <button class="ghostBtn" id="edClearBtn">Tout retirer — maison vide</button>
-      <button class="ghostBtn" id="edMoreClose">Fermer</button>
-    </div>
-  </div>
-
-  <div id="edExport" class="edModalWrap hidden">
-    <div class="edModal">
-      <h2>Exporter pour Steve</h2>
-      <p>Enregistre ici, puis exporte et envoie le fichier à Steve pour qu’il garde ta disposition comme modèle officiel.</p>
-      <textarea id="edExportText" readonly></textarea>
-      <div class="edRow" style="margin-top:10px">
-        <button class="edBtn primary" id="edCopyBtn">Copier le code</button>
-        <button class="edBtn" id="edDownloadBtn">Télécharger le fichier</button>
-        <button class="edBtn" id="edShareBtn">Partager</button>
-      </div>
-      <button class="ghostBtn" id="edExportClose">Fermer</button>
-    </div>
-  </div>
-
-  <div id="edImport" class="edModalWrap hidden">
-    <div class="edModal">
-      <h2>Importer un modèle</h2>
-      <p>Colle le code JSON exporté, ou choisis le fichier <b>dark-house-modele.json</b>. Il remplacera la disposition en cours dans l’éditeur.</p>
-      <textarea id="edImportText" placeholder="Colle le JSON ici…"></textarea>
-      <label class="edFile">Ou choisir un fichier <input id="edImportFile" type="file" accept=".json,application/json,text/plain"></label>
-      <button class="bigBtn" id="edImportBtn">IMPORTER CE MODÈLE</button>
-      <button class="ghostBtn" id="edImportClose">Fermer</button>
-    </div>
-  </div>
-
-  <div id="edConfirm" class="edModalWrap hidden">
-    <div class="edModal">
-      <h2 id="edConfirmTitle">Confirmer</h2>
-      <p id="edConfirmText"></p>
-      <button class="bigBtn" id="edConfirmYes">Oui, continuer</button>
-      <button class="ghostBtn hidden" id="edConfirmAlt">Autre choix</button>
-      <button class="ghostBtn" id="edConfirmNo">Annuler</button>
-    </div>
-  </div>
-</div>
-
 <section id="cast" class="hidden" aria-label="Personnages et tenues">
   <header><span>VESTIAIRE</span><button id="castBack">Retour au menu</button></header>
   <div id="castStage" aria-label="Glisse pour faire tourner le personnage">
@@ -441,19 +274,9 @@ body.editor #vignette{opacity:.35}body.editor #grain{opacity:.025}body.editor #t
 </section></div>
 <div id="menu" class="overlay">
   <div class="panel">
-    <h1>DARK <span>HOUSE</span></h1>
-    <p class="tag">Deux chambres, un garage et deux escaliers vers la cave. Le chasseur entend tes pas et voit ta lampe.</p>
-    <div class="chipRow"><span class="chip">1 À 3 CHASSEURS</span><span class="chip alt">SON = DANGER</span><span class="chip alt">1 CLÉ · 1 CELLULE</span><span class="chip alt">3 IMPACTS = CAPTURE</span></div>
-    <button class="bigBtn" id="friends">JOUER ENTRE AMIS<small>2 À 8 JOUEURS · SALON PRIVÉ</small></button>
-    <div class="rules">
-      <div><i class="dot"></i><span><b>Survis</b> jusqu'à la fin du chrono, libre.</span></div>
-      <div><i class="dot"></i><span><b>Courir</b> fait un bruit fort, ramper presque aucun. Le parquet grince, la moquette étouffe.</span></div>
-      <div><i class="dot"></i><span>Ta <b>lampe</b> démarre éteinte. Allume-la pour explorer, au risque de te révéler. Sa batterie faiblit : trouve des batteries.</span></div>
-      <div><i class="dot"></i><span>Une seule <b>clé</b>, cachée quelque part : libère tous les prisonniers de la cellule du sous-sol.</span></div>
-      <div><i class="dot"></i><span>Cachettes : <b>armoire, sous le lit, derrière le canapé</b>. Les portes fermées arrêtent les balles et étouffent les sons.</span></div>
-      <div><i class="dot"></i><span><b>3 impacts</b> de revolver et tu es capturé. Trousse de soins : 5 s immobile.</span></div>
-    </div>
-    <div class="durLabel">ENTRAÎNEMENT SOLO · DURÉE</div>
+    <h1>Dark <span>House</span></h1>
+    <p class="subtitle">le bruit est votre pire ennemi</p>
+    <button class="bigBtn" id="friends">MULTIJOUEUR</button>
     <div id="durRow">
       <button class="dur" data-dur="60"><small>TEST</small>1 min</button>
       <button class="dur on" data-dur="300"><small>PARTIE</small>5 min</button>
@@ -461,13 +284,8 @@ body.editor #vignette{opacity:.35}body.editor #grain{opacity:.025}body.editor #t
       <button class="dur" data-dur="600"><small>PARTIE</small>10 min</button>
       <button class="dur" data-dur="900"><small>PARTIE</small>15 min</button>
     </div>
-    <div class="playRow"><button class="bigBtn" id="playBtn">▶ &nbsp;SOLO</button><button class="bigBtn" id="visitBtn">VISITER LA MAISON<small>SANS CHASSEUR · SANS CHRONO</small></button></div>
+    <div class="playRow"><button class="bigBtn" id="playBtn">SOLO</button></div>
     <button id="castBtn"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 3Q12 10 16 3L22 7 19 12 17 11V21H7V11L5 12 2 7Z"/></svg>PERSONNAGES ET TENUES<i id="myDye"></i></button>
-    <button class="bigBtn" id="editorBtn">PLACER LES MEUBLES<small id="editorBtnSub">ÉDITEUR · INVENTAIRE COMPLET · TA DISPOSITION DEVIENT LE MODÈLE</small></button>
-    <button id="haptic">Vibrations</button>
-    <p class="note">En solo, tu t’entraînes contre l’IA et ta capture termine la partie. Entre amis, les prisonniers peuvent observer les caméras et gagnent aussi si un survivant tient jusqu’au bout.</p>
-    <p class="keys">Tactile : joystick à gauche, glisser à droite pour regarder, boutons d'action. Clavier : ZQSD/WASD, Maj courir, C accroupi, X ramper, E interagir, F lampe, H soin, espace tirer, R recharger, Maj + R barillet, T chat, V caméras, glisser la souris pour regarder.</p>
-    <p class="credits">Meubles 3D : <a href="https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0" target="_blank" rel="noopener">KayKit Furniture Bits</a> (Kay Lousberg) et <a href="https://kenney.nl/assets/furniture-kit" target="_blank" rel="noopener">Kenney Furniture Kit</a> — CC0</p>
   </div>
 </div>
 
@@ -1213,8 +1031,7 @@ function setDoor(d,open,byHunter){if(d.open===open)return;d.open=open;d.target=o
    - KayKit Furniture Bits 1.0 (Kay Lousberg) — github.com/KayKit-Game-Assets
    - Kenney Furniture Kit 2.0 — kenney.nl/assets/furniture-kit
    Licences : assets/models/LICENSES.txt.
-   Hors éditeur : géométries fusionnées (peu de draw calls, fluide iPhone).
-   Dans l'éditeur : InstancedMesh par modèle/matériau, géométries partagées,
+   Géométries fusionnées (peu de draw calls, fluide iPhone).
    déplacement d'un objet = mise à jour de ses matrices, aucun rechargement. */
 var modelGeos={},modelMats={},kayTexture=null,modelsReady=false,modelsLoading=false;
 var layoutGroup=new THREE.Group();scene.add(layoutGroup);
@@ -1642,14 +1459,11 @@ function finalizeLayout(){
   if(savedLayout!==null)layoutItems=cloneLayout(savedLayout);
   appliedLayout=cloneLayout(layoutItems);
 
-  rebuildLayoutMeshes();
-  var sub=document.getElementById('editorBtnSub');
-  if(sub&&savedLayout!==null)sub.textContent=
-    'TA DISPOSITION ENREGISTRÉE EST ACTIVE · '+savedLayout.length+' OBJETS'}
+  rebuildLayoutMeshes()}
 
 /* ================= MOBILIER D'ORIGINE (capturé comme disposition) =================
    Colliders, cachettes et navigation sont recalculés depuis ces objets :
-   si Hugo les déplace dans l'éditeur, le jeu suit sa disposition. */
+   le jeu suit cette disposition. */
 function sofa(x,z,ry,color){
   place(color===MAT.teal?'couch':'couch_pillows',x,0,z,ry,2.85,1.32,1.22,
     color===MAT.teal?'cool':'warm')}
@@ -2308,7 +2122,7 @@ var P={x:3.4,z:11,yaw:2.74,pitch:0,mode:'stand',hidden:null,impacts:0,
   slowUntil:0,healing:0,stepAcc:0,noiseLevel:0,noiseRadius:0,speedNow:0,bob:0,shake:0,lampOn:false};
 var H={x:-2,z:1.5,yaw:0,state:'patrol',path:[],pi:0,target:null,lastSeen:null,lastHeard:null,
   detect:0,bullets:6,reloadUntil:0,shotCool:0,loseTimer:0,waitUntil:0,stepAcc:0,speedNow:0,phraseCool:0,searchUntil:0,recoil:0};
-var G={state:'menu',visit:false,editor:false,duration:300,timeLeft:300,elapsed:0,freed:0,shots:0,hitsTaken:0,noisePeaks:0,itemsGot:0,menuT:0};
+var G={state:'menu',visit:false,duration:300,timeLeft:300,elapsed:0,freed:0,shots:0,hitsTaken:0,noisePeaks:0,itemsGot:0,menuT:0};
 var patrolPoints=[[-15.45,1.2],[-11.25,8.35],[-5.25,9.75],[-2.25,2.75],[-12.75,-7.25],
   [-6.25,-7.75],[2.25,-6.25],[2.25,1.25],[3.75,9.25],[5.75,-2.25],
   [9.25,-9.25],[15.25,-6.25],[8.75,4.25],[12.25,7.25],[11.75,10.75],[11.25,1.25]];
@@ -2612,7 +2426,6 @@ function refreshHUD(){
   $('battFill').className=P.battery<25?'low':'';
   $('invKey').textContent=P.hasKey?'OUI':'—';
   $('invBatt').textContent=P.batteries;$('invMed').textContent=P.medkit;
-  $('edLamp').classList.toggle('on',P.lamp);$('edLamp').setAttribute('aria-pressed',String(P.lamp));
   $('btnLamp').setAttribute('aria-pressed',String(P.lamp));
   $('btnLamp').className='act'+(P.lamp&&P.battery>0?' on':'');
   $('btnBatt').disabled=!(P.batteries>0&&P.battery<92);
@@ -2655,25 +2468,17 @@ window.addEventListener('pointerup',joyEnd);
 window.addEventListener('pointercancel',joyEnd);
 /* Regard : démarré sur window (pas seulement le canvas) pour qu'aucun
    overlay transparent/HUD ne bloque le geste ; seuls les vrais contrôles
-   (boutons, champs, panneaux défilants, sélection éditeur) l'excluent.
-   Dans l'éditeur, un glisser d'objet/vue haute déjà pris par ce doigt
-   garde la main (ed.drag.id / ed.drag.pan posés par le handler canvas,
-   qui tourne avant ce handler window en phase bubble). */
+   (boutons, champs, panneaux défilants) l'excluent. */
 window.addEventListener('pointerdown',function(e){
   if(sheetOpen||multi&&room.me.cam>=0||G.state!=='playing'||lookId!==null||e.pointerId===joyId)return;
   if(e.pointerType==='mouse'&&e.button>0)return;
   var t=e.target;
-  if(t&&t.closest&&t.closest('button,input,textarea,select,a,#joy,.edSheet,.edModalWrap,#edSelection'))return;
-  if(G.editor&&typeof ed!=='undefined'){
-    if(typeof edModalOpen==='function'&&edModalOpen())return;
-    if(ed.drag&&ed.drag.pointerId===e.pointerId&&(ed.drag.id||ed.drag.pan))return}
+  if(t&&t.closest&&t.closest('button,input,textarea,select,a,#joy'))return;
   lookId=e.pointerId;lastLook={x:e.clientX,y:e.clientY};
   lookSens=e.pointerType==='touch'?.0052:.0042});
 window.addEventListener('pointermove',function(e){if(e.pointerId!==lookId||!lastLook)return;
-  if(G.editor&&typeof ed!=='undefined'&&ed.drag&&
-     ed.drag.pointerId===e.pointerId&&(ed.drag.id||ed.drag.pan))return;
   var dx=e.clientX-lastLook.x,dy=e.clientY-lastLook.y;lastLook={x:e.clientX,y:e.clientY};
-  if(G.state!=='playing'||(G.editor&&ed.view==='top'))return;
+  if(G.state!=='playing')return;
   var lim=P.hidden?.85:9;
   P.yaw=clamp(P.yaw-dx*lookSens,P.hidden?P.hidden.yaw-lim:-1e9,P.hidden?P.hidden.yaw+lim:1e9);
   P.pitch=clamp(P.pitch-dy*lookSens,-1.37,1.35)});
@@ -2685,7 +2490,7 @@ window.addEventListener('pointercancel',lookEnd);
 document.addEventListener('touchmove',function(e){
   if(G.state!=='playing')return;
   var t=e.target;
-  if(t&&t.closest&&t.closest('.panel,.edSheet,.edModal,#edGrid,textarea,input,select'))return;
+  if(t&&t.closest&&t.closest('.panel,textarea,input,select'))return;
   e.preventDefault()},{passive:false});
 document.addEventListener('gesturestart',function(e){
   if(G.state==='playing')e.preventDefault()});
@@ -2700,20 +2505,6 @@ window.addEventListener('keydown',function(e){
     if(e.code==='KeyV'&&room.me.jailed)$('cams').click()
   }
   input.keys[e.code]=true;
-  if(G.editor&&G.state==='playing'){
-    if((e.ctrlKey||e.metaKey)&&e.code==='KeyZ'){e.preventDefault();
-      if(e.shiftKey)$('edRedoBtn').click();else $('edUndoBtn').click()}
-    else if((e.ctrlKey||e.metaKey)&&e.code==='KeyY'){e.preventDefault();
-      $('edRedoBtn').click()}
-    else if(e.code==='Delete'||e.code==='Backspace')edDeleteSelected();
-    else if(e.code==='KeyR')$('edRotR').click();
-    else if(e.code==='Enter')edConfirmSelection();
-    else if(e.code==='Escape'){
-      if(edModalOpen())['edInventory','edMore','edExport','edImport','edConfirm']
-        .forEach(function(id){$(id).classList.add('hidden')});
-      else if(ed.selectedId)edDeselect();else requestExitEditor()}
-    if(['ArrowUp','ArrowDown','Space'].indexOf(e.code)>=0)e.preventDefault();
-    return}
   if(G.state==='playing'){
     if(e.code==='KeyE')doInteract();
     if(e.code==='KeyF')toggleLamp();
@@ -2746,7 +2537,6 @@ var currentInteract=null;
 function blockedByWall(x,z,tx,tz){
   return structuralColliders.some(function(c){return (c.wall||c.door)&&segHitsBox(x,z,tx,tz,c)})}
 function nearestInteract(){
-  if(G.editor)return null;
   if(P.hidden)return{label:'Sortir de la cachette',fn:exitHide};
   var best=null,bd=1.9;
   doors.forEach(function(d){var dd=Math.hypot(P.x-d.x,P.z-d.z);
@@ -2837,7 +2627,7 @@ function startGameNow(){audioInit();loadLines();G.visit=false;resetGame();G.stat
   toast('Tiens '+fmtTime(G.duration)+' sans être capturé. La clé est cachée quelque part…');
   setTimeout(function(){if(G.state==='playing'&&!multi&&!G.visit&&panVol(H.x,H.z,26).vol>.02)subtitle('« Je vous trouverai… »')},2600);
   setTimeout(function(){if(G.state==='playing'&&!multi&&!G.visit)sndVoice(H.x,H.z)},2600)}
-function pauseGame(){if(multi)return controls();if(G.state!=='playing'||G.editor)return;G.state='paused';
+function pauseGame(){if(multi)return controls();if(G.state!=='playing')return;G.state='paused';
   $('pauseTag').textContent=G.visit?'Visite en pause. La maison t’attend, sans chasseur.':'Le chasseur attend. Toi aussi, respire.';
   $('restartBtn').textContent=G.visit?'Recommencer la visite':'Recommencer la partie';
   $('pause').classList.remove('hidden')}
@@ -2867,589 +2657,20 @@ function endGame(win,reason){if(G.visit)return;G.state='ended';
 document.querySelectorAll('.dur').forEach(function(b){b.addEventListener('click',function(){
   document.querySelectorAll('.dur').forEach(function(x){x.classList.remove('on')});
   b.classList.add('on');G.duration=parseInt(b.dataset.dur,10);audioInit();sndClick(.15)})});
-bindBtn('playBtn',startGame);bindBtn('visitBtn',startVisit);bindBtn('againBtn',startGame);
+bindBtn('playBtn',startGame);bindBtn('againBtn',startGame);
 bindBtn('exitVisitBtn',toMenu);
 bindBtn('resumeBtn',resumeGame);bindBtn('pauseBtn',pauseGame);
 bindBtn('restartBtn',function(){if(G.visit)startVisit();else startGame()});bindBtn('menuBtn',toMenu);bindBtn('endMenuBtn',toMenu);
 bindBtn('soundBtn',function(){soundOn=!soundOn;$('soundBtn').textContent='Son : '+(soundOn?'activé':'coupé')});
 
-/* ================= ÉDITEUR DE LA MAISON =================
-   Hugo place tout lui-même : inventaire complet, glisser au doigt, rotation,
-   hauteur, vue haute, annuler/rétablir, brouillon autosauvegardé.
-   ENREGISTRER applique la disposition partout ; EXPORTER génère le JSON à
-   envoyer à Steve pour en faire le modèle officiel permanent. */
-var ed={active:false,view:'walk',selectedId:null,pending:false,
-  selectionSnapshot:null,undo:[],redo:[],magnet:true,cat:'tout',search:'',
-  drag:null,confirmCb:null,confirmAltCb:null,walkYaw:0,walkPitch:0,
-  dirty:false,inventoryBuilt:false,sliderPrev:null};
-var edOutline=new THREE.LineSegments(
-  new THREE.EdgesGeometry(new THREE.BoxGeometry(1,1,1)),
-  new THREE.LineBasicMaterial({color:0xffc23c,depthTest:false,transparent:true,opacity:.95}));
-edOutline.visible=false;edOutline.renderOrder=30;scene.add(edOutline);
-var edFootprint=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),
-  new THREE.MeshBasicMaterial({color:0xffc23c,transparent:true,opacity:.2,depthWrite:false}));
-edFootprint.visible=false;edFootprint.renderOrder=29;scene.add(edFootprint);
-var edGhost=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),
-  new THREE.MeshBasicMaterial({color:0xffc23c,transparent:true,opacity:.1,depthWrite:false}));
-edGhost.visible=false;edGhost.renderOrder=28;scene.add(edGhost);
-var ED_ICONS={
- sofa:'<path d="M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3"/><path d="M3 13a2 2 0 0 1 4 0v1h10v-1a2 2 0 0 1 4 0v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M6 20v1M18 20v1"/>',
- chair:'<path d="M7 3v9h10V3"/><path d="M7 12v9M17 12v9M7 16h10"/>',
- table:'<path d="M3 8h18M5 8v12M19 8v12M5 14h14"/>',
- bed:'<path d="M3 18v-8M3 14h18v4M3 16h18"/><path d="M6 14v-2h6v2"/>',
- cabinet:'<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M12 3v18M10 12h.01M14 12h.01"/>',
- wardrobe:'<rect x="5" y="2" width="14" height="20" rx="1"/><path d="M12 2v20M10 11v3M14 11v3"/>',
- shelf:'<rect x="4" y="3" width="16" height="18"/><path d="M4 9h16M4 15h16M8 6v3M12 12v3M16 18v-3"/>',
- tv:'<rect x="3" y="5" width="18" height="12" rx="1"/><path d="M9 21h6M12 17v4"/>',
- kitchen:'<rect x="4" y="4" width="16" height="16"/><path d="M4 10h16M8 7h.01M12 7h.01"/>',
- sink:'<path d="M4 12h16l-2 7H6z"/><path d="M12 12V6a3 3 0 0 1 6 0"/>',
- stove:'<rect x="4" y="4" width="16" height="16"/><circle cx="9" cy="9" r="2"/><circle cx="15" cy="9" r="2"/><path d="M7 16h10"/>',
- fridge:'<rect x="6" y="2" width="12" height="20" rx="1"/><path d="M6 9h12M9 5v2M9 12v3"/>',
- hood:'<path d="M9 3h6v5l5 7H4l5-7z"/><path d="M4 19h16"/>',
- stool:'<path d="M6 5h12M8 5v14M16 5v14M8 13h8"/>',
- appliance:'<rect x="4" y="6" width="16" height="12" rx="2"/><path d="M8 10h5M17 10h.01"/>',
- trash:'<path d="M5 7h14M9 7V4h6v3M7 7l1 14h8l1-14"/>',
- pillow:'<rect x="3" y="7" width="18" height="10" rx="4"/>',
- desk:'<path d="M3 9h18M5 9v11M19 9v11M13 9v6h6"/>',
- laptop:'<rect x="5" y="5" width="14" height="10"/><path d="M3 19h18l-2-4H5z"/>',
- bath:'<path d="M3 12h18v2a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6z"/><path d="M6 12V5a2 2 0 0 1 4 0"/>',
- mirror:'<rect x="6" y="3" width="12" height="18" rx="5"/><path d="M9 8l4-3M10 13l5-4"/>',
- toilet:'<path d="M7 3h7v8H7zM7 11h11a4 4 0 0 1-4 4h-3v6H8v-6"/>',
- washer:'<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="13" r="4"/><path d="M8 6h.01M12 6h4"/>',
- box:'<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
- crate:'<rect x="4" y="4" width="16" height="16"/><path d="M4 4l16 16M20 4L4 20"/>',
- barrel:'<path d="M7 3h10l2 6-2 12H7L5 9z"/><path d="M5 9h14M6 15h12"/>',
- lamp:'<path d="M9 3h6l3 7H6z"/><path d="M12 10v8M8 21h8"/>',
- candle:'<path d="M10 10h4v10h-4z"/><path d="M12 10c-2-2 0-4 0-6 2 2 2 4 0 6z"/>',
- frame:'<rect x="4" y="3" width="16" height="18"/><circle cx="9" cy="9" r="2"/><path d="M4 18l5-5 4 4 3-3 4 4"/>',
- clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',
- sign:'<rect x="4" y="5" width="16" height="10"/><path d="M12 15v6M8 9h8M9 12h6"/>',
- web:'<path d="M4 4l16 16M4 4v16M4 4h16"/><path d="M8 4a8 8 0 0 0 0 8M13 4a13 13 0 0 0 0 13"/>',
- radiator:'<path d="M6 5v14M10 5v14M14 5v14M18 5v14M4 8h16M4 16h16"/>',
- rug:'<path d="M4 7h16v10H4z"/><path d="M7 10h10v4H7z"/>',
- plant:'<path d="M8 14h8l-1 7H9z"/><path d="M12 14V8M12 10c-4 0-5-3-5-6 4 0 5 2 5 6zM12 9c0-4 2-6 6-6 0 4-2 6-6 6z"/>',
- cactus:'<path d="M10 21V6a2 2 0 0 1 4 0v15M10 12H7a2 2 0 0 1-2-2V8M14 14h3a2 2 0 0 0 2-2v-2"/>',
- book:'<path d="M5 4h13v16H5z"/><path d="M5 4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2M9 8h6"/>',
- mug:'<path d="M5 8h12v10H5z"/><path d="M17 10h2a3 3 0 0 1 0 6h-2"/>',
- bottle:'<path d="M10 3h4v5l2 3v10H8V11l2-3z"/><path d="M8 15h8"/>',
- shoes:'<path d="M3 16c5 0 7-2 9-5l2 3h7v4H3z"/>',
- bench:'<path d="M3 10h18M5 10v9M19 10v9M5 15h14"/>',
- rack:'<path d="M12 3v18M7 21h10M12 6L6 4M12 6l6-2M12 10l-5 2"/>',
- fan:'<circle cx="12" cy="12" r="2"/><path d="M12 10c0-4 2-6 5-6 0 4-2 6-5 6zM14 12c4 0 6 2 6 5-4 0-6-2-6-5zM12 14c0 4-2 6-5 6 0-4 2-6 5-6zM10 12c-4 0-6-2-6-5 4 0 6 2 6 5z"/>',
- speaker:'<rect x="7" y="3" width="10" height="18" rx="2"/><circle cx="12" cy="14" r="3"/><circle cx="12" cy="7" r="1"/>',
- radio:'<rect x="3" y="9" width="18" height="10" rx="2"/><circle cx="8" cy="14" r="2.5"/><path d="M14 12h4M14 16h4M6 9L18 3"/>',
- bear:'<circle cx="7" cy="6" r="3"/><circle cx="17" cy="6" r="3"/><circle cx="12" cy="13" r="7"/><path d="M10 13h.01M14 13h.01M11 16h2"/>',
- fire:'<path d="M5 21V8h14v13M5 8l7-5 7 5"/><path d="M12 18c-3-2-2-5 0-8 2 3 3 6 0 8z"/>'};
-function edIcon(name){
-  return'<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+
-    (ED_ICONS[name]||ED_ICONS.box)+'</svg>'}
-function edItem(){return layoutItems.find(function(o){return o.id===ed.selectedId})||null}
-function edNorm(s){return(s||'').toLowerCase().normalize('NFD')
-  .replace(/[\u0300-\u036f]/g,'')}
-function edLayoutKey(items){return JSON.stringify(layoutToData(items).items)}
-function edAfterChange(){
-  draftLayout=cloneLayout(layoutItems);
-  writeStoredLayout(LS_DRAFT,layoutItems);
-  var ref=savedLayout!==null?savedLayout:(defaultLayout||[]);
-  ed.dirty=edLayoutKey(layoutItems)!==edLayoutKey(ref);
-  rebuildColliders();rebuildHideSpots();rebuildClutter();
-  edUpdateChrome()}
-function edCommit(prev){
-  if(prev){ed.undo.push(prev);if(ed.undo.length>60)ed.undo.shift()}
-  ed.redo=[];edAfterChange()}
-function edUpdateChrome(){
-  if(!G.editor)return;
-  $('edRoom').textContent=roomAt(P.x,P.z)+' · '+layoutItems.length+' objet'+
-    (layoutItems.length>1?'s':'')+(ed.dirty?' · non enregistré':' · enregistré');
-  $('edUndoBtn').disabled=!ed.undo.length;
-  $('edRedoBtn').disabled=!ed.redo.length;
-  $('edSaveBtn').textContent=ed.dirty?'ENREGISTRER •':'ENREGISTRÉ ✓';
-  $('edViewBtn').textContent=ed.view==='top'?'Vue libre':'Vue haute';
-  $('edViewBtn').classList.toggle('on',ed.view==='top');
-  $('edMagnetBtn').textContent='Magnétisme : '+(ed.magnet?'activé':'désactivé')}
-function validateItem(it){
-  var d=CATALOG[it.type],fp=itemFootprint(it,.92),baseY=itemBaseY(it);
-  if(fp.x1<-18.05||fp.x2>18.05||fp.z1<-13.05||fp.z2>13.05)
-    return{level:'bad',msg:'Hors de la maison — ramène-le à l’intérieur.'};
-  if(d.collider&&baseY<=groundY(it.x,it.z)+.22){
-    if(onStairs(it.x,it.z))return{level:'bad',msg:'Garde les marches libres pour le passage.'};
-    for(var i=0;i<structuralColliders.length;i++){
-      var c=structuralColliders[i];if(!c.wall&&!c.fixed)continue;
-      var ox=Math.min(fp.x2,c.x2)-Math.max(fp.x1,c.x1);
-      var oz=Math.min(fp.z2,c.z2)-Math.max(fp.z1,c.z1);
-      if(ox>0&&oz>0&&Math.min(ox,oz)>.09)
-        return{level:'bad',msg:'Dans un mur — impossible de le placer là.'}}
-    for(var j=0;j<doors.length;j++){
-      var dr=doors[j];
-      if(fp.x2>dr.x-.72&&fp.x1<dr.x+.72&&fp.z2>dr.z-.72&&fp.z1<dr.z+.72)
-        return{level:'warn',msg:'Attention : ça bloque '+dr.name+'. Tu peux valider si c’est voulu.'}}
-    if(fp.x2>12.7&&fp.x1<14.3&&fp.z2>8.9&&fp.z1<10.5)
-      return{level:'warn',msg:'Attention : ça bloque l’entrée de la cellule.'};
-    for(var k=0;k<hideSpots.length;k++){
-      var hs=hideSpots[k];if(hs.itemId===it.id)continue;
-      if(hs.ix>fp.x1-.2&&hs.ix<fp.x2+.2&&hs.iz>fp.z1-.2&&hs.iz<fp.z2+.2)
-        return{level:'warn',msg:'Attention : ça bloque l’accès à une cachette ('+hs.name+').'}}
-    var starts=[[3.4,11,'ton point de départ'],[-15.25,1.25,'le départ du chasseur']];
-    for(var m=0;m<starts.length;m++)
-      if(starts[m][0]>fp.x1&&starts[m][0]<fp.x2&&starts[m][1]>fp.z1&&starts[m][1]<fp.z2)
-        return{level:'warn',msg:'Attention : ça bloque '+starts[m][2]+'.'}}
-  return{level:'ok',msg:roomAt(it.x,it.z)+' · glisse pour déplacer, ⟲ ⟳ pour pivoter.'}}
-function updateSelectionOutline(){
-  var it=edItem();
-  if(!it||!G.editor){edOutline.visible=false;edFootprint.visible=false;
-    edGhost.visible=false;return}
-  var v=validateItem(it);
-  var col=v.level==='bad'?0xff3c1e:v.level==='warn'?0xff8a1e:0xffc23c;
-  var cy=it.type==='proc_cobweb'?it.y-it.th/2:
-    it.centerY?it.y:itemBaseY(it)+it.th/2;
-  [edOutline,edGhost].forEach(function(o){
-    o.visible=true;o.position.set(it.x,cy,it.z);o.rotation.y=it.ry;
-    o.scale.set(it.tw+.1,it.th+.1,it.td+.1);o.material.color.setHex(col)});
-  edFootprint.visible=true;
-  edFootprint.position.set(it.x,groundY(it.x,it.z)+.045,it.z);
-  edFootprint.rotation.y=it.ry;
-  edFootprint.scale.set(it.tw+.16,.035,it.td+.16);
-  edFootprint.material.color.setHex(col);
-  var warn=$('edSelWarn');
-  warn.textContent=v.msg;
-  warn.className=v.level==='ok'?'':v.level;
-  $('edConfirmSel').disabled=v.level==='bad';
-  $('edConfirmSel').textContent=ed.pending?'Placer':'Valider';
-  var deg=Math.round(it.ry*180/Math.PI)%360;
-  if(deg>180)deg-=360;if(deg<-180)deg+=360;
-  if(document.activeElement!==$('edRot'))$('edRot').value=deg}
-function edSelect(it,pending,prevSnapshot){
-  ed.selectedId=it?it.id:null;ed.pending=!!pending;
-  ed.selectionSnapshot=prevSnapshot||cloneLayout(layoutItems);
-  if(it){$('edSelName').textContent=CATALOG[it.type].name;
-    $('edSelection').classList.remove('hidden');
-    $('edHint').classList.add('hidden')}
-  else{$('edSelection').classList.add('hidden');
-    $('edHint').classList.remove('hidden')}
-  updateSelectionOutline()}
-function edDeselect(){ed.selectedId=null;ed.pending=false;
-  ed.selectionSnapshot=null;$('edSelection').classList.add('hidden');
-  $('edHint').classList.remove('hidden');
-  updateSelectionOutline()}
-function edConfirmSelection(){
-  var it=edItem();if(!it)return;
-  if(validateItem(it).level==='bad'){toast('Impossible : l’objet est dans un mur.');return}
-  var prev=ed.selectionSnapshot;
-  if(prev&&edLayoutKey(prev)!==edLayoutKey(layoutItems))edCommit(prev);
-  else edAfterChange();
-  toast(CATALOG[it.type].name+' placé dans : '+roomAt(it.x,it.z)+'.');
-  edDeselect()}
-function edCancelSelection(){
-  var it=edItem();if(!it)return;
-  if(ed.selectionSnapshot)layoutItems=cloneLayout(ed.selectionSnapshot);
-  clutterOverrides={};rebuildLayoutMeshes();edDeselect();edAfterChange();
-  toast('Placement annulé.')}
-function edDeleteSelected(){
-  var it=edItem();if(!it)return;
-  var prev=cloneLayout(layoutItems),name=CATALOG[it.type].name;
-  layoutItems=layoutItems.filter(function(o){return o.id!==it.id});
-  delete clutterOverrides[it.id];
-  rebuildLayoutMeshes();edDeselect();edCommit(prev);
-  toast(name+' retiré. ↶ pour annuler.')}
-function edDuplicateSelected(){
-  var it=edItem();if(!it)return;
-  var prev=cloneLayout(layoutItems);
-  var copy=JSON.parse(JSON.stringify(it));
-  copy.id=newLayoutId();copy.x=clamp(copy.x+.65,-17.4,17.4);
-  copy.z=clamp(copy.z+.65,-12.4,12.4);copy.room=roomAt(copy.x,copy.z);
-  layoutItems.push(copy);rebuildLayoutMeshes();
-  edSelect(copy,true,prev);
-  toast('Copie créée — glisse-la à sa place, puis Placer.')}
-function edTransform(mutator){
-  var it=edItem();if(!it)return;
-  var prev=cloneLayout(layoutItems);
-  mutator(it);it.room=roomAt(it.x,it.z);
-  updateItemVisual(it);updateSelectionOutline();edCommit(prev)}
-function edSnapItem(it){
-  if(!ed.magnet)return;
-  it.x=Math.round(it.x/.25)*.25;it.z=Math.round(it.z/.25)*.25;
-  var fp=itemFootprint(it,1);
-  structuralColliders.forEach(function(c){
-    if(!c.wall)return;
-    if(c.x2-c.x1<.4&&fp.z1<c.z2&&fp.z2>c.z1){
-      if(Math.abs(fp.x1-c.x2)<.3)it.x=c.x2+fp.hx;
-      if(Math.abs(fp.x2-c.x1)<.3)it.x=c.x1-fp.hx}
-    if(c.z2-c.z1<.4&&fp.x1<c.x2&&fp.x2>c.x1){
-      if(Math.abs(fp.z1-c.z2)<.3)it.z=c.z2+fp.hz;
-      if(Math.abs(fp.z2-c.z1)<.3)it.z=c.z1-fp.hz}})}
-function buildInventory(){
-  if(ed.inventoryBuilt)return;ed.inventoryBuilt=true;
-  var cats=[['tout','Tout · '+CATALOG_LIST.length]].concat(ED_CATS.map(function(c){
-    return[c[0],c[1]+' · '+CATALOG_LIST.filter(function(d){
-      return d.cat===c[0]}).length]}));
-  $('edCats').innerHTML=cats.map(function(c){
-    return'<button class="edCat'+(ed.cat===c[0]?' on':'')+'" data-cat="'+c[0]+'">'+c[1]+'</button>'}).join('');
-  $('edCats').querySelectorAll('.edCat').forEach(function(b){
-    b.addEventListener('click',function(){ed.cat=b.dataset.cat;
-      $('edCats').querySelectorAll('.edCat').forEach(function(x){
-        x.classList.toggle('on',x===b)});renderInventory()})});
-  renderInventory()}
-function renderInventory(){
-  var q=edNorm(ed.search);
-  var list=CATALOG_LIST.filter(function(d){
-    return(ed.cat==='tout'||d.cat===ed.cat)&&
-      (!q||edNorm(d.name).indexOf(q)>=0||edNorm(d.type).indexOf(q)>=0)});
-  var catName={};ED_CATS.forEach(function(c){catName[c[0]]=c[1]});
-  $('edGrid').innerHTML=list.length?list.map(function(d){
-    return'<button class="edItem" data-type="'+d.type+'">'+edIcon(d.icon)+
-      '<b>'+d.name+'</b><span>'+catName[d.cat]+'</span></button>'}).join('')
-    :'<p class="sub">Aucun objet trouvé. Essaie « canapé », « lampe » ou « carton ».</p>';
-  $('edGrid').querySelectorAll('.edItem').forEach(function(b){
-    b.addEventListener('click',function(){addFromCatalog(b.dataset.type)})})}
-function addFromCatalog(type){
-  var d=CATALOG[type];if(!d)return;
-  var prev=cloneLayout(layoutItems);
-  var fwd={x:Math.sin(P.yaw),z:Math.cos(P.yaw)};
-  var dist=ed.view==='top'?1.4:3;
-  var x=clamp(P.x+fwd.x*dist,-17.2,17.2),z=clamp(P.z+fwd.z*dist,-12.2,12.2);
-  var y=groundY(x,z)+(d.yOff||0);
-  if(d.centerY&&!d.yOff)y=groundY(x,z)+1.65;
-  var it=makeLayoutItem(type,x,y,z,P.yaw+Math.PI,d.tw,d.th,d.td,d.tint,
-    {centerY:d.centerY});
-  edSnapItem(it);
-  layoutItems.push(it);rebuildLayoutMeshes();
-  if(ed.view==='walk')P.pitch=-.42; /* aperçu visible au-dessus du panneau */
-  $('edInventory').classList.add('hidden');
-  edSelect(it,true,prev);edAfterChange();
-  toast(d.name+' : glisse-le à sa place, pivote, puis Placer.')}
-function edSave(showToast){
-  savedLayout=cloneLayout(layoutItems);
-  appliedLayout=cloneLayout(layoutItems);
-  draftLayout=cloneLayout(layoutItems);
-  var ok=writeStoredLayout(LS_SAVED,layoutItems);
-  writeStoredLayout(LS_DRAFT,layoutItems);
-  ed.dirty=false;
-  $('editorBtnSub').textContent='TA DISPOSITION ENREGISTRÉE EST ACTIVE · '+
-    layoutItems.length+' OBJETS';
-  edUpdateChrome();
-  if(showToast!==false)toast(ok?
-    'Disposition enregistrée ✓ Elle s’applique à la visite et aux parties. Exporte-la pour que Steve en fasse le modèle officiel.':
-    'Enregistrement local impossible sur cet appareil — exporte le fichier pour ne rien perdre.');
-  return ok}
-function showConfirm(title,text,yesLabel,cb,altLabel,altCb){
-  $('edConfirmTitle').textContent=title;
-  $('edConfirmText').textContent=text;
-  $('edConfirmYes').textContent=yesLabel;
-  ed.confirmCb=cb;ed.confirmAltCb=altCb||null;
-  var alt=$('edConfirmAlt');
-  if(altLabel){alt.textContent=altLabel;alt.classList.remove('hidden')}
-  else alt.classList.add('hidden');
-  $('edConfirm').classList.remove('hidden')}
-function hideConfirm(){$('edConfirm').classList.add('hidden');
-  ed.confirmCb=null;ed.confirmAltCb=null}
-function edModalOpen(){
-  return['edInventory','edStart','edMore','edExport','edImport','edConfirm']
-    .some(function(id){return!$(id).classList.contains('hidden')})}
-function enterEditorNow(){
-  G.editor=true;G.visit=true;ed.active=true;ed.view='walk';
-  ed.undo=[];ed.redo=[];edDeselect();
-  resetGame();G.state='playing';applyVisitUI();
-  $('menu').classList.add('hidden');$('end').classList.add('hidden');
-  $('pause').classList.add('hidden');$('hud').classList.remove('hidden');
-  $('hud').classList.add('editor');document.body.classList.add('editor');
-  $('editorUI').classList.remove('hidden');
-  layoutRenderMode='instanced';clutterOverrides={};
-  rebuildLayoutMeshes();
-  doors.forEach(function(d){d.open=true;d.angle=-1.85;d.target=-1.85;
-    d.pivot.rotation.y=-1.85});
-  prison.open=true;prison.angle=1.9;prison.target=1.9;gatePivot.rotation.y=1.9;
-  items.forEach(function(it){it.mesh.visible=false;});
-  scene.fog.density=.006;scene.background.setHex(0x140b06);
-  buildInventory();
-  draftLayout=readStoredLayout(LS_DRAFT);
-  $('edStartDraft').classList.toggle('hidden',draftLayout===null);
-  if(draftLayout!==null)$('edStartDraft').textContent=
-    '↻  REPRENDRE MON BROUILLON ('+draftLayout.length+' objets)';
-  $('edStart').classList.remove('hidden');
-  ed.dirty=false;edUpdateChrome(); /* ne pas écraser le brouillon avant le choix */}
-function startEditor(){
-  if(transitioning)return;transitioning=true;audioInit();
-  fadeTo('#050201',1);
-  setTimeout(function(){enterEditorNow();fadeTo('#050201',0);
-    transitioning=false},reduced?30:270)}
-function chooseEditorStart(mode){
-  ed.undo=[];ed.redo=[];edDeselect();
-  if(mode==='empty')layoutItems=[];
-  else if(mode==='draft'&&draftLayout!==null)layoutItems=cloneLayout(draftLayout);
-  else layoutItems=cloneLayout(appliedLayout||savedLayout||defaultLayout||[]);
-  clutterOverrides={};rebuildLayoutMeshes();
-  $('edStart').classList.add('hidden');
-  edAfterChange();
-  if(mode==='empty'){
-    $('edInventory').classList.remove('hidden');
-    toast('Maison vide : choisis un objet dans l’inventaire pour commencer.')}
-  else toast(layoutItems.length+' objets éditables. Glisse à droite pour regarder, touche un objet pour le sélectionner.')}
-function exitEditor(saveFirst){
-  if(saveFirst)edSave(false);
-  else{
-    layoutItems=cloneLayout(savedLayout!==null?savedLayout:(defaultLayout||[]));
-    appliedLayout=cloneLayout(layoutItems)}
-  G.editor=false;ed.active=false;edDeselect();
-  layoutRenderMode='merged';clutterOverrides={};
-  rebuildLayoutMeshes();
-  $('editorUI').classList.add('hidden');
-  $('hud').classList.remove('editor');document.body.classList.remove('editor');
-  scene.fog.density=.019;scene.background.setHex(0x030509);
-  toMenu()}
-function requestExitEditor(){
-  if(ed.dirty)showConfirm('Quitter l’éditeur ?',
-    'Ta disposition n’est pas encore enregistrée. Le brouillon est gardé sur cet appareil, mais le jeu utilisera la dernière disposition enregistrée.',
-    'Enregistrer et quitter',function(){exitEditor(true)},
-    'Quitter sans enregistrer',function(){exitEditor(false)});
-  else exitEditor(false)}
-function edSetView(view){
-  if(view===ed.view)return;
-  if(view==='top'){ed.walkYaw=P.yaw;ed.walkPitch=P.pitch;
-    P.yaw=Math.PI;P.pitch=-1.25;ed.view='top';
-    toast('Vue haute : glisse pour déplacer la vue, touche un objet pour le sélectionner, puis glisse-le. « Vue libre » pour revenir.')}
-  else{P.yaw=ed.walkYaw;P.pitch=ed.walkPitch;ed.view='walk';
-    toast('Vue libre : joystick pour avancer, glisser pour regarder.')}
-  edUpdateChrome()}
-/* ---- sélection / déplacement au doigt ---- */
-var edRay=new THREE.Raycaster();
-function edPointerRay(e){
-  var r=renderer.domElement.getBoundingClientRect();
-  edRay.setFromCamera(new THREE.Vector2(
-    ((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1),camera);
-  return edRay}
-function edFloorPoint(e,y){
-  var ray=edPointerRay(e),pt=new THREE.Vector3();
-  return ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-y),pt)?pt:null}
-function edPick(e){
-  var ray=edPointerRay(e);
-  var hits=ray.intersectObject(layoutGroup,true);
-  for(var i=0;i<hits.length;i++){
-    var o=hits[i].object;
-    if(o.isSprite||o.isLineSegments)continue;
-    var id=o.userData.itemId;
-    if(!id&&o.userData.instanceItems&&hits[i].instanceId!==undefined)
-      id=o.userData.instanceItems[hits[i].instanceId];
-    if(id){var it=layoutItems.find(function(x){return x.id===id});
-      if(it)return it}}
-  var pt=edFloorPoint(e,groundY(P.x,P.z));
-  if(pt){
-    var cands=layoutItems.filter(function(it){
-      var fp=itemFootprint(it,1.04);
-      return pt.x>=fp.x1&&pt.x<=fp.x2&&pt.z>=fp.z1&&pt.z<=fp.z2});
-    cands.sort(function(a,b){
-      return(a.tw*a.td)-(b.tw*b.td)||itemBaseY(b)-itemBaseY(a)});
-    if(cands.length)return cands[0]}
-  return null}
-/* Gestes éditeur : glisser l'objet SÉLECTIONNÉ le déplace ; glisser
-   n'importe où ailleurs (vide, objet non sélectionné, partie droite)
-   tourne la caméra en vue libre / déplace la vue haute. Toucher un
-   objet sans glisser le sélectionne (au relâcher). Avant, tout glisser
-   attrapait un objet et la caméra ne tournait plus. */
-renderer.domElement.addEventListener('pointerdown',function(e){
-  if(!G.editor||edModalOpen())return;
-  if(ed.drag&&ed.drag.pointerId!==e.pointerId)return;
-  if(lookId!==null&&lookId!==e.pointerId)return;
-  var it=edPick(e);
-  if(it&&it.id===ed.selectedId){
-    var baseY=itemBaseY(it);
-    var pt=edFloorPoint(e,baseY)||{x:it.x,z:it.z};
-    ed.drag={id:it.id,pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,
-      moved:false,prev:cloneLayout(layoutItems),
-      offX:it.x-pt.x,offZ:it.z-pt.z,
-      floorOffset:baseY-groundY(it.x,it.z),
-      wasFloor:Math.abs(baseY-groundY(it.x,it.z))<.24};
-    e.preventDefault();
-  }else if(ed.view==='top'){
-    ed.drag={pan:true,tapId:it?it.id:null,pointerId:e.pointerId,
-      lastX:e.clientX,lastY:e.clientY,
-      startX:e.clientX,startY:e.clientY,moved:false};
-    e.preventDefault();
-  }else if(it){
-    ed.drag={tapObject:it.id,pointerId:e.pointerId,
-      startX:e.clientX,startY:e.clientY,moved:false};
-  }else{
-    ed.drag={tapEmpty:true,pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,moved:false}}
-});
-window.addEventListener('pointermove',function(e){
-  if(!G.editor||!ed.drag||e.pointerId!==ed.drag.pointerId)return;
-  var drag=ed.drag;
-  if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>7)drag.moved=true;
-  if(drag.pan){
-    var scale=(innerWidth<innerHeight?8.5:7)/Math.max(320,innerHeight);
-    P.x=clamp(P.x-(e.clientX-drag.lastX)*scale,-17.4,17.4);
-    P.z=clamp(P.z-(e.clientY-drag.lastY)*scale,-12.4,12.4);
-    drag.lastX=e.clientX;drag.lastY=e.clientY;edUpdateChrome();return}
-  if(!drag.id)return;
-  var it=layoutItems.find(function(o){return o.id===drag.id});
-  if(!it)return;
-  var pt=edFloorPoint(e,itemBaseY(it));
-  if(!pt)return;
-  it.x=clamp(pt.x+drag.offX,-17.6,17.6);
-  it.z=clamp(pt.z+drag.offZ,-12.6,12.6);
-  edSnapItem(it);
-  if(drag.wasFloor){
-    var gy=groundY(it.x,it.z);
-    it.y=it.centerY?gy+drag.floorOffset+it.th/2:gy+drag.floorOffset}
-  it.room=roomAt(it.x,it.z);
-  updateItemVisual(it);updateSelectionOutline();edUpdateChrome()});
-window.addEventListener('pointerup',function(e){
-  if(!G.editor||!ed.drag||e.pointerId!==ed.drag.pointerId)return;
-  var drag=ed.drag;ed.drag=null;
-  if(drag.id&&drag.moved){
-    if(!ed.pending)edCommit(drag.prev);
-    edAfterChange()}
-  else if(!drag.moved&&(drag.tapObject||drag.tapId)){
-    var it=layoutItems.find(function(o){return o.id===(drag.tapObject||drag.tapId)});
-    if(it&&!ed.pending)edSelect(it,false)}
-  else if(!drag.moved&&!ed.pending&&(drag.tapEmpty||drag.pan))edDeselect()});
-window.addEventListener('pointercancel',function(e){
-  if(ed.drag&&e.pointerId===ed.drag.pointerId)ed.drag=null});
-/* ---- boutons éditeur ---- */
-bindBtn('editorBtn',startEditor);
-bindBtn('edQuitBtn',requestExitEditor);
-bindBtn('edLamp',toggleLamp);
-bindBtn('edViewBtn',function(){edSetView(ed.view==='top'?'walk':'top')});
-bindBtn('edStartCurrent',function(){chooseEditorStart('current')});
-bindBtn('edStartEmpty',function(){chooseEditorStart('empty')});
-bindBtn('edStartDraft',function(){chooseEditorStart('draft')});
-bindBtn('edStartCancel',function(){$('edStart').classList.add('hidden');
-  exitEditor(false)});
-bindBtn('edInventoryBtn',function(){buildInventory();
-  $('edInventory').classList.remove('hidden')});
-bindBtn('edCloseInventory',function(){$('edInventory').classList.add('hidden')});
-$('edSearch').addEventListener('input',function(e){
-  ed.search=e.target.value;renderInventory()});
-bindBtn('edSaveBtn',function(){edSave(true)});
-bindBtn('edUndoBtn',function(){
-  if(!ed.undo.length)return;
-  ed.redo.push(cloneLayout(layoutItems));
-  layoutItems=ed.undo.pop();clutterOverrides={};
-  rebuildLayoutMeshes();edDeselect();edAfterChange();toast('Action annulée.')});
-bindBtn('edRedoBtn',function(){
-  if(!ed.redo.length)return;
-  ed.undo.push(cloneLayout(layoutItems));
-  layoutItems=ed.redo.pop();clutterOverrides={};
-  rebuildLayoutMeshes();edDeselect();edAfterChange();toast('Action rétablie.')});
-bindBtn('edConfirmSel',edConfirmSelection);
-bindBtn('edCancelSel',edCancelSelection);
-bindBtn('edDelete',edDeleteSelected);
-bindBtn('edDuplicate',edDuplicateSelected);
-bindBtn('edRotL',function(){edTransform(function(it){
-  it.ry-=Math.PI/12})});
-bindBtn('edRotR',function(){edTransform(function(it){
-  it.ry+=Math.PI/12})});
-bindBtn('edUp',function(){edTransform(function(it){
-  it.y=clamp(it.y+.1,groundY(it.x,it.z)+(it.centerY?.25:0),groundY(it.x,it.z)+3.15)})});
-bindBtn('edDown',function(){edTransform(function(it){
-  it.y=clamp(it.y-.1,groundY(it.x,it.z)+(it.centerY?.25:0),groundY(it.x,it.z)+3.15)})});
-$('edRot').addEventListener('pointerdown',function(){
-  ed.sliderPrev=cloneLayout(layoutItems)});
-$('edRot').addEventListener('input',function(e){
-  var it=edItem();if(!it)return;
-  var deg=Number(e.target.value);
-  if(ed.magnet)deg=Math.round(deg/15)*15;
-  it.ry=deg*Math.PI/180;updateItemVisual(it);updateSelectionOutline()});
-$('edRot').addEventListener('change',function(){
-  if(ed.sliderPrev)edCommit(ed.sliderPrev);ed.sliderPrev=null});
-bindBtn('edMoreBtn',function(){
-  var hides={wardrobe:0,bed:0,sofa:0};
-  layoutItems.forEach(function(it){var d=CATALOG[it.type];
-    if(d&&d.hide)hides[d.hide]++});
-  $('edMoreInfo').textContent=layoutItems.length+' objets · cachettes : '+
-    hides.wardrobe+' armoire(s), '+hides.bed+' lit(s), '+hides.sofa+
-    ' canapé(s). '+(ed.dirty?'Disposition non enregistrée.':'Disposition enregistrée.')+
-    ' Le brouillon est autosauvegardé sur cet appareil.';
-  $('edMore').classList.remove('hidden');edUpdateChrome()});
-bindBtn('edMoreClose',function(){$('edMore').classList.add('hidden')});
-bindBtn('edMoreSave',function(){edSave(true);
-  $('edMore').classList.add('hidden')});
-bindBtn('edMagnetBtn',function(){ed.magnet=!ed.magnet;edUpdateChrome();
-  toast('Magnétisme '+(ed.magnet?'activé : grille douce et alignement aux murs.':
-    'désactivé : placement libre.'))});
-bindBtn('edClearBtn',function(){
-  $('edMore').classList.add('hidden');
-  showConfirm('Tout retirer ?',
-    'Tous les meubles, objets et décors seront retirés de la disposition en cours. Tu pourras annuler avec ↶.',
-    'Oui, maison vide',function(){
-      var prev=cloneLayout(layoutItems);layoutItems=[];
-      clutterOverrides={};rebuildLayoutMeshes();edDeselect();edCommit(prev);
-      $('edInventory').classList.remove('hidden');
-      toast('Maison vide. À toi de tout placer.')})});
-bindBtn('edResetBtn',function(){
-  $('edMore').classList.add('hidden');
-  showConfirm('Réinitialiser ?',
-    'La disposition en cours sera remplacée par la disposition d’origine de la maison. Tu pourras annuler avec ↶.',
-    'Oui, réinitialiser',function(){
-      var prev=cloneLayout(layoutItems);
-      layoutItems=cloneLayout(defaultLayout||[]);
-      clutterOverrides={};rebuildLayoutMeshes();edDeselect();edCommit(prev);
-      toast('Disposition d’origine restaurée dans l’éditeur.')})});
-function edExportJSON(){return JSON.stringify(layoutToData(layoutItems))}
-bindBtn('edExportBtn',function(){
-  edSave(false);
-  $('edExportText').value=edExportJSON();
-  $('edExport').classList.remove('hidden');
-  toast('Disposition enregistrée et modèle prêt à exporter.')});
-bindBtn('edExportClose',function(){$('edExport').classList.add('hidden')});
-bindBtn('edCopyBtn',function(){
-  var text=$('edExportText').value;
-  function done(){toast('Code copié ✓ Colle-le dans le chat pour Steve.')}
-  if(navigator.clipboard&&navigator.clipboard.writeText)
-    navigator.clipboard.writeText(text).then(done,function(){
-      $('edExportText').select();document.execCommand('copy');done()});
-  else{$('edExportText').select();document.execCommand('copy');done()}});
-bindBtn('edDownloadBtn',function(){
-  var blob=new Blob([$('edExportText').value],{type:'application/json'});
-  var a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);a.download='dark-house-modele.json';
-  document.body.appendChild(a);a.click();a.remove();
-  setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
-  toast('Fichier dark-house-modele.json téléchargé — envoie-le à Steve.')});
-bindBtn('edShareBtn',function(){
-  var text=$('edExportText').value;
-  var file=null;
-  try{file=new File([text],'dark-house-modele.json',{type:'application/json'})}catch(e){}
-  if(file&&navigator.canShare&&navigator.canShare({files:[file]}))
-    navigator.share({title:'DARK HOUSE — modèle de la maison',files:[file]})
-      .catch(function(){});
-  else if(navigator.share)
-    navigator.share({title:'DARK HOUSE — modèle de la maison',text:text})
-      .catch(function(){});
-  else toast('Partage non disponible ici : copie le code ou télécharge le fichier.')});
-bindBtn('edImportOpen',function(){$('edMore').classList.add('hidden');
-  $('edImport').classList.remove('hidden')});
-bindBtn('edImportClose',function(){$('edImport').classList.add('hidden')});
-$('edImportFile').addEventListener('change',function(e){
-  var f=e.target.files&&e.target.files[0];if(!f)return;
-  var reader=new FileReader();
-  reader.onload=function(){$('edImportText').value=String(reader.result||'')};
-  reader.readAsText(f)});
-bindBtn('edImportBtn',function(){
-  try{
-    var data=JSON.parse($('edImportText').value);
-    if(data&&data.version===1){toast('Ce modèle correspond à l’ancienne maison. Les murs ont changé.');return}
-    var parsed=parseLayoutData(data);
-    if(!parsed)throw new Error('format');
-    var prev=cloneLayout(layoutItems);
-    layoutItems=parsed;clutterOverrides={};
-    rebuildLayoutMeshes();edDeselect();edCommit(prev);
-    $('edImport').classList.add('hidden');
-    toast('Modèle importé : '+parsed.length+' objets. Enregistre pour l’appliquer partout.');
-  }catch(err){toast('Import impossible : ce code JSON n’est pas un modèle DARK HOUSE valide.')}});
-bindBtn('edConfirmYes',function(){var cb=ed.confirmCb;hideConfirm();if(cb)cb()});
-bindBtn('edConfirmAlt',function(){var cb=ed.confirmAltCb;hideConfirm();if(cb)cb()});
-bindBtn('edConfirmNo',hideConfirm);
-/* accès de vérification / transmission du modèle */
+/* accès de vérification */
 window.DARK_HOUSE={catalog:CATALOG_LIST,
-  state:function(){return{state:G.state,visit:G.visit,editor:G.editor,
-    view:G.editor?ed.view:null,yaw:P.yaw,pitch:P.pitch,x:P.x,z:P.z,
+  state:function(){return{state:G.state,visit:G.visit,
+    yaw:P.yaw,pitch:P.pitch,x:P.x,z:P.z,
     joyX:input.joyX,joyY:input.joyY,
     lookActive:lookId!==null,joyActive:joyId!==null}},
   getLayout:function(){return cloneLayout(layoutItems)},
-  exportLayout:function(){return layoutToData(layoutItems)},
-  editorState:function(){return{active:G.editor,view:ed.view,
-    selectedId:ed.selectedId,count:layoutItems.length,dirty:ed.dirty,
-    saved:savedLayout!==null}}};
+  exportLayout:function(){return layoutToData(layoutItems)}};
 
 /* ================= CHASSEUR IA ================= */
 var tracers=[];
@@ -3601,14 +2822,14 @@ function updatePrisoners(dt,time){
 function renderEyes(dt,time){
   var flick=P.battery<25&&P.battery>0?(Math.random()<.14?rand(.25,.6):1):1;
   var lampOn=P.lamp&&P.battery>0;P.lampOn=lampOn;
-  playerSpot.distance=G.editor?16:8;
-  playerSpot.intensity=lampOn?(G.editor?50:24)*(.45+.55*P.battery/100)*flick:0;
-  playerCone.visible=lampOn&&!P.hidden&&!G.editor;
+  playerSpot.distance=8;
+  playerSpot.intensity=lampOn?24*(.45+.55*P.battery/100)*flick:0;
+  playerCone.visible=lampOn&&!P.hidden;
   playerCone.material.opacity=.055*flick*(0.5+0.5*P.battery/100)*qualityConeMul;
-  beamDust.visible=lampOn&&!P.hidden&&!G.editor&&qualityTier<2;
+  beamDust.visible=lampOn&&!P.hidden&&qualityTier<2;
   lampLensMat.emissiveIntensity=lampOn?2.6*flick:0;
-  viewArm.visible=!P.hidden&&!G.editor;viewArmL.visible=!P.hidden&&!G.editor;
-  viewKey.visible=P.hasKey&&!P.hidden&&!G.editor;
+  viewArm.visible=!P.hidden;viewArmL.visible=!P.hidden;
+  viewKey.visible=P.hasKey&&!P.hidden;
   /* caméra */
   var gy=groundY(P.x,P.z),eye=eyeHeight();
   var bobY=reduced?0:Math.sin(P.bob*2)*.035*clamp(P.speedNow/3,0,1);
@@ -3621,8 +2842,6 @@ function renderEyes(dt,time){
   camera.rotation.z=(reduced?0:Math.sin(P.bob)*.006*clamp(P.speedNow/3,0,1))
     +(reduced?0:Math.sin(time*68)*.022*P.shake);
   camera.rotation.x+=(reduced?0:Math.cos(time*59)*.016*P.shake);
-  if(G.editor&&ed.view==='top'){
-    var topH=innerWidth<innerHeight?8.5:7;
     camera.position.set(P.x,gy+topH,P.z+.02);
     camera.rotation.set(-Math.PI/2,0,0)}
   /* bras + lampe suivent le regard avec retard */
@@ -3647,7 +2866,7 @@ function updatePlayer(dt,time){
   var mag=Math.hypot(mx,mz);if(mag>1){mx/=mag;mz/=mag;mag=1}
   var wantRun=(input.run||input.keys['ShiftLeft']||input.keys['ShiftRight'])&&mag>.25&&P.mode==='stand';
   if(P.exhausted)wantRun=false;
-  var speed=G.editor?(wantRun?5.2:3.4):P.mode==='crawl'?.95:P.mode==='crouch'?1.45:wantRun?4.6:2.65;
+  var speed=P.mode==='crawl'?.95:P.mode==='crouch'?1.45:wantRun?4.6:2.65;
   if(G.elapsed<P.slowUntil)speed*=1-.45*clamp((P.slowUntil-G.elapsed)/2.2,0,1);
   if(P.hidden)mag=0;
   P.speedNow=mag>0.08?speed*mag:0;
@@ -3661,15 +2880,12 @@ function updatePlayer(dt,time){
     var right={x:-Math.cos(P.yaw),z:Math.sin(P.yaw)};
     vx=fwd.x*(-mz)+right.x*mx;vz=fwd.z*(-mz)+right.z*mx;
     var vl=Math.hypot(vx,vz)||1;
-    if(G.editor){ /* caméra libre de travail : on traverse pour placer partout */
-      P.x=clamp(P.x+vx/vl*speed*mag*dt,-17.4,17.4);
-      P.z=clamp(P.z+vz/vl*speed*mag*dt,-12.4,12.4)}
-    else moveEntity(P,vx/vl*speed*mag*dt,vz/vl*speed*mag*dt,.36,false);
+    moveEntity(P,vx/vl*speed*mag*dt,vz/vl*speed*mag*dt,.36,false);
     P.bob+=dt*speed*2.1;
     /* pas + bruit selon déplacement et sol */
     P.stepAcc+=speed*mag*dt;
     var stride=P.mode==='crawl'?1.1:P.mode==='crouch'?1.35:wantRun?2.5:1.9;
-    if(P.stepAcc>stride){P.stepAcc=0;if(G.editor){/* pas silencieux dans l'éditeur */}else{
+    if(P.stepAcc>stride){P.stepAcc=0;{
       var surf=surfaceAt(P.x,P.z);
       var base=P.mode==='crawl'?.12:P.mode==='crouch'?.3:wantRun?1:.62;
       var surfMul=surf==='carpet'?.42:surf==='tile'?1.12:surf==='concrete'?.9:1;
@@ -3777,7 +2993,7 @@ function animate(){requestAnimationFrame(animate);frameNo++;
     muzzleSprite.material.opacity=Math.max(0,muzzleSprite.material.opacity-dt*9);
     if(noiseFlashT>0){noiseFlashT=Math.max(0,noiseFlashT-dt*1.5);
       $('noiseFlash').style.opacity=noiseFlashT*.85}
-    renderer.toneMappingExposure=G.editor?1.55:1.16;
+    renderer.toneMappingExposure=1.16;
     if(!multi)camDots.forEach(d=>d.visible=false);
     for(var ti=tracers.length-1;ti>=0;ti--){tracers[ti].life-=dt;
       tracers[ti].line.material.opacity=Math.max(0,tracers[ti].life/.09);
@@ -3810,7 +3026,7 @@ function animate(){requestAnimationFrame(animate);frameNo++;
       if(!G.visit&&G.timeLeft<=0){G.timeLeft=0;
         endGame(true,'Le chrono est écoulé et tu es toujours libre. Même les prisonniers gagnent.'+
           (G.freed===2?' Et tu as libéré tout le monde : partie parfaite.':''))}
-      hudTimer-=dt;if(hudTimer<=0){hudTimer=.18;refreshHUD();if(G.editor)edUpdateChrome()}
+      hudTimer-=dt;if(hudTimer<=0){hudTimer=.18;refreshHUD()}
     }
   }catch(err){errBox.style.display='block';errBox.textContent='Erreur : '+err.message}
   renderer.render(scene,camera)}
@@ -4259,16 +3475,14 @@ bindBtn('pack',()=>{
 bindBtn('mic',toggleMic);bindBtn('dismiss',closeSheet);
 bindBtn('shoot',()=>sendAction('shot'));bindBtn('reload',()=>sendAction('reload'));
 bindBtn('swap',()=>sendAction('reload',{swap:true}));
-function hapticLabel(){$('haptic').textContent='Vibrations · '+(haptics?'activées':'désactivées')+(navigator.vibrate?'':' (indisponibles ici)')}
 function toggleHaptic(){
   haptics=!haptics;try{localStorage.setItem('dh.vibration',String(haptics))}catch(e){}
-  hapticLabel();vibrate(30)
+  vibrate(30)
 }
 try{haptics=localStorage.getItem('dh.vibration')!=='false';$('alias').value=localStorage.getItem('dh.alias')||''}catch(e){}
-hapticLabel();bindBtn('haptic',toggleHaptic);
 function enterPlay(s){
   if(!room.lead)prepareHouse(s.map);
-  G.visit=G.editor=false;applyVisitUI();
+  G.visit=false;applyVisitUI();
   for(const o of [hunterVis.g,hunterSpot,hunterCone,hunterGlow,...prisoners.map(p=>p.vis.g)])o.visible=false;
   for(const it of items){it.mesh.visible=false}
   multi=true;G.state='playing';meterAt=kick=lastSound=wasHealing=0;poseKey='';
