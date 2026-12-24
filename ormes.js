@@ -327,7 +327,7 @@ function furnish({place,placeProc,dbox,mat,m,bookStack,mug,bottle,crate,barrel,c
   for(const x of [8.32,9.68])for(const side of [-1,1])put('chair_C',x,-10.25+side*1.04,side>0?B:0);
   mug(8.27,.86,-9.98,0x796142);bottle(8.46,.86,-10.55,0x324436);
   // Bureau de l'écrivain.
-  props([['desk',16.95,-10.45,-R],['chairDesk',15.84,-10.44,R],
+  props([['desk',16.95,-10.45,-R],['chairDesk',15.48,-11.17,R],
     ['laptop',17.1,-10.44,-R,.84],['lamp_table',16.92,-11.21,-R,.84],
     ['sideTableDrawers',13.16,-12.22],['shelf_double',12.52,-8.93,R],
     ['bookcaseClosedDoors',17.21,-8.45,-R],['armchair_pillows',13.22,-11.1,.72],

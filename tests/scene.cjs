@@ -20,7 +20,7 @@ global.fetch=async req=>new Response(fs.readFileSync(require('node:path').join(_
 
 const html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
 const src=html.split('<script>')[1].split('</script>')[0]
-  .replace('resetGame();\nif(MAP){H.x=', 'window.db={prepareHouse,state,actors,setRoom:r=>room=r,drawOnline,camDots,scene,roomAt,models:()=>modelsReady,P,G,doors,playerSpot,playerCone,camera,startVisitNow,startGameNow,toggleLamp,rebuildLayoutMeshes,doInteract,findPath,patrolPoints,layout:()=>layoutItems,modelsLoaded:()=>modelGeos,CATALOG,hide:()=>hideSpots};resetGame();\nif(MAP){H.x=')
+  .replace('resetGame();\nif(MAP){H.x=', 'window.db={prepareHouse,state,actors,setRoom:r=>room=r,drawOnline,camDots,scene,roomAt,models:()=>modelsReady,P,G,doors,playerSpot,playerCone,camera,circleHit,moveEntity,setMode,eyeHeight,startVisitNow,startGameNow,toggleLamp,rebuildLayoutMeshes,doInteract,findPath,patrolPoints,layout:()=>layoutItems,modelsLoaded:()=>modelGeos,CATALOG,hide:()=>hideSpots};resetGame();\nif(MAP){H.x=')
   .replace('setTimeout(__dhInit,30);','__dhInit();');
 require('node:vm').runInThisContext(src);
 const M=DarkMatch;
@@ -57,6 +57,27 @@ for(const map of [MAPSEL])test(M.maps[map]+' · huit joueurs, collisions, objets
    for(const [a,b] of [[.25,0],[-.25,0],[0,.25],[0,-.25]])queue.push([x+a,z+b])
  }
  const points=[...paths.values()];
+ for(const table of db.layout().filter(it=>['table_low','table_medium','table_medium_long','table_small','desk','sideTable'].includes(it.type))){
+   const label=table.type+' at '+[table.x,table.z],h=w.hides.find(h=>h.itemId===table.id);
+   assert(h,'missing hiding spot '+label);
+   assert(db.hide().some(h=>h.itemId===table.id),'missing solo interaction '+label);
+   for(const mode of ['stand','crouch','crawl']){
+     const blocked=mode!=='crawl';
+     assert.equal(!!db.circleHit(table.x,table.z,.36,false,false,mode),blocked,label+' '+mode);
+     assert.equal(M.floorBlocked(s,w,{},table.x,table.z,mode),blocked,label+' '+mode)
+   }
+   const crawler={x:h.ix,z:h.iz,mode:'crawl'};
+   const steps=40,dx=(table.x-h.ix)/steps,dz=(table.z-h.iz)/steps;
+   for(const direction of [1,-1]){
+     for(let step=0;step<steps;step++){
+       db.moveEntity(crawler,dx*direction,dz*direction,.36,false);
+       assert(!M.floorBlocked(s,w,{},crawler.x,crawler.z,'crawl'),'blocked while crawling '+label)
+     }
+     const goal=direction===1?table:{x:h.ix,z:h.iz};
+     assert(M.dist(goal,crawler)<.025,'crawl path '+label)
+   }
+   assert(points.some(q=>M.dist(q,{x:h.ix,z:h.iz})<.45),'blocked exit '+label)
+ }
  const visited=new Set(points.map(q=>db.roomAt(q.x,q.z)));
  if(map){
    const data=M.MAPDATA[map];
@@ -79,11 +100,11 @@ for(const map of [MAPSEL])test(M.maps[map]+' · huit joueurs, collisions, objets
      const d=db.CATALOG[it.type];
      if(!d.proc)for(const part of d.parts||[it])assert(db.modelsLoaded()[part.type],part.type)
    }
-   if(map===1)assert.equal(w.hides.length,25);
+   if(map===1)assert.equal(w.hides.length,27);
    if(map===2){
      const cabins=plan.rooms.filter(r=>r[5].startsWith('Cabine'));
      assert.equal(cabins.length,6);
-     assert.equal(w.hides.length,30);
+     assert.equal(w.hides.length,32);
      assert.equal(plan.stairs.length,6);
      for(const stair of plan.stairs)for(const end of [-4,4]){
        const x=stair.x+end*stair.dx,z=stair.z+end*stair.dz;
@@ -156,8 +177,19 @@ test('rendu de secours · tampons de couleur et de profondeur',()=>{
 test('nuit · visite, lampe manuelle et nouvelle partie solo',()=>{
   db.startVisitNow();frame();night();
   db.rebuildLayoutMeshes();frame();night();
-  if(MAPSEL){
+  {
     for(const h of db.hide()){
+      if(h.name==='sous la table'||h.name==='sous le bureau'){
+        Object.assign(db.P,{x:h.x,z:h.z,mode:'crawl'});
+        assert(db.eyeHeight()<.42);
+        for(const mode of ['stand','crouch']){
+          db.setMode(mode);
+          assert.equal(db.P.mode,'crawl')
+        }
+        Object.assign(db.P,{x:h.ix,z:h.iz});
+        db.setMode('stand');
+        assert.equal(db.P.mode,'stand')
+      }else if(!MAPSEL)continue;
       Object.assign(db.P,{x:h.ix,z:h.iz});
       db.doInteract();
       assert.equal(db.P.hidden?.itemId,h.itemId,h.name+' en visite');

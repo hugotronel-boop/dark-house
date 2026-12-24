@@ -337,7 +337,7 @@ function furnish({place,placeProc,dbox,mat,bookStack,mug,bottle,crate,barrel,wal
     ['kitchenCabinetUpper',9.75,-12.47,0,1.91],['kitchenMicrowave',9.78,-12.27,0,1.12],
     ['sideTableDrawers',11.24,-11.95,R],['lampRoundTable',11.24,-12.37,R,.92],
     ['pottedPlant',17.19,-12.19],['radio',14.04,-10.53,P,.86],
-    ['couch',10.53,-2.55,0,0,2.58,1.2,.96,'rose'],['table_low',10.58,-1.01],
+    ['couch',10.53,-2.55,0,0,2.58,1.2,.96,'rose'],['table_low',10.13,-1.01],
     ['armchair_pillows',8.39,-1.19,R],['lampRoundFloor',12.23,-.76],
     ['armchair',14.63,-1.01,-2.3]]);
   for(const [i,t] of ['kitchenCabinetDrawer','kitchenSink','kitchenCabinet','kitchenStoveElectric'].entries())
@@ -349,7 +349,7 @@ function furnish({place,placeProc,dbox,mat,bookStack,mug,bottle,crate,barrel,wal
   }
   crateAt(1.08,-9.06);crateAt(17.29,-6.06);crateAt(-14.65,6.65);
   bag(1.71,-7.68,.82);rug(6.5,-5.14,3.59,2.11);rug(10.49,-1.97,3.39,2.54);
-  bookStack(3.64,.56,-4.9,3,.12);bookStack(10.12,.56,-1,2,.19);
+  bookStack(3.64,.56,-4.9,3,.12);bookStack(9.67,.56,-1,2,.19);
   sign('ALCYON',6.5,-6.55,0,.57,1.47);sign('CUISINES',9.58,-8.01);
   sign('REPAS',10.36,-6.21,-R,3.04);
   const decks=['A · CALE','B · HALL','C · CABINES','D · PISCINE'];

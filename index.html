@@ -702,7 +702,7 @@ defItem('cabinetTelevisionDoors','Meuble TV','salon',2.6,.92,.55,'dark',{icon:'c
 defItem('televisionModern','Télévision','salon',2.15,.62,.3,'dark',{icon:'tv'});
 defItem('proc_tv_screen','Écran TV statique','salon',1.95,1,.06,'dark',{proc:true,collider:false,centerY:true,yOff:1.15,icon:'tv'});
 defItem('proc_fireplace','Cheminée','salon',1.6,1.05,1.2,'warm',{proc:true,icon:'fire'});
-defItem('sideTable','Table d’appoint','salon',.95,.78,.6,'warm',{icon:'table'});
+defItem('sideTable','Table d’appoint','salon',.95,.78,.6,'warm',{hide:'table',icon:'table'});
 defItem('sideTableDrawers','Console à tiroirs','salon',1.5,.92,.6,'warm',{icon:'cabinet'});
 defItem('benchCushion','Banc rembourré','salon',1.9,.82,.62,'rose',{icon:'bench'});
 defItem('benchCushionLow','Banc bas','salon',1.7,.52,.6,'cool',{icon:'bench'});
@@ -735,7 +735,7 @@ defItem('pillow_B','Oreiller B','chambre',.7,.2,.5,'cool',{collider:false,icon:'
 defItem('pillow','Coussin','chambre',.55,.5,.24,'warm',{collider:false,icon:'pillow'});
 defItem('pillowBlueLong','Coussin long bleu','chambre',1.1,.3,.42,'cool',{collider:false,icon:'pillow'});
 /* Bureau */
-defItem('desk','Bureau','bureau',2.2,.84,1.1,'warm',{icon:'desk'});
+defItem('desk','Bureau','bureau',2.2,.84,1.1,'warm',{hide:'table',icon:'desk'});
 defItem('chairDesk','Chaise de bureau','bureau',.78,1.18,.85,'cool',{icon:'chair'});
 defItem('laptop','Ordinateur portable','bureau',.85,.5,.7,'cool',{collider:false,icon:'laptop'});
 defItem('proc_monitor','Écran d’ordinateur','bureau',1.05,.68,.08,'dark',{proc:true,collider:false,centerY:true,yOff:1.12,icon:'tv'});
@@ -802,10 +802,10 @@ defItem('cactus_medium_A','Cactus moyen','deco',.7,.76,.7,'sage',{icon:'cactus'}
 defItem('cactus_small_A','Petit cactus A','deco',.33,.41,.33,'sage',{icon:'cactus'});
 defItem('cactus_small_B','Petit cactus B','deco',.33,.41,.33,'sage',{icon:'cactus'});
 /* Petits objets + tables/chaises */
-defItem('table_low','Table basse','petits',1.5,.56,.9,'warm',{icon:'table'});
-defItem('table_medium','Table moyenne','petits',1.6,.84,1,'warm',{icon:'table'});
-defItem('table_medium_long','Table longue','petits',2.4,.86,1.3,'warm',{icon:'table'});
-defItem('table_small','Petite table','petits',.8,.68,.8,'warm',{icon:'table'});
+defItem('table_low','Table basse','petits',1.5,.56,.9,'warm',{hide:'table',icon:'table'});
+defItem('table_medium','Table moyenne','petits',1.6,.84,1,'warm',{hide:'table',icon:'table'});
+defItem('table_medium_long','Table longue','petits',2.4,.86,1.3,'warm',{hide:'table',icon:'table'});
+defItem('table_small','Petite table','petits',.8,.68,.8,'warm',{hide:'table',icon:'table'});
 defItem('chair_A_wood','Chaise en bois','petits',.72,1.18,.8,'warm',{icon:'chair'});
 defItem('chair_B','Chaise B','petits',.72,1.18,.8,'warm',{icon:'chair'});
 defItem('chair_C','Chaise C','petits',.72,1.18,.8,'rose',{icon:'chair'});
@@ -1224,13 +1224,28 @@ function rebuildColliders(){
       it.type.indexOf('cardboard')===0?.9:.96;
     var fp=itemFootprint(it,shrink);
     cols.push({x1:fp.x1,z1:fp.z1,x2:fp.x2,z2:fp.z2,h:it.th,
-      tall:it.th>1.05,baseY:baseY,layoutId:it.id})});
+      low:d.hide==='table',tall:it.th>1.05,baseY:baseY,layoutId:it.id})});
   colliders=cols;walkGrid=null}
 function addTableHide(hides,it,c){
   const {x,z}=it;
-  const exits=[[x,c.z1-.48],[x,c.z2+.48],[c.x1-.48,z],[c.x2+.48,z],
-    [x-.76,c.z1-.48],[x+.76,c.z1-.48],[x-.76,c.z2+.48]];
-  const pos=exits.find(([a,b])=>!circleHit(a,b,.36,false,false)&&!blockedByWall(x,z,a,b));
+  const exits=[];
+  for(const fraction of [0,-.55,.55,-.85,.85]){
+    const alongX=x+fraction*c.hx,alongZ=z+fraction*c.hz;
+    exits.push([alongX,c.z1-.48],[alongX,c.z2+.48],[c.x1-.48,alongZ],[c.x2+.48,alongZ])
+  }
+  const clear=exits.filter(([a,b])=>{
+    if(Math.abs(a)>17.5||Math.abs(b)>12.5||circleHit(a,b,.36,false,false))return false;
+    const steps=Math.ceil(Math.hypot(a-x,b-z)/.1);
+    for(let i=0;i<steps;i++){
+      if(circleHit(x+(a-x)*i/steps,z+(b-z)*i/steps,.36,false,false,'crawl'))return false
+    }
+    return true
+  });
+  // Préférer le côté qui débouche dans la pièce, plutôt qu’un interstice entre deux meubles.
+  const pos=clear.find(([a,b])=>{
+    const distance=Math.hypot(a-x,b-z);
+    return !circleHit(a+.45*(a-x)/distance,b+.45*(b-z)/distance,.36,false,false)
+  })||clear[0];
   if(pos)hides.push({x,z,ix:pos[0],iz:pos[1],yaw:Math.atan2(pos[0]-x,pos[1]-z),
     name:it.type==='desk'?'sous le bureau':'sous la table',eye:.29,veil:'underbed',itemId:it.id})
 }
@@ -1239,7 +1254,7 @@ function rebuildHideSpots(){
   hideSpots=[];
   layoutItems.forEach(function(it){
     var d=CATALOG[it.type];if(!d||inCell(it.x,it.z))return;
-    if(MAP&&/^(table_medium|table_small|desk)/.test(it.type)&&it.th>=.68){
+    if(d.hide==='table'){
       addTableHide(hideSpots,it,itemFootprint(it,.96));
       return
     }
@@ -2409,14 +2424,14 @@ var muzzleSprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texGlow,color:0x
 muzzleSprite.scale.set(1.7,1.7,1);scene.add(muzzleSprite);
 
 /* ================= COLLISIONS / VISION / CHEMINS ================= */
-function circleHit(x,z,r,ignoreDoors,forHunter){for(var i=0;i<colliders.length;i++){var c=colliders[i];
-    if(ignoreDoors&&c.door)continue;
+function circleHit(x,z,r,ignoreDoors,forHunter,mode){for(var i=0;i<colliders.length;i++){var c=colliders[i];
+    if((ignoreDoors&&c.door)||(mode==='crawl'&&c.low))continue;
     var nx=clamp(x,c.x1,c.x2),nz=clamp(z,c.z1,c.z2);
     if(dist2(x,z,nx,nz)<r*r)return c}
   if(forHunter&&inCell(x+.15,z+.15))return{cell:true};
   return null}
-function moveEntity(e,dx,dz,r,forHunter){var nx=e.x+dx;if(!circleHit(nx,e.z,r,false,forHunter))e.x=nx;
-  var nz=e.z+dz;if(!circleHit(e.x,nz,r,false,forHunter))e.z=nz;
+function moveEntity(e,dx,dz,r,forHunter){var nx=e.x+dx;if(!circleHit(nx,e.z,r,false,forHunter,e.mode))e.x=nx;
+  var nz=e.z+dz;if(!circleHit(e.x,nz,r,false,forHunter,e.mode))e.z=nz;
   e.x=clamp(e.x,-17.5,17.5);e.z=clamp(e.z,-12.5,12.5)}
 function segHitsBox(x1,z1,x2,z2,c){var dx=x2-x1,dz=z2-z1,t0=0,t1=1;
   var p=[-dx,dx,-dz,dz],q=[x1-c.x1,c.x2-x1,z1-c.z1,c.z2-z1];
@@ -2708,7 +2723,13 @@ bindBtn('btnLamp',function(){toggleLamp()});
 bindBtn('btnBatt',function(){useBattery()});
 bindBtn('btnHeal',function(){startHeal()});
 bindBtn('interactBtn',function(){doInteract()});
-function setMode(m){if(P.hidden||multi&&room.me.cam>=0)return;P.mode=m;if(m!=='stand')input.run=false;sndClick(.06);refreshHUD()}
+function setMode(m){if(P.hidden||multi&&room.me.cam>=0)return;
+  if(P.mode==='crawl'&&m!=='crawl'&&(multi
+    ? M.floorBlocked(room.s,world,room.me,room.me.x,room.me.z,m)
+    : circleHit(P.x,P.z,.36,false,false,m))){
+    input.run=false;toast('Rampe jusqu’au bord pour te relever.');return
+  }
+  P.mode=m;if(m!=='stand')input.run=false;sndClick(.06);refreshHUD()}
 function toggleLamp(){if(multi)return sendAction('lamp');if(P.battery<=0&&!P.lamp){toast('Batterie épuisée. Trouve une batterie de rechange.');sndClick(.2);return}
   P.lamp=!P.lamp;sndClick(.22);refreshHUD()}
 function useBattery(){if(multi)return sendAction('battery');if(P.batteries<=0||P.battery>=92)return;P.batteries--;P.battery=100;P.lamp=true;
@@ -2899,7 +2920,7 @@ function damagePlayer(){if(G.visit)return;P.impacts++;G.hitsTaken++;P.slowUntil=
   toast('Touché ! Impact '+P.impacts+'/3 — '+(P.impacts===1?'blessé.':'gravement blessé !'));
   refreshHUD()}
 function eyeHeight(){if(P.hidden)return P.hidden.eye;
-  return P.mode==='crawl'?(multi?.38:.55):P.mode==='crouch'?1.08:1.62}
+  return P.mode==='crawl'?.38:P.mode==='crouch'?1.08:1.62}
 function hunterCanSee(){
   if(P.hidden)return 0;
   var dx=P.x-H.x,dz=P.z-H.z,d=Math.hypot(dx,dz);
@@ -3266,7 +3287,7 @@ function prepareHouse(map){
   for(const c of colliders){
     if(c.door)continue;
     const it=byId.get(c.layoutId),y=c.baseY??BASE;
-    const low=!!it&&/^(table_medium|table_small|desk)/.test(it.type)&&c.h>=.68;
+    const low=!!c.low;
     const bed=it&&CATALOG[it.type].hide==='bed';
     boxes.push({...c,y1:y+(low?c.h-.14:bed?.33:0),y2:y+c.h,low,structure:!it,bars:!it&&!c.wall&&!c.fixed});
     if(low){
@@ -3274,11 +3295,10 @@ function prepareHouse(map){
       for(const x of [c.x1+.075,c.x2-.075])for(const z of [c.z1+.075,c.z2-.075]){
         boxes.push({x1:x-.042,x2:x+.042,z1:z-.042,z2:z+.042,y1:y,y2:y+c.h,leg:true})
       }
-      if(!map)addTableHide(hides,it,c)
     }
   }
   for(const h of hideSpots){
-    if(map){hides.push({...h});continue}
+    if(map||CATALOG[byId.get(h.itemId).type].hide==='table'){hides.push({...h});continue}
     const it=byId.get(h.itemId),bed=h.veil==='underbed',closet=h.veil==='wardrobe';
     const offset=closet?it.td/2+.065:bed?it.tw/2+.025:0;
     hides.push({...h,eye:bed?.24:h.eye,viewX:offset?it.x+Math.sin(h.yaw)*offset:h.x,

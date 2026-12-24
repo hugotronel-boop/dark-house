@@ -81,6 +81,7 @@ python3 -m http.server 8000
   partie ne démarre qu’à la libération des chasseurs.
 - **SOLO** — cache-toi pendant le décompte puis échappe au chasseur IA.
   Trouve la clé pour libérer les prisonniers. Au troisième impact, tu perds.
+- **Ramper** permet de passer sous les tables et les bureaux sur les trois cartes. Ressors du plateau avant de te relever.
 - **VISITER** — explore librement, ouvre les portes et essaie les cachettes.
   Le bandeau de visite indique la pièce où tu te trouves.
 - **PERSONNAGES ET TENUES** — le vestiaire 3D.
@@ -112,7 +113,7 @@ Trois escaliers relient les pièces sans écran de chargement.
 - Au **grenier**, les poutres apparentes surplombent un atelier de peinture,
   des archives, des caisses et un vieux canapé.
 
-Les 25 cachettes se trouvent dans les armoires, sous les lits, sous les tables
+Les 27 cachettes se trouvent dans les armoires, sous les lits, sous les tables
 et bureaux ou derrière les canapés. Les vases peuvent tomber et trahir un
 passage. Cherche aussi la clé et les piles sur les meubles, à tous les étages.
 Les pas changent selon le sol et les marches peuvent grincer.
@@ -128,7 +129,7 @@ ponts voisins. Les panneaux au-dessus des marches indiquent la destination.
 - Le **pont D** donne sur la piscine intérieure, la passerelle et la cabine du capitaine.
 
 Chacune des six cabines propose au moins une armoire et une cachette sous
-le lit. Les 30 cachettes du navire comprennent aussi les recoins derrière
+le lit. Les 32 cachettes du navire comprennent aussi les recoins derrière
 les canapés et sous les tables et bureaux. En multijoueur, le chasseur peut
 ouvrir une armoire et forcer le joueur qui s’y cache à sortir.
 Les prisonniers peuvent observer la cellule, la réception, la coursive et
