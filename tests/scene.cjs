@@ -1,4 +1,4 @@
-require('../canvas.js');
+require('../canvas.js');require('../ormes.js');
 // Charge les modèles et les volumes réels sans carte graphique. Le DOM et
 // le rendu GPU sont simulés. Aucune requête au serveur de signalisation.
 const test=require('node:test');
@@ -20,7 +20,7 @@ global.fetch=async req=>new Response(fs.readFileSync(require('node:path').join(_
 
 const html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
 const src=html.split('<script>')[1].split('</script>')[0]
-  .replace('resetGame();\nif(MAP){H.x=', 'window.db={prepareHouse,state,actors,setRoom:r=>room=r,drawOnline,camDots,scene,roomAt,models:()=>modelsReady,P,G,doors,playerSpot,playerCone,camera,startVisitNow,startGameNow,toggleLamp,rebuildLayoutMeshes,MAP};resetGame();\nif(MAP){H.x=')
+  .replace('resetGame();\nif(MAP){H.x=', 'window.db={prepareHouse,state,actors,setRoom:r=>room=r,drawOnline,camDots,scene,roomAt,models:()=>modelsReady,P,G,doors,playerSpot,playerCone,camera,startVisitNow,startGameNow,toggleLamp,rebuildLayoutMeshes,doInteract,findPath,patrolPoints,layout:()=>layoutItems,modelsLoaded:()=>modelGeos,CATALOG,hide:()=>hideSpots};resetGame();\nif(MAP){H.x=')
   .replace('setTimeout(__dhInit,30);','__dhInit();');
 require('node:vm').runInThisContext(src);
 const M=DarkMatch;
@@ -32,12 +32,12 @@ function night(){
     if(o.material?.emissive?.getHex()&&o.material.emissiveIntensity>0)lit.push(o.type+'@'+o.getWorldPosition(new THREE.Vector3()).toArray().map(v=>v.toFixed(1)).join(',')+'#'+o.material.emissive.getHex().toString(16));
     if(o.isSprite&&o.material.opacity>0&&o.material.color.getHex()!==0x6f9be0)lit.push('halo')
   });
-  assert.equal(windows.length,MAPSEL?8:6);assert.deepEqual(lit,[]);
+  assert.equal(windows.length,MAPSEL?Ormes.windows.length:6);assert.deepEqual(lit,[]);
   assert(!db.playerCone.visible&&!db.P.lamp);
   assert(db.doors.every(d=>!d.glowMat.opacity))
 }
 for(const map of [MAPSEL])test(M.maps[map]+' · huit joueurs, collisions, objets, vues et résultats',async()=>{
- if(!map){for(let i=0;i<100&&!db.models();i++)await new Promise(r=>setTimeout(r,25));assert(db.models())}
+ {for(let i=0;i<100&&!db.models();i++)await new Promise(r=>setTimeout(r,25));assert(db.models())}
  const w=db.prepareHouse(map),s=M.lobby();
  for(let n=0;n<8;n++)M.join(s,n,'Joueur '+n,n%6);
  const host={id:0,s,lead:true,me:s.players[0],member:id=>s.players.find(p=>p.id===id),
@@ -45,19 +45,51 @@ for(const map of [MAPSEL])test(M.maps[map]+' · huit joueurs, collisions, objets
  db.setRoom(host);M.start(s,w,1,300,map);db.state(s);frame();
  night();
  if(typeof els.err.textContent==='string')throw Error(els.err.textContent);
- assert.equal(db.actors.size,7);assert(w.hides.length>=(map?6:14));assert(map?w.clutter.length===0:w.clutter.length>0);
+ assert.equal(db.actors.size,7);assert(w.hides.length>=14);assert(w.clutter.length>0);
  const blocked=(x,z,jailed=false)=>M.floorBlocked(s,w,{jailed},x,z,'stand');
  for(const [x,z] of [...M.MAPDATA[map].guards,...s.players.map(p=>[p.x,p.z]),...w.supplies])
    assert(!blocked(x,z),'apparition bloquée '+[x,z]);
  for(const [x,z] of M.MAPDATA[map].cells)assert(!blocked(x,z,true),'cellule '+[x,z]);
- const paths=new Map(),queue=[map?[5.5,-1.5]:[12,7]];s.doors.fill(true);
+ const paths=new Map(),queue=[map?[6.25,-1.5]:[12,7]];s.doors.fill(true);
  for(let i=0;i<queue.length;i++){
    const [x,z]=queue[i];if(paths.has(x+'#'+z)||blocked(x,z))continue;
    paths.set(x+'#'+z,{x,z});
    for(const [a,b] of [[.25,0],[-.25,0],[0,.25],[0,-.25]])queue.push([x+a,z+b])
  }
  const points=[...paths.values()];
- assert.equal(new Set(points.map(q=>db.roomAt(q.x,q.z))).size,map?21:14);
+ const visited=new Set(points.map(q=>db.roomAt(q.x,q.z)));
+ if(map){
+   const data=M.MAPDATA[map];
+   for(const r of Ormes.rooms)if(r[5]!=='Cellule')assert(visited.has(r[5]),'pièce inaccessible '+r[5]);
+   assert(!visited.has('Cellule'));
+   for(const stair of Ormes.stairs){
+     const {x,z,dx,dz,name}=stair;
+     assert(visited.has(name));
+     let y=w.ground(x-dx*4,z-dz*4);
+     for(let t=-4;t<=4;t+=.25){
+       const a=x+t*dx,b=z+t*dz,h=w.ground(a,b);
+       assert(!blocked(a,b)&&h>=y-.001&&h-y<=.126,name+' à '+t);
+       y=h
+     }
+   }
+   for(const pos of db.patrolPoints)
+     assert(db.findPath(...data.guards[0],...pos,true).length,'patrouille bloquée '+pos);
+   for(const [x,z] of data.release)assert(!blocked(x,z),'libération bloquée '+[x,z]);
+   for(const it of db.layout()){
+     const d=db.CATALOG[it.type];
+     if(!d.proc)for(const part of d.parts||[it])assert(db.modelsLoaded()[part.type],part.type)
+   }
+   assert.equal(w.hides.length,25);
+   assert.deepEqual(db.hide().map(h=>h.itemId),w.hides.map(h=>h.itemId));
+   assert.equal(new Set(w.hides.map(h=>w.ground(h.x,h.z))).size,4);
+   for(const [i,h] of w.hides.entries()){
+     assert(points.some(q=>{
+       if(Math.hypot(q.x-h.ix,q.z-h.iz)>1.42)return false;
+       const interaction=M.interact(s,w,{...s.players[1],...q,yaw:Math.atan2(h.ix-q.x,h.iz-q.z)});
+       return interaction?.type==='hide'&&interaction.id===i
+     }),'cachette inaccessible '+[h.name,h.ix,h.iz])
+   }
+ }else assert.equal(visited.size,14);
  for(const q of [...w.hides.map(h=>[h.ix,h.iz]),...s.players.map(p=>[p.x,p.z])])
    assert(points.some(a=>M.dist(a,{x:q[0],z:q[1]})<.45),'inaccessible '+q);
  for(const [x,z,y] of [...w.keys,...w.batteries,...w.supplies,M.MAPDATA[map].med]){
@@ -98,7 +130,17 @@ test('rendu de secours · tampons de couleur et de profondeur',()=>{
 test('nuit · visite, lampe manuelle et nouvelle partie solo',()=>{
   db.startVisitNow();frame();night();
   db.rebuildLayoutMeshes();frame();night();
-  const canvas=new HouseCanvas(),camera=db.camera;if(MAPSEL){camera.position.set(5.5,1.62,-1.6);camera.lookAt(5.5,1.2,-7)}
+  if(MAPSEL){
+    for(const h of db.hide()){
+      Object.assign(db.P,{x:h.ix,z:h.iz});
+      db.doInteract();
+      assert.equal(db.P.hidden?.itemId,h.itemId,h.name+' en visite');
+      db.doInteract();
+      assert(!db.P.hidden&&db.P.x===h.ix&&db.P.z===h.iz)
+    }
+    db.startVisitNow();frame()
+  }
+  const canvas=new HouseCanvas(),camera=db.camera;if(MAPSEL){camera.position.set(6.25,1.62,-1.6);camera.lookAt(6.25,1.62,-7)}
   canvas.ctx.createImageData=(w,h)=>({data:new Uint8ClampedArray(w*h*4)});
   canvas.texture=()=>null;canvas.setSize(400,220);
   const brightness=()=>{

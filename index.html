@@ -159,6 +159,12 @@ h1 span{color:#fff3e2}
 @keyframes interactPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
 @media (prefers-reduced-motion:reduce){#interactBtn{animation:none}.panel{animation:none}}
 @media (min-width:760px){.overlay{align-items:center;justify-content:flex-start;padding-left:5vw}.panel{width:min(560px,92vw)}#objective{max-width:300px}}
+@media (max-width:560px){
+  #hud.visit #visitBar{left:10px;transform:none;max-width:calc(100vw - 74px)}
+  #visitBar>span{min-width:0}
+  #visitRoom{max-width:100%;white-space:normal;line-height:1.15}
+  #exitVisitBtn{flex-shrink:0}
+}
 @media (max-width:560px){.panel{padding:14px 16px;max-height:79dvh}h1{font-size:36px}.tag{font-size:14px;margin:5px 0 2px}.dur{flex:1 1 17%;min-height:46px;font-size:13px;padding:2px}.bigBtn{padding:13px;font-size:19px;margin-top:11px}.playRow{margin-top:11px;gap:8px}.playRow .bigBtn{margin-top:0;padding:11px 4px}#visitBar{font-size:12.5px;gap:8px;padding:6px 6px 6px 12px}#visitBar em{display:none}#exitVisitBtn{padding:7px 10px;font-size:12px}.note{font-size:11.5px;margin-top:9px}#status{font-size:11.5px;padding:6px 9px}#objective{display:none}#inv{font-size:12px;padding:6px 9px}#timer{font-size:21px;padding:3px 12px 5px}#inv{top:calc(env(safe-area-inset-top,0px) + 54px)}#pauseBtn{top:calc(env(safe-area-inset-top,0px) + 122px)}#eye{top:calc(env(safe-area-inset-top,0px) + 52px);font-size:11px}#btns{grid-template-columns:repeat(3,58px)}.act{height:58px}#joy{width:118px;height:118px}#noise{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 150px)}#subtitle{font-size:16px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 205px)}#interactBtn{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 252px)}}
 
 #online,#sheet{z-index:24;justify-content:center;align-items:center;background:rgba(7,4,3,.65)}
@@ -262,7 +268,7 @@ h1 span{color:#fff3e2}
   <h2 id="roomTitle">Entre amis</h2>
   <div id="entry">
    <label>Pseudo<input maxlength="16" id="alias" placeholder="Ton pseudo" autocomplete="nickname"></label>
-   <label>Carte <select id="mapEntry"><option value="0">Maison meublée</option><option value="1">Maison vide — 4 niveaux</option></select></label>
+   <label>Carte <select id="mapEntry"><option value="0">Maison meublée</option><option value="1">Les Ormes · 4 niveaux</option></select></label>
    <button id="createRoom" class="bigBtn">CRÉER UN SALON</button>
    <form id="joinForm"><input id="roomCode" maxlength="8" autocapitalize="characters" placeholder="Code à 8 caractères" aria-label="Code du salon"><button>Rejoindre</button></form>
    <p class="note">Partage le code uniquement avec tes amis. Les appareils se connectent directement. Le micro est facultatif et reste coupé au départ.</p>
@@ -273,7 +279,7 @@ h1 span{color:#fff3e2}
    <div id="hostTools">
     <label>Chasseurs <select id="hunters"><option>1</option><option>2</option><option>3</option></select></label>
     <label>Durée <select id="minutes"><option>5</option><option>8</option><option>10</option><option>15</option></select> min</label>
-    <label>Carte <select id="mapHost"><option value="0">Maison meublée</option><option value="1">Maison vide — 4 niveaux</option></select></label>
+    <label>Carte <select id="mapHost"><option value="0">Maison meublée</option><option value="1">Les Ormes · 4 niveaux</option></select></label>
     <button class="bigBtn" id="launch">LANCER LA MANCHE</button>
    </div>
    <p class="note">Carte : <span id="mapName"></span> · Chacun son tour à la chasse · Le chrono continue pendant les menus.</p>
@@ -294,7 +300,7 @@ h1 span{color:#fff3e2}
     <button class="bigBtn" id="friends">MULTIJOUEUR</button>
     <div id="mapRow" role="group" aria-label="Choix de la maison">
       <button class="mapBtn" data-map="0">MAISON MEUBLÉE</button>
-      <button class="mapBtn" data-map="1">MAISON VIDE · 4 NIVEAUX</button>
+      <button class="mapBtn" data-map="1">LES ORMES · 4 NIVEAUX</button>
     </div>
     <div id="durRow">
       <button class="dur" data-dur="60"><small>TEST</small>1 min</button>
@@ -303,7 +309,7 @@ h1 span{color:#fff3e2}
       <button class="dur" data-dur="600"><small>PARTIE</small>10 min</button>
       <button class="dur" data-dur="900"><small>PARTIE</small>15 min</button>
     </div>
-    <div class="playRow"><button class="bigBtn" id="playBtn">SOLO</button></div>
+    <div class="playRow"><button class="bigBtn" id="playBtn">SOLO</button><button class="bigBtn" id="visitBtn">VISITER</button></div>
     <button id="castBtn"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 3Q12 10 16 3L22 7 19 12 17 11V21H7V11L5 12 2 7Z"/></svg>PERSONNAGES ET TENUES<i id="myDye"></i></button>
   </div>
 </div>
@@ -331,18 +337,25 @@ h1 span{color:#fff3e2}
 
 <script src="assets/three.min.js"></script>
 <script src="canvas.js?v=night1"></script>
-<script src="match.js?v=cartes1"></script>
+<script src="match.js?v=ormes1"></script>
+<script src="ormes.js?v=1"></script>
 <script src="network.js?v=cartes1"></script>
 <script>
 function __dhInit(){
 "use strict";
 var errBox=document.getElementById('err');
 window.addEventListener('error',function(e){errBox.style.display='block';errBox.textContent='Erreur : '+(e.message||e.type);});
-/* Deux maisons : 0 = maison meublée d'origine, 1 = maison vide 4 niveaux.
+/* Deux maisons : 0 = maison meublée d'origine, 1 = Les Ormes sur quatre niveaux.
    Une seule est construite par chargement (fiabilité collisions/IA/multi) ;
    changer de carte recharge la page, salon conservé via sessionStorage. */
 var MAP=1;try{var _m=localStorage.getItem('dh.map');if(_m!==null)MAP=_m==='0'?0:1}catch(e){}
-var MAP_NAMES=['Maison meublée','Maison vide — 4 niveaux'];
+var MAP_NAMES=DarkMatch.maps;
+// Le lien de visite permet de découvrir la nouvelle maison sans toucher au choix sauvegardé.
+if(typeof location!=='undefined'&&new URLSearchParams(location.search).get('maison')==='ormes'){
+  MAP=1;
+  const url=new URL(location.href);url.searchParams.delete('maison');
+  history.replaceState(history.state,'',url)
+}
 function switchMap(m,pending){try{localStorage.setItem('dh.map',String(m));
   if(pending)sessionStorage.setItem('dh.pending',JSON.stringify(pending))}catch(e){}
   location.reload()}
@@ -634,53 +647,12 @@ function surfaceAt0(x,z){
     case 'Cellule':case 'Escalier du sous-sol':return 'concrete';
     default:return 'parquet'}}
 
-/* Maison vide sur 4 niveaux, en zones de plan reliées par des escaliers :
-   sous-sol x[-18,0] z[-13,0] y=-3.4 · RDC x[0,18] z[-13,0] y=0
-   étage x[0,18] z[0,13] y=3.4 · grenier x[-18,0] z[0,13] y=6.8 */
-function onStairs1(x,z){
-  return (z>=-2.6&&z<=-0.6&&x>=-3.4&&x<=3.4)||
-         (x>=15.4&&x<=18&&z>=-3.4&&z<=3.4)||
-         (z>=10.4&&z<=12.4&&x>=-3.4&&x<=3.4)}
-function groundY1(x,z){
-  if(z>=-2.6&&z<=-0.6&&x>=-3.4&&x<=3.4)return BASE+FLOOR_H*clamp((x+3.4)/6.8,0,1);
-  if(x>=15.4&&x<=18&&z>=-3.4&&z<=3.4)return FLOOR_H*clamp((z+3.4)/6.8,0,1);
-  if(z>=10.4&&z<=12.4&&x>=-3.4&&x<=3.4)return 2*FLOOR_H-FLOOR_H*clamp((x+3.4)/6.8,0,1);
-  if(x<0)return z<0?BASE:2*FLOOR_H;
-  return z<0?0:FLOOR_H}
 function inCell1(x,z){return x<-13&&z<-8}
-function roomAt1(x,z){
-  if(onStairs1(x,z))return x>=15.4?'Escalier de l’étage':(z>0?'Escalier du grenier':'Escalier du sous-sol');
-  if(x<0&&z<0){ /* sous-sol */
-    if(inCell1(x,z))return 'Cellule';
-    if(z<-8)return x<-7?'Buanderie':'Rangement';
-    return x<-11?'Chaufferie':'Couloir du sous-sol'}
-  if(x>=0&&z<0){ /* rez-de-chaussée */
-    if(z<-7)return x<6?'Cuisine':x<12?'Salle à manger':'Bureau';
-    if(z<-3)return x<12?'Salon':'Couloir';
-    return x<9?'Entrée':x<12?'WC':'Couloir'}
-  if(x>=0&&z>=0){ /* étage */
-    if(z>=9||x>=14)return 'Palier';
-    if(x<5)return 'Chambre 1';
-    if(x<9.5)return 'Chambre 2';
-    return z<4.5?'Salle de bain':'Chambre 3'}
-  /* grenier */
-  if(x<-12&&z<6)return 'Rangement du grenier';
-  return 'Grenier'}
-function surfaceAt1(x,z){
-  if(onStairs1(x,z))return 'stairs';
-  switch(roomAt1(x,z)){
-    case 'Chambre 1':case 'Chambre 2':case 'Chambre 3':case 'Salon':return 'carpet';
-    case 'Cuisine':case 'Salle de bain':case 'WC':case 'Buanderie':return 'tile';
-    case 'Cellule':case 'Chaufferie':case 'Couloir du sous-sol':
-    case 'Rangement':return 'concrete';
-    case 'Grenier':case 'Rangement du grenier':return 'old';
-    default:return 'parquet'}}
-
-function onStairs(x,z){return MAP?onStairs1(x,z):onStairs0(x,z)}
-function groundY(x,z){return MAP?groundY1(x,z):groundY0(x,z)}
+function onStairs(x,z){return MAP?!!Ormes.flight(x,z):onStairs0(x,z)}
+function groundY(x,z){return MAP?Ormes.ground(x,z):groundY0(x,z)}
 function inCell(x,z){return MAP?inCell1(x,z):inCell0(x,z)}
-function roomAt(x,z){return MAP?roomAt1(x,z):roomAt0(x,z)}
-function surfaceAt(x,z){return MAP?surfaceAt1(x,z):surfaceAt0(x,z)}
+function roomAt(x,z){return MAP?Ormes.name(x,z):roomAt0(x,z)}
+function surfaceAt(x,z){return MAP?Ormes.surface(x,z):surfaceAt0(x,z)}
 /* ================= CATALOGUE + DISPOSITION ÉDITABLE =================
    Chaque meuble/objet/décor est un élément de disposition {type,x,y,z,ry,
    dimensions, teinte}. La disposition d'origine est capturée par les appels
@@ -895,12 +867,8 @@ function writeStoredLayout(key,items){try{
     localStorage.setItem(key,JSON.stringify(layoutToData(items)));return true}
   catch(e){return false}}
 
-/* Le clair de lune passe par les six fenêtres. La même carte d'éclairage
-   est utilisée par WebGL et le rendu logiciel, sans lampe dans les pièces. */
-const panes=MAP?[[3,-12.72,0,0],[15,-12.72,0,0],[17.72,-5,Math.PI/2,0],
-  [2.5,12.72,Math.PI,FLOOR_H],[11.75,12.72,Math.PI,FLOOR_H],[17.72,6.5,Math.PI/2,FLOOR_H],
-  [-9,12.72,Math.PI,2*FLOOR_H],[-17.72,6.5,Math.PI/2,2*FLOOR_H]]
- :[[-10.93,-12.72,0,0],[2.86,-12.72,0,0],[-17.72,-9.43,Math.PI/2,0],
+/* Éclairage de lune commun aux deux rendus. */
+const panes=MAP?Ormes.windows :[[-10.93,-12.72,0,0],[2.86,-12.72,0,0],[-17.72,-9.43,Math.PI/2,0],
   [-17.72,9.96,Math.PI/2,0],[-13.92,12.72,Math.PI,0],[-5.65,12.72,Math.PI,0]];
 function moonlight(){
   const density=16,width=36*density,height=26*density;
@@ -930,50 +898,22 @@ scene.userData.moonPool=moonMap.image;
 /* Sols */
 function floor(x1,z1,x2,z2,tex,y){var m=new THREE.Mesh(new THREE.PlaneGeometry(x2-x1,z2-z1),
   new THREE.MeshStandardMaterial({map:tex,roughness:.94}));
-  if(!y&&x2<=7){
+  if(MAP?y>=0:!y&&x2<=7){
     const uv=m.geometry.attributes.uv.clone();
     for(let i=0;i<uv.count;i++)uv.setXY(i,(x1+uv.getX(i)*(x2-x1)+18)/36,(z2-uv.getY(i)*(z2-z1)+13)/26);
     m.geometry.setAttribute('uv1',uv);m.material.lightMap=moonMap;m.material.lightMapIntensity=.6
+  }
+  if(MAP){
+    // Dimensions fixes pour les lames du parquet et les carreaux, même au bord des trémies.
+    const uv=m.geometry.attributes.uv,scale=tex===texWood?2.45:tex===texTile?2.85:4;
+    for(let i=0;i<uv.count;i++)uv.setXY(i,(x1+uv.getX(i)*(x2-x1))/(scale*tex.repeat.x),
+      (uv.getY(i)*(z2-z1)-z2)/(scale*tex.repeat.y))
   }
   m.rotation.x=-Math.PI/2;m.position.set((x1+x2)/2,y||0.01,(z1+z2)/2);m.receiveShadow=true;scene.add(m);return m}
 function ceiling(x1,z1,x2,z2,y){
   var m=new THREE.Mesh(new THREE.PlaneGeometry(x2-x1,z2-z1),MAT.ceiling);
   m.rotation.x=Math.PI/2;m.position.set((x1+x2)/2,y+3.4,(z1+z2)/2);scene.add(m)}
-if(MAP===1){
-/* Sols par pièce (architecture seule, aucun meuble). */
-/* Sous-sol */
-floor(-18,-13,0,0,texConcrete,BASE);
-/* RDC */
-floor(0,-13,6,-7,texTile,0);floor(6,-13,12,-7,texWood,0);floor(12,-13,18,-7,texWood,0);
-floor(0,-7,12,-3,texCarpet,0);floor(12,-7,18,0,texWood,0);
-floor(0,-3,9,0,texWood,0);floor(9,-3,12,0,texTile,0);
-/* Étage */
-floor(0,0,5,9,texCarpet,FLOOR_H);floor(5,0,9.5,9,texCarpet,FLOOR_H);
-floor(9.5,0,14,4.5,texTile,FLOOR_H);floor(9.5,4.5,14,9,texCarpet,FLOOR_H);
-floor(0,9,18,13,texWood,FLOOR_H);floor(14,0,18,9,texWood,FLOOR_H);
-/* Grenier */
-floor(-18,0,0,13,texWood,2*FLOOR_H);
-/* Plafonds, en évitant les trémies d'escalier. */
-ceiling(-18,-13,0,-2.6,BASE);ceiling(-18,-0.6,0,0,BASE);ceiling(-18,-2.6,-3.4,-0.6,BASE);
-ceiling(3.4,-2.6,15.4,0,0);ceiling(0,-13,15.4,-2.6,0);ceiling(15.4,-13,18,-3.4,0);
-ceiling(0,0,14,10.4,FLOOR_H);ceiling(0,12.4,18,13,FLOOR_H);ceiling(3.4,10.4,18,12.4,FLOOR_H);
-ceiling(14,3.4,18,10.4,FLOOR_H);
-/* Toit en pente du grenier (visuel, sans collider). */
-[-1,1].forEach(function(s){
-  dbox(-9,2*FLOOR_H+2.55,6.5+s*3.25,18,.18,7.6,MAT.woodD,0,s*.42,0)});
-[-16,-12,-8,-4].forEach(function(x){dbox(x,2*FLOOR_H+3.1,6.5,.22,.24,13,MAT.woodD)});
-/* Marches des trois escaliers. */
-function stairs(x1,z1,x2,z2,y1,y2){
-  var horiz=Math.abs(x2-x1)>Math.abs(z2-z1),n=18;
-  for(var i=0;i<n;i++){var t=(i+.5)/n;
-    var x=lerp(x1,x2,t),z=lerp(z1,z2,t),y=lerp(y1,y2,t);
-    if(horiz)dbox(x,y-.11,z,6.8/n+.01,.22,2,MAT.woodD);
-    else dbox(x,y-.11,z,2.6,.22,6.8/n+.01,MAT.woodD)}}
-stairs(-3.4,-1.6,3.4,-1.6,BASE,0);
-stairs(16.7,-3.4,16.7,3.4,0,FLOOR_H);
-stairs(3.4,11.4,-3.4,11.4,FLOOR_H,2*FLOOR_H);
-
-}else{
+if(MAP===0){
 /* Chaque surface s'arrête aux murs. Aucune dalle au-dessus des marches. */
 floor(-18,-13,-9,-4,texCarpet);
 floor(-9,-13,-3,-4,texTile);
@@ -1029,53 +969,12 @@ function partition(axis,fixed,start,end,material,gaps,base,height){
   segment(cursor,end)}
 var stone=MAT.wallConcrete;
 if(MAP===1){
-/* Périmètres et murs entre niveaux (lintels visuels au-dessus des escaliers). */
-partition('h',-13,-18,0,stone,[],BASE);partition('h',-13,0,18,MAT.wall);
-partition('v',-18,-13,0,stone,[],BASE);partition('v',-18,0,13,MAT.wall2,[],2*FLOOR_H);
-partition('v',18,-13,0,MAT.wall2);partition('v',18,0,13,MAT.wall2,[],FLOOR_H);
-partition('h',13,0,18,MAT.wall,[],FLOOR_H);partition('h',13,-18,0,MAT.wall,[],2*FLOOR_H);
-partition('v',0,-13,-2.6,stone,[],BASE);partition('v',0,-0.6,0,stone,[],BASE);
-dbox(0,1.8,-1.6,.36,3.2,2,stone,0,0,0,true);
-partition('h',0,0,15.4,MAT.wall);
-dbox(16.7,FLOOR_H+1.8,0,2.6,3.2,.36,MAT.wall,0,0,0,true);
-partition('v',0,0,10.4,MAT.wall,[],FLOOR_H);partition('v',0,12.4,13,MAT.wall,[],FLOOR_H);
-dbox(0,2*FLOOR_H+1.8,11.4,.36,3.2,2,MAT.wall,0,0,0,true);
-partition('h',0,-18,0,stone,[],BASE);partition('h',0,-18,0,MAT.wall,[],2*FLOOR_H);
-/* Cages d'escalier : murs latéraux, entrées libres aux extrémités. */
-partition('h',-2.6,-3.4,3.4,stone,[],BASE,6.8);
-partition('h',-0.6,-3.4,3.4,stone,[],BASE,6.8);
-partition('v',15.4,-3.4,3.4,MAT.wall,[],0,6.8);
-partition('h',10.4,-3.4,3.4,MAT.wall,[],FLOOR_H,6.8);
-partition('h',12.4,-3.4,3.4,MAT.wall,[],FLOOR_H,6.8);
-/* Sous-sol : cellule (barreaux plus bas), buanderie, rangement, chaufferie. */
-partition('h',-8,-18,-13,stone,[],BASE);
-partition('h',-8,-13,0,stone,[[-10,'de la buanderie'],[-3.5,'du rangement']],BASE);
-partition('v',-7,-13,-8,stone,[],BASE);
-partition('v',-11,-8,0,stone,[[-5.5,'de la chaufferie']],BASE);
-/* RDC : cuisine, salle à manger, bureau, salon, entrée, WC, couloir. */
-partition('h',-7,0,18,MAT.wall2,[[3,'de la cuisine'],[9,'de la salle à manger'],[15,'du bureau']]);
-partition('v',6,-13,-7,MAT.wall2,[[-10,'de la cuisine']]);
-partition('v',12,-13,-7,MAT.wall2,[[-10,'du bureau']]);
-partition('h',-3,0,12,MAT.wall2,[[6,'du salon']]);
-partition('v',9,-3,0,MAT.bathTile,[[-1.5,'des WC']]);
-partition('v',12,-7,0,MAT.wall2,[[-5,'du salon']]);
-/* Étage : 3 chambres, salle de bain, palier. */
-partition('h',9,0,14,MAT.wall,[[2.5,'de la chambre 1'],[7.25,'de la chambre 2'],[11.75,'de la chambre 3']],FLOOR_H);
-partition('v',5,0,9,MAT.wallPlum,[],FLOOR_H);
-partition('v',9.5,0,9,MAT.wallGreen,[],FLOOR_H);
-partition('h',4.5,9.5,14,MAT.bathTile,[],FLOOR_H);
-partition('v',14,0,9,MAT.wall,[[2.25,'de la salle de bain']],FLOOR_H);
-/* Grenier : grand espace + rangement. */
-partition('v',-12,0,6,MAT.woodD,[[3,'du rangement du grenier']],2*FLOOR_H);
-partition('h',6,-18,-12,MAT.woodD,[],2*FLOOR_H);
-/* Niches architecturales (cachettes sans meubles) : renfoncements en L. */
-function niche(x,z,axis,base){
-  if(axis==='v'){addWall(x,z,x,z+1.5,MAT.wall2,base,3.4);addWall(x,z+1.5,x+1.2,z+1.5,MAT.wall2,base,3.4)}
-  else{addWall(x,z,x+1.5,z,MAT.wall2,base,3.4);addWall(x+1.5,z,x+1.5,z+1.2,MAT.wall2,base,3.4)}}
-niche(17.6,-12.8,'v',0);niche(0.2,-6.8,'h',0);
-niche(0.2,0.2,'h',FLOOR_H);niche(9.7,8.8,'v',FLOOR_H);
-niche(-17.8,11.3,'v',2*FLOOR_H);niche(-6.8,-12.8,'h',BASE);
-
+  const wool=canvasTex(128,128,function(g,w,h){
+    g.fillStyle='#695358';g.fillRect(0,0,w,h);
+    speckle(g,w,h,['rgba(255,235,184,.10)','rgba(23,9,13,.16)'],2100,2)
+  });
+  Ormes.structure({floor,ceiling,partition,dbox,box,mat:cmat,m:MAT,lamp,
+    tex:{carpet:wool,parquet:texWood,old:texWood,tile:texTile,concrete:texConcrete}})
 }else{
 partition('h',-13,-18,7,MAT.wall);partition('h',-13,7,18,stone);
 partition('v',-18,-13,13,MAT.wall2);partition('h',13,-18,7,MAT.wall);
@@ -1119,8 +1018,8 @@ function window_(x,z,ry,base){var by=base||0;
   L(-.92,0,.04,.15,2.12,.1,MAT.trim);L(.92,0,.04,.15,2.12,.1,MAT.trim);
   L(0,0,.05,.09,1.9,.06,MAT.trim);L(0,.18,.05,1.7,.08,.06,MAT.trim);
   L(0,1.22,.16,2.7,.09,.09,MAT.gold);
-  if(!MAP)[-1.18,1.18].forEach(function(cx){for(var i=0;i<4;i++)
-    L(cx+(i-1.5)*.11,.02,.16+(i%2)*.07,.13,2.34,.1,i%2?MAT.red:cmat(0x8a2432,.85));
+  if(!MAP||by<2*FLOOR_H)[-1.18,1.18].forEach(function(cx){for(var i=0;i<4;i++)
+    L(cx+(i-1.5)*.11,.02,.16+(i%2)*.07,.13,2.34,.1,MAP?cmat(i%2?0x572d38:0x693845,.94):i%2?MAT.red:cmat(0x8a2432,.85));
     L(cx,-.55,.24,.42,.12,.14,MAT.gold)});
   var shaft=new THREE.Mesh(new THREE.PlaneGeometry(1.65,4.6),
     new THREE.MeshBasicMaterial({color:0x7fa8e0,transparent:true,opacity:.038,alphaMap:texBeam,
@@ -1141,13 +1040,7 @@ function lamp(x,z,y){var by=y||0;
   dbox(x,by+2.78,z,.42,.16,.42,MAT.woodD);
   dbox(x,by+2.6,z,.66,.24,.66,cmat(0x776b5a,.92));
   dbox(x,by+2.44,z,.3,.14,.3,cmat(0xa6a7a4,.56))}
-if(MAP===1){
-[[-15.5,-10.5,BASE],[-10,-10.5,BASE],[-3.5,-10.5,BASE],[-14.5,-4,BASE],[-5,-4.5,BASE],
- [3,-10,0],[9,-10,0],[15,-10,0],[6,-5,0],[4.5,-1.6,0],[14,-5,0],
- [2.5,4.5,FLOOR_H],[7.25,4.5,FLOOR_H],[11.75,6.75,FLOOR_H],[11.75,2.25,FLOOR_H],[9,11,FLOOR_H],
- [-9,6.5,2*FLOOR_H],[-15,3,2*FLOOR_H]].forEach(function(p){lamp(p[0],p[1],p[2])});
-
-}else{
+if(MAP===0){
 lamp(-4.76,4.52);lamp(4.41,8.52);lamp(-12.54,-8.25);lamp(11.9,7.27,BASE);
 [[-13.8,9.6],[-13.2,2.4],[-6,-8.4],[2.5,-8.5],[2.3,2],[13,-7.2],
  [-9.6,-2.5],[2,-2.5],[12.5,4.35,BASE],[15.55,10.38,BASE]].forEach(function(p){
@@ -1263,6 +1156,15 @@ function loadModels(){
   if(modelsLoading||modelsReady)return;modelsLoading=true;
   var names=CATALOG_LIST.filter(function(d){return!d.proc&&!d.parts})
     .map(function(d){return d.type});
+  if(MAP){
+    const used=new Set();
+    layoutItems.forEach(it=>{
+      const d=CATALOG[it.type];
+      if(d.parts)d.parts.forEach(p=>used.add(p.type));
+      else if(!d.proc)used.add(it.type)
+    });
+    names=names.filter(name=>used.has(name))
+  }
   var loader=new THREE.GLTFLoader();
   kayTexture=new THREE.TextureLoader().load('assets/models/kaykit/furniturebits_texture.png');
   kayTexture.colorSpace=THREE.SRGBColorSpace;kayTexture.anisotropy=4;
@@ -1282,6 +1184,7 @@ function itemMatrix(it,part){
   var x=it.x,z=it.z,y=itemBaseY(it);
   if(part){var c=Math.cos(it.ry),s=Math.sin(it.ry);
     x+=part.dx*c+part.dz*s;z+=-part.dx*s+part.dz*c;y+=part.dy||0}
+  if(MAP&&it.type==='proc_clutter')y=it.y;
   var ov=clutterOverrides[it.id];
   if(ov&&!part)y=ov.y;
   var q=new THREE.Quaternion().setFromEuler(
@@ -1305,23 +1208,24 @@ function rebuildColliders(){
     cols.push({x1:fp.x1,z1:fp.z1,x2:fp.x2,z2:fp.z2,h:it.th,
       tall:it.th>1.05,baseY:baseY,layoutId:it.id})});
   colliders=cols;walkGrid=null}
+function addTableHide(hides,it,c){
+  const {x,z}=it;
+  const exits=[[x,c.z1-.48],[x,c.z2+.48],[c.x1-.48,z],[c.x2+.48,z],
+    [x-.76,c.z1-.48],[x+.76,c.z1-.48],[x-.76,c.z2+.48]];
+  const pos=exits.find(([a,b])=>!circleHit(a,b,.36,false,false)&&!blockedByWall(x,z,a,b));
+  if(pos)hides.push({x,z,ix:pos[0],iz:pos[1],yaw:Math.atan2(pos[0]-x,pos[1]-z),
+    name:it.type==='desk'?'sous le bureau':'sous la table',eye:.29,veil:'underbed',itemId:it.id})
+}
 function rebuildHideSpots(){
   if(typeof hideSpots==='undefined')return;
-  if(MAP===1){
-  /* Cachettes = niches architecturales (aucun meuble dans la maison). */
-  hideSpots=[
-    {name:'la niche du bureau',x:17.15,z:-12.1,ix:15.8,iz:-10.8,yaw:Math.PI,eye:1.35,veil:'wardrobe'},
-    {name:'la niche du salon',x:0.85,z:-6.25,ix:2.2,iz:-5.2,yaw:0,eye:1.35,veil:'wardrobe'},
-    {name:'la niche de la chambre 1',x:0.85,z:0.85,ix:2.3,iz:1.9,yaw:0,eye:1.35,veil:'wardrobe'},
-    {name:'la niche de la chambre 3',x:10.3,z:8.1,ix:11.4,iz:7.3,yaw:Math.PI,eye:1.35,veil:'wardrobe'},
-    {name:'la niche du grenier',x:-17.2,z:12,ix:-16.2,iz:11,yaw:Math.PI,eye:1.35,veil:'wardrobe'},
-    {name:'la niche du rangement',x:-6.1,z:-12.2,ix:-4.9,iz:-11,yaw:0,eye:1.35,veil:'wardrobe'}
-  ].filter(function(hs){return !circleHit(hs.ix,hs.iz,.36,true,false)});
-  hideSpots.forEach(function(hs,i){hs.itemId='niche'+i})
-  }else{
   hideSpots=[];
   layoutItems.forEach(function(it){
-    var d=CATALOG[it.type];if(!d||!d.hide||inCell(it.x,it.z))return;
+    var d=CATALOG[it.type];if(!d||inCell(it.x,it.z))return;
+    if(MAP&&/^(table_medium|table_small|desk)/.test(it.type)&&it.th>=.68){
+      addTableHide(hideSpots,it,itemFootprint(it,.96));
+      return
+    }
+    if(!d.hide)return;
     var s=Math.sin(it.ry),c=Math.cos(it.ry),hs=null;
     if(d.hide==='wardrobe'){
       var fx=s,fz=c;
@@ -1338,8 +1242,27 @@ function rebuildHideSpots(){
       hs={name:'sous le lit',x:it.x,z:it.z,
         ix:it.x+bx*(it.tw/2+.75),iz:it.z+bz*(it.tw/2+.75),
         yaw:Math.atan2(bx,bz),eye:.42,veil:'underbed'}}
-    if(hs&&!circleHit(hs.ix,hs.iz,.36,true,false)&&!blockedByWall(it.x,it.z,hs.ix,hs.iz)){hs.itemId=it.id;hideSpots.push(hs)}})
-  }}
+    if(MAP&&hs){
+      if(d.hide==='sofa'){
+        hs.ix=it.x-s*(it.td/2+.66);hs.iz=it.z-c*(it.td/2+.66);
+        hs.yaw=Math.atan2(-s,-c)
+      }
+      if(d.hide==='bed'&&circleHit(hs.ix,hs.iz,.36,false,false)){
+        hs.ix=2*it.x-hs.ix;hs.iz=2*it.z-hs.iz;hs.yaw+=Math.PI
+      }
+    }
+    if(hs&&!circleHit(hs.ix,hs.iz,.36,true,false)&&!blockedByWall(it.x,it.z,hs.ix,hs.iz)){
+      hs.itemId=it.id;
+      if(MAP){
+        if(hs.veil==='sofa'&&circleHit(hs.x,hs.z,.18,true,false))return;
+        const margin=hs.veil==='wardrobe'?it.td/2+.065:hs.veil==='underbed'?it.tw/2+.025:0;
+        if(margin){
+          hs.viewX=it.x+Math.sin(hs.yaw)*margin;hs.viewZ=it.z+Math.cos(hs.yaw)*margin
+        }
+        if(hs.veil==='underbed')hs.eye=.24
+      }
+      hideSpots.push(hs)}})
+}
 function rebuildClutter(){
   clutter=[];
   layoutItems.forEach(function(it){
@@ -1515,6 +1438,12 @@ function clearLayoutGroup(){
       if(o.geometry&&o.userData.ownGeo)o.geometry.dispose();
       if(o.material&&o.userData.ownMat)o.material.dispose()});
     layoutGroup.remove(obj)}}
+// Un seul profil de vase pour les seize objets renversables des Ormes.
+// Son pivot central permet la rotation au sol lors de la chute.
+var clutterGeometry=MAP?new THREE.LatheGeometry([
+  [0,-.5],[.32,-.5],[.46,-.34],[.49,-.13],[.43,.05],[.21,.27],
+  [.21,.405],[.27,.44],[.27,.5],[.17,.5],[.17,.3],[0,.05]
+].map(([r,y])=>new THREE.Vector2(r,y)),12):unitBox;
 function rebuildLayoutMeshes(){
   clearLayoutGroup();
   layoutInstanceMap={};layoutSpecialMap={};
@@ -1525,7 +1454,7 @@ function rebuildLayoutMeshes(){
     var d=CATALOG[it.type];if(!d)return;
     if(it.type==='proc_clutter'&&!instanced){
       /* renversable en partie : mesh individuel, chute sans reconstruire */
-      var cm=new THREE.Mesh(unitBox,cmat((it.params||{}).color||0xb03024,.75));
+      var cm=new THREE.Mesh(clutterGeometry,cmat((it.params||{}).color||0xb03024,.75));
       cm.castShadow=true;cm.receiveShadow=true;cm.matrixAutoUpdate=false;
       cm.matrix.copy(itemMatrix(it,null));cm.userData.itemId=it.id;
       layoutGroup.add(cm);
@@ -1638,9 +1567,8 @@ function updateItemVisual(it){
   (layoutSpecialMap[it.id]||[]).forEach(function(obj){positionSpecial(it,obj)});
   renderer.shadowMap.needsUpdate=true}
 function finalizeLayout(){
-  if(MAP===1){layoutItems=[];defaultLayout=[];savedLayout=null;draftLayout=null}
-  else{
   defaultLayout=cloneLayout(layoutItems);
+  if(!MAP){
   savedLayout=readStoredLayout(LS_SAVED);
   draftLayout=readStoredLayout(LS_DRAFT);
   if(savedLayout!==null)layoutItems=cloneLayout(savedLayout);}
@@ -1899,7 +1827,8 @@ item('rugDoormat',14.64,9.64,R);
  [10.33,-7.35],[15.47,-5.28],[9.31,8.81],[13.88,4.25]].forEach(function(p,i){
   placeProc('proc_clutter',p[0],groundY(p[0],p[1])+.28,p[1],0,.34,.56,.34,
     {color:[0xb03024,0x2c4a7c,0xf59a1e,0x4a7c2c,0x7a3c8a,0x1f6f6a][i%6]})});
-
+}else{
+  Ormes.furnish({place,placeProc,dbox,mat:cmat,m:MAT,bookStack,mug,bottle,crate,barrel,cobweb,plaque,wallClock})
 }
 /* ================= PRISON (sous-sol) ================= */
 var gatePivot=new THREE.Group();gatePivot.position.set(MAP?-13:13.5,BASE,MAP?-11.2:9);scene.add(gatePivot);
@@ -1923,11 +1852,14 @@ var prison={open:false,angle:0,target:0};
 /* Caméras */
 flushDeco(); /* architecture fixe restante, barreaux inclus */
 finalizeLayout(); /* disposition d'origine capturée ; modèle enregistré appliqué */
-if(MAP===0)loadModels(); /* maison meublée : modèles de meubles */
+loadModels();
 var camDots=[];
-(MAP?[[17.4,-12.4,2.9],[6,-3.4,2.9],[17.4,12.4,FLOOR_H+2.9],[-11,-8.4,BASE+2.9]]:[[-17.4,6.45,2.9],[-.6,-12.4,2.9],[9.4,-3.6,2.9],[11,5.8,BASE+2.9]]).forEach(function(p){
+(MAP?Ormes.cameras.map(([x,y,z,tx,ty,tz])=>{
+  const dir=new THREE.Vector3(x-tx,y-ty,z-tz).normalize();
+  return [x+.42*dir.x,z+.42*dir.z,y+.42*dir.y,dir]
+}):[[-17.4,6.45,2.9],[-.6,-12.4,2.9],[9.4,-3.6,2.9],[11,5.8,BASE+2.9]]).forEach(function(p){
   box(p[0],p[2],p[1],.34,.26,.5,MAT.black,{cast:false});
-  var dot=box(p[0],p[2]-.05,p[1]+.27,.09,.09,.05,mat(0xff2222,.4,0,0xff0000,2),{cast:false});
+  var dot=box(p[0]-(p[3]?.x||0)*.32,p[2]-.05,MAP?p[1]-p[3].z*.32:p[1]+.27,.09,.09,.05,mat(0xff2222,.4,0,0xff0000,2),{cast:false});
   dot.visible=false;camDots.push(dot)});
 
 /* ================= PERSONNAGES ARTICULÉS =================
@@ -2270,7 +2202,7 @@ function pointLamp(x,y,z){
 
 var prisoners=[
   {vis:makePerson(1),
-    x:MAP?-15.5:14.5,z:MAP?-10.8:10.85,home:MAP?{x:-15.5,z:-10.8}:{x:14.5,z:10.85},state:'cell',path:[],pi:0,speed:0,hideAt:MAP?{x:2.5,z:4.5}:{x:-15.25,z:-5.75}},
+    x:MAP?-15.5:14.5,z:MAP?-10.8:10.85,home:MAP?{x:-15.5,z:-10.8}:{x:14.5,z:10.85},state:'cell',path:[],pi:0,speed:0,hideAt:MAP?{x:4.25,z:5.5}:{x:-15.25,z:-5.75}},
   {vis:makePerson(2),
     x:MAP?-16.4:16.25,z:MAP?-9.6:10.25,home:MAP?{x:-16.4,z:-9.6}:{x:16.25,z:10.25},state:'cell',path:[],pi:0,speed:0,hideAt:MAP?{x:-9,z:6.5}:{x:4.75,z:-10.75}}
 ];
@@ -2290,12 +2222,7 @@ function makeMedkit(){var g=new THREE.Group();scene.add(g);
   box(0,.25,0,.3,.1,.12,MAT.red,{parent:g});return g}
 var keySpots,battSpots;
 if(MAP===1){
-keySpots=[[3,-10,.25],[9,-10,.25],[15,-8,.25],[6,-5,.25],
-  [2.5,4.5,FLOOR_H+.25],[7.25,4.5,FLOOR_H+.25],[11.75,2.25,FLOOR_H+.25],
-  [-9,6.5,2*FLOOR_H+.25],[-15,3,2*FLOOR_H+.25],[-3.5,-10.5,BASE+.25],[-14.5,-4,BASE+.25]];
-battSpots=[[1,-12,.25],[11,-12,.25],[17,-8,.25],[1,-4,.25],[10.5,-1.6,.25],
-  [1,8,FLOOR_H+.25],[8.5,8,FLOOR_H+.25],[13,1,FLOOR_H+.25],[16,12,FLOOR_H+.25],
-  [-17,1,2*FLOOR_H+.25],[-1,6,2*FLOOR_H+.25],[-10,-12,BASE+.25],[-1,-4,BASE+.25]];
+keySpots=Ormes.keys;battSpots=Ormes.batteries;
 }else{
 keySpots=[[-14.09,-4.56,1.18],[-13.23,2.44,1.37],[-13.92,9.63,1.12],
   [17.12,-7.27,1.27],[4.18,-8.39,.95],[-4.47,4.57,.82],
@@ -2309,17 +2236,17 @@ var items=[];
 var keyItem={type:'key',mesh:makeKey(),taken:false,x:0,z:0,y:1,label:'Ramasser la clé'};
 items.push(keyItem);
 for(var bi=0;bi<4;bi++)items.push({type:'battery',mesh:makeBattery(),taken:false,x:0,z:0,y:1,label:'Ramasser la batterie'});
-var medItem={type:'medkit',mesh:makeMedkit(),taken:false,x:MAP?11.75:-3.7,z:MAP?6.75:-5.47,y:MAP?FLOOR_H+.25:1.55,label:'Ramasser la trousse de soins'};
+var medItem={type:'medkit',mesh:makeMedkit(),taken:false,x:MAP?DarkMatch.MAPDATA[1].med[0]:-3.7,z:MAP?DarkMatch.MAPDATA[1].med[1]:-5.47,y:MAP?DarkMatch.MAPDATA[1].med[2]:1.55,label:'Ramasser la trousse de soins'};
 items.push(medItem);
 
 /* cachettes */
 var hideSpots=[];rebuildHideSpots(); /* cachettes issues des meubles placés */
 
 /* ================= ÉTAT ================= */
-var P={x:MAP?5.5:3.4,z:MAP?-1.6:11,yaw:MAP?Math.PI:2.74,pitch:0,mode:'stand',hidden:null,impacts:0,
+var P={x:MAP?6.25:3.4,z:MAP?-1.6:11,yaw:MAP?Math.PI:2.74,pitch:0,mode:'stand',hidden:null,impacts:0,
   battery:100,lamp:false,batteries:0,medkit:1,hasKey:false,endurance:1,exhausted:false,
   slowUntil:0,healing:0,stepAcc:0,noiseLevel:0,noiseRadius:0,speedNow:0,bob:0,shake:0,lampOn:false};
-var H={x:MAP?-5:-2,z:MAP?-4.5:1.5,yaw:0,state:'patrol',path:[],pi:0,target:null,lastSeen:null,lastHeard:null,
+var H={x:MAP?-9.75:-2,z:MAP?-10.25:1.5,yaw:0,state:'patrol',path:[],pi:0,target:null,lastSeen:null,lastHeard:null,
   detect:0,bullets:6,reloadUntil:0,shotCool:0,loseTimer:0,waitUntil:0,stepAcc:0,speedNow:0,phraseCool:0,searchUntil:0,recoil:0};
 var G={state:'menu',visit:false,duration:300,timeLeft:300,elapsed:0,freed:0,shots:0,hitsTaken:0,noisePeaks:0,itemsGot:0,menuT:0,hideLeft:0};
 /* Phase de cachette au lancement (28 s, durée de la vidéo du chasseur).
@@ -2357,9 +2284,7 @@ document.getElementById('introVid').addEventListener('error',function(){
   // Vidéo introuvable ou illisible : fond noir + décompte, libération à l'heure.
   document.getElementById('introVid').style.display='none';
 },true);
-var patrolPoints=MAP?[[3,-10],[9,-10],[15,-10],[6,-5],[14,-5],[4.5,-1.6],
-  [2.5,4.5],[7.25,4.5],[11.75,6.75],[11.75,2.25],[9,11],[16,6],
-  [-9,6.5],[-15,3],[-5,-4.5],[-14.5,-4],[-3.5,-10.5]]
+var patrolPoints=MAP?Ormes.patrol
 :[[-15.45,1.2],[-11.25,8.35],[-5.25,9.75],[-2.25,2.75],[-12.75,-7.25],
   [-6.25,-7.75],[2.25,-6.25],[2.25,1.25],[3.75,9.25],[5.75,-2.25],
   [9.25,-9.25],[15.25,-6.25],[8.75,4.25],[12.25,7.25],[11.75,10.75],[11.25,1.25]];
@@ -2483,7 +2408,7 @@ function doorOfCol(c){for(var i=0;i<doors.length;i++)if(doors[i].col===c)return 
 function wallsBetween(x1,z1,x2,z2){var n=0;for(var i=0;i<colliders.length;i++){var c=colliders[i];
   if(c.h<2)continue;if(segHitsBox(x1,z1,x2,z2,c))n++}return n}
 /* BFS sur grille */
-var CELL=.5,GX=72,GZ=52,walkGrid=null;
+var CELL=MAP?.25:.5,GX=36/CELL,GZ=26/CELL,walkGrid=null;
 function cellWalk(cx,cz,forHunter){var x=-18+(cx+.5)*CELL,z=-13+(cz+.5)*CELL;
   if(cx<0||cz<0||cx>=GX||cz>=GZ)return false;
   if(forHunter&&inCell(x+.15,z+.15))return false;
@@ -2501,7 +2426,7 @@ function findPath(sx,sz,tx,tz,forHunter){
     if(!found)return[]}
   var prev=new Int32Array(GX*GZ).fill(-2);var q=[scz*GX+scx];prev[scz*GX+scx]=-1;
   var dirs=[[1,0],[-1,0],[0,1],[0,-1]];
-  while(q.length){var cur=q.shift(),cx=cur%GX,cz=(cur/GX)|0;
+  for(var head=0;head<q.length;head++){var cur=q[head],cx=cur%GX,cz=(cur/GX)|0;
     if(cx===tcx&&cz===tcz)break;
     for(var i=0;i<4;i++){var nx=cx+dirs[i][0],nz=cz+dirs[i][1];
       if(nx<0||nz<0||nx>=GX||nz>=GZ)continue;var ni=nz*GX+nx;
@@ -2797,7 +2722,7 @@ function pickup(it){it.taken=true;it.mesh.visible=false;G.itemsGot++;
   else if(it.type==='battery'){P.batteries++;toast('Batterie ramassée ('+P.batteries+'). Bouton Batterie pour recharger la lampe.')}
   else{P.medkit=Math.min(1,P.medkit+1);toast('Trousse de soins ramassée.')}
   refreshHUD()}
-function enterHide(hs){P.hidden=hs;P.x=hs.x;P.z=hs.z;P.yaw=hs.yaw;P.pitch=0;input.run=false;
+function enterHide(hs){P.hidden=hs;P.x=hs.viewX??hs.x;P.z=hs.viewZ??hs.z;P.yaw=hs.yaw;P.pitch=0;input.run=false;
   $('hideVeil').className=hs.veil||'sofa';
   sndNoiseLocal();toast(G.visit?'Caché : '+hs.name+'. Vision limitée.':'Caché : '+hs.name+'. Vision limitée, reste silencieux.');refreshHUD()}
 function exitHide(){var hs=P.hidden;P.hidden=null;P.x=hs.ix;P.z=hs.iz;$('hideVeil').className='';sndNoiseLocal();refreshHUD()}
@@ -2814,10 +2739,10 @@ function freePrisoners(){prison.open=true;prison.target=1.9;P.hasKey=false;G.fre
 /* ================= PARTIE ================= */
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
 function resetGame(){
-  P.x=MAP?5.5:3.4;P.z=MAP?-1.6:11;P.yaw=MAP?Math.PI:2.74;P.pitch=0;P.mode='stand';P.hidden=null;P.impacts=0;
+  P.x=MAP?6.25:3.4;P.z=MAP?-1.6:11;P.yaw=MAP?Math.PI:2.74;P.pitch=0;P.mode='stand';P.hidden=null;P.impacts=0;
   P.battery=100;P.lamp=false;P.batteries=0;P.medkit=1;P.hasKey=false;P.endurance=1;P.exhausted=false;
   P.healing=0;P.noiseLevel=0;input.run=false;input.joyX=0;input.joyY=0;
-  H.x=MAP?-5:-15.25;H.z=MAP?-4.5:1.25;H.waitUntil=0;H.yaw=0;H.state='patrol';H.path=[];H.pi=0;H.detect=0;H.bullets=6;
+  H.x=MAP?-9.75:-15.25;H.z=MAP?-10.25:1.25;H.waitUntil=0;H.yaw=0;H.state='patrol';H.path=[];H.pi=0;H.detect=0;H.bullets=6;
   H.lastSeen=null;H.lastHeard=null;H.reloadUntil=0;H.shotCool=2;H.phraseCool=8;H.target=null;
   G.timeLeft=G.duration;G.elapsed=0;G.hideLeft=0;G.freed=0;G.shots=0;G.hitsTaken=0;G.noisePeaks=0;G.itemsGot=0;
   doors.forEach(function(d){d.open=false;d.angle=0;d.target=0;d.pivot.rotation.y=0});
@@ -2894,7 +2819,7 @@ function endGame(win,reason){if(G.visit)return;G.state='ended';
 document.querySelectorAll('.dur').forEach(function(b){b.addEventListener('click',function(){
   document.querySelectorAll('.dur').forEach(function(x){x.classList.remove('on')});
   b.classList.add('on');G.duration=parseInt(b.dataset.dur,10);audioInit();sndClick(.15)})});
-bindBtn('playBtn',startGame);bindBtn('againBtn',startGame);
+bindBtn('playBtn',startGame);bindBtn('visitBtn',startVisit);bindBtn('againBtn',startGame);
 bindBtn('exitVisitBtn',toMenu);
 bindBtn('resumeBtn',resumeGame);bindBtn('pauseBtn',pauseGame);
 bindBtn('restartBtn',function(){if(G.visit)startVisit();else startGame()});bindBtn('menuBtn',toMenu);bindBtn('endMenuBtn',toMenu);
@@ -3125,7 +3050,7 @@ function updatePlayer(dt,time){
       var base=P.mode==='crawl'?.12:P.mode==='crouch'?.3:wantRun?1:.62;
       var surfMul=surf==='carpet'?.42:surf==='tile'?1.12:surf==='concrete'?.9:1;
       sndStep(surf,base*.5,0);
-      var creak=surf==='parquet'&&Math.random()<(wantRun?.3:.16);
+      var creak=(surf==='parquet'||surf==='old'||surf==='stairs')&&Math.random()<(surf==='old'?.44:wantRun?.3:.16);
       if(creak){sndCreak(wantRun,0,.8);
         noiseEvent(P.x,P.z,wantRun?12:8.5,wantRun?'Le parquet grince fort sous ta course !':'Le parquet grince…')}
       else noiseEvent(P.x,P.z,(wantRun?13.5:P.mode==='crouch'?4.2:P.mode==='crawl'?2.2:7.5)*surfMul,'');
@@ -3295,48 +3220,15 @@ function emptyGroup(g){
   g.parent.remove(g)
 }
 function prepareHouse(map){
-  if(map===1){
-
-  layoutItems=[];clutterOverrides={};
-  rebuildLayoutMeshes();resetGame();
-  const gate={x1:-13.08,x2:-12.92,z1:-11.2,z2:-9.8,y1:BASE,y2:BASE+2.5,structure:true,gate:true};
-  const boxes=[gate],hides=[];
-  const surface=(x,z,m)=>surfaceAt(x,z);
-  world={boxes,gate,hides,keys:keySpots,batteries:battSpots,clutter:[],ground:groundY,surface,
-    supplies:[[3,-12],[9,-12],[15,-12],[6,-4],[14,-6],[2.5,8],[7.25,1],[13,8],
-      [16,11],[-9,11],[-16,7],[-5,-6],[-10,-10.5]]
-      .map(([x,z])=>[x,z,groundY(x,z)+.2])};
-  world.doors=doors.map((d,i)=>{
-    const dx=d.orient==='v'?.09:.6,dz=.69-dx,y=groundY(d.x,d.z);
-    const b={x1:d.x-dx,x2:d.x+dx,z1:d.z-dz,z2:d.z+dz,y1:y,y2:y+2.32,doorIndex:i,structure:true};
-    boxes.push(b);return {x:d.x,z:d.z,name:d.name,box:b}
-  });
-  for(const c of colliders){
-    if(c.door)continue;
-    const y=c.baseY??groundY((c.x1+c.x2)/2,(c.z1+c.z2)/2);
-    boxes.push({...c,y1:y,y2:y+c.h,low:false,structure:true,bars:!c.wall&&!c.fixed});
-  }
-  for(const h of hideSpots)hides.push({...h,viewX:h.x,viewZ:h.z});
-  extras.clear();
-  const closed={doors:world.doors.map(()=>false),gate:0};
-  world.hides=hides.filter(h=>!M.floorBlocked(closed,world,{},h.ix,h.iz,'stand'));
-  return world
-  }
-
+  if(map!==MAP)throw Error('La carte du salon a changé. Recharge la maison.');
   layoutItems=cloneLayout(defaultLayout);clutterOverrides={};
-  if(false){
-    for(const it of layoutItems){
-      if(it.type==='chairDesk')it.x+=1.02;
-      if(it.type==='armchair'&&it.x< -9){it.x=-12.6;it.z=-6.1;it.ry=.4}
-      if(it.type==='wardrobe_double'&&it.x===1.75){it.x=5.1;it.z=12.3;it.ry=Math.PI}
-    }
-  }
   rebuildLayoutMeshes();resetGame();
-  const gate={x1:13.42,x2:13.58,z1:9,z2:10.4,y1:BASE,y2:BASE+2.5,structure:true,gate:true};
+  const gate={...gateCol,y1:BASE,y2:BASE+2.5,structure:true,gate:true};
+  if(MAP){gate.x1=-13.08;gate.x2=-12.92}else{gate.x1=13.42;gate.x2=13.58}
   const boxes=[gate],hides=[];
-  const surface=(x,z,m)=>onStairs(x,z)?'stairs':surfaceAt(x,z)==='parquet'&&(m||z>6)?'old':surfaceAt(x,z);
+  const surface=map?Ormes.surface:(x,z,m)=>onStairs(x,z)?'stairs':surfaceAt(x,z)==='parquet'&&(m||z>6)?'old':surfaceAt(x,z);
   world={boxes,gate,hides,keys:keySpots,batteries:battSpots,clutter,ground:groundY,surface,
-    supplies:[[8.48,6.53],[12,3.54],[11.55,9.30],[16.4,6.72],[9.2,-9.17],[14.67,-4.24],
+    supplies:map?Ormes.supplies:[[8.48,6.53],[12,3.54],[11.55,9.30],[16.4,6.72],[9.2,-9.17],[14.67,-4.24],
       [4.1,10.15],[-7.35,10.15],[-15.46,3.21],[-10.46,-8.56],[-1.42,-2.72],[5.01,-10.51]]
       .map(([x,z])=>[x,z,groundY(x,z)+.2])};
   world.doors=doors.map((d,i)=>{
@@ -3356,33 +3248,18 @@ function prepareHouse(map){
       for(const x of [c.x1+.075,c.x2-.075])for(const z of [c.z1+.075,c.z2-.075]){
         boxes.push({x1:x-.042,x2:x+.042,z1:z-.042,z2:z+.042,y1:y,y2:y+c.h,leg:true})
       }
-      const x=it.x,z=it.z;
-      const v=[[c.x1-.48,z],[c.x2+.48,z],[x,c.z1-.48],[x,c.z2+.48],
-        [x-.76,c.z1-.48],[x+.76,c.z2+.48],[x-.76,c.z2+.48]];
-      const pos=v.find(([a,b])=>!circleHit(a,b,.36,false,false)&&!blockedByWall(x,z,a,b));
-      if(pos)hides.push({x,z,ix:pos[0],iz:pos[1],yaw:Math.atan2(pos[0]-x,pos[1]-z),
-        name:it.type==='desk'?'sous le bureau':'sous la table',eye:.29,veil:'underbed'});
+      if(!map)addTableHide(hides,it,c)
     }
   }
   for(const h of hideSpots){
+    if(map){hides.push({...h});continue}
     const it=byId.get(h.itemId),bed=h.veil==='underbed',closet=h.veil==='wardrobe';
     const offset=closet?it.td/2+.065:bed?it.tw/2+.025:0;
     hides.push({...h,eye:bed?.24:h.eye,viewX:offset?it.x+Math.sin(h.yaw)*offset:h.x,
       viewZ:offset?it.z+Math.cos(h.yaw)*offset:h.z})
   }
   extras.clear();
-  if(false){
-    // Cloisons de la pension, boiseries et passages décalés.
-    const oak=cmat(0x482f27,.94),panel=cmat(0x523e40,.88);
-    for(const [x,z,a,b] of [[-9,9.5,.36,3.1],[-5.7,9,3.7,.3],[-5.35,1.8,4,.28],
-      [2.4,8.35,.28,4.2],[11.95,6.2,3.8,.26],[1.49,-9.6,.26,4.8],[-15.1,-3.43,.22,.93]]){
-      const y=groundY(x,z);
-      boxes.push({x1:x-a/2,x2:x+a/2,z1:z-b/2,z2:z+b/2,y1:y,y2:y+3.4,structure:true});
-      box(x,y+1.7,z,a,3.4,b,panel,{parent:extras,cast:true});
-      for(let h of [.16,1.12,3.22])box(x,y+h,z,a+.04,.14,b+.04,oak,{parent:extras})
-    }
-  }
-  const closed={doors:world.doors.map(()=>false),gate:0};
+  const closed={map,doors:world.doors.map(()=>false),gate:0};
   world.hides=hides.filter(h=>!M.floorBlocked(closed,world,{},h.ix,h.iz,'stand'));
   return world
 }
@@ -3562,9 +3439,7 @@ for(const side of [-1,1]){
   box(0,.52,0,.19,.83,.21,cmat(0x242638),{parent:leg});
   box(0,.09,.045,.198,.16,.34,cmat(0x171820),{parent:leg})
 }
-const cams=MAP?[[17.13,2.52,-12.07,12,1,-8],[6,2.52,-3.72,6,1,-10],
-  [17.13,FLOOR_H+2.52,12.07,9,FLOOR_H+1,9],[-11.3,BASE+2.52,-8.15,-15.5,BASE+1,-10.5]]
- :[[-17.13,2.52,6.83,-11,1,10],[-.44,2.52,-12.07,2,.97,-5.2],
+const cams=MAP?Ormes.cameras :[[-17.13,2.52,6.83,-11,1,10],[-.44,2.52,-12.07,2,.97,-5.2],
   [9.4,2.52,-3.22,8.48,BASE+.8,6],[11.3,BASE+2.52,6.15,13,BASE+1,10.6]];
 function addActor(p,i){
   const rig=makePerson(p.hunter?3:i%3);
@@ -3752,7 +3627,7 @@ $('messageForm').onsubmit=e=>{
   if(text&&multi)room.chat(text);$('compose').value=''
 };
 bindBtn('speak',()=>sheet('Parler à voix haute',lines.map((l,index)=>[l,()=>sendAction('phrase',{index})])));
-bindBtn('cams',()=>sheet('Surveillance', (MAP?['Bureau','Salon','Palier','Sous-sol','Retour en cellule']:['Salle à manger','Chambre','Escalier','Sous-sol','Retour en cellule'])
+bindBtn('cams',()=>sheet('Surveillance', (MAP?[...Ormes.cameras.map(c=>c[6]),'Retour en cellule']:['Salle à manger','Chambre','Escalier','Sous-sol','Retour en cellule'])
   .map((l,i)=>[i===4?l:(i+1)+' · '+l,()=>sendAction('cam',{index:i===4?-1:i})])));
 bindBtn('pack',()=>{
   const p=room.me;

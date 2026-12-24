@@ -210,7 +210,7 @@ test('deux onglets sans liaison ICE échangent une vraie trame locale, puis se s
 });
 
 test('deux maisons : spawns, cellule et noms par carte',()=>{
-  assert.deepEqual(M.maps,['Maison meublée','Maison vide — 4 niveaux']);
+  assert.deepEqual(M.maps,['Maison meublée','Les Ormes · 4 niveaux']);
   for(const map of [0,1]){
     const s=lobby(8);assert(M.start(s,w,1,300,map));assert.equal(s.map,map);
     const h=s.players.find(p=>p.hunter);

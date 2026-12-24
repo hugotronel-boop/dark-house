@@ -1,6 +1,8 @@
 # DARK HOUSE
 
-[Ouvrir le jeu](https://hugotronel-boop.github.io/dark-house/)
+[Ouvrir le jeu](https://hugotronel-boop.github.io/dark-house/) · [Découvrir Les Ormes](https://hugotronel-boop.github.io/dark-house/?maison=ormes)
+
+Pour explorer les quatre niveaux sans chasseur ni chronomètre, choisis **Les Ormes** puis **Visiter**.
 
 Le clair de lune passe par les fenêtres. Les luminaires, les écrans et la cheminée restent éteints.
 En visite comme en partie, tu démarres dans le noir. Appuie sur **Lampe** pour allumer ou éteindre ta torche.
@@ -13,8 +15,8 @@ dans l’onglet pendant la manche. Le micro se lance uniquement via **Micro**.
 Il se coupe en arrière-plan et en fin de partie.
 
 - L’hôte choisit de 1 à 3 chasseurs pour 2 à 8 joueurs, en gardant au moins un survivant. Durées de 5, 8, 10 ou 15 minutes. Chacun prend la chasse à tour de rôle.
-- Deux maisons au choix : la **maison meublée** d'origine (garage, cave et cellule) et la **maison vide sur quatre niveaux** (sous-sol, rez-de-chaussée, étage, grenier, sans meubles, niches architecturales comme cachettes). L'hôte choisit la carte du salon ; en solo, le choix se fait sur l'accueil. Changer de maison recharge la page avec l'autre maison, le salon est conservé.
-- La chasse commence au sous-sol avec six balles. **+1 balle** consomme une cartouche et **Barillet** utilise un barillet de remplacement. Les deux se trouvent dans la maison. Les obstacles arrêtent les tirs. Un chasseur peut vérifier les niches de cachette.
+- Deux maisons sont disponibles, la **maison meublée** d’origine et **Les Ormes**. L’hôte choisit la carte du salon. En solo ou en visite, le choix se fait sur l’accueil. Changer de maison recharge la page et conserve le salon.
+- La chasse commence au sous-sol avec six balles. **+1 balle** consomme une cartouche et **Barillet** utilise un barillet de remplacement. Les deux se trouvent dans la maison. Les obstacles arrêtent les tirs. Un chasseur peut fouiller les cachettes.
 - Les survivants ont une lampe permanente et une trousse au départ. Le bouton d’interaction s’adapte à la direction du regard. **Sac** permet de laisser une batterie, la clé ou une trousse au sol. Le soin prend cinq secondes et s’annule en bougeant ou en appuyant une deuxième fois.
 - Au troisième impact, le survivant part en cellule. Il y garde sa lampe et peut sélectionner quatre vues fixes avec **Vidéo**. Les conversations restent localisées près de son personnage. Un voyant s’allume sur chaque caméra consultée.
 - La clé délivre toute la cellule. Elle change de place après une capture ou une libération et tombe lors d’un départ volontaire. Si un survivant reste libre à la fin, les prisonniers gagnent aussi.
@@ -50,9 +52,10 @@ protection contre la modification. Les vibrations dépendent du navigateur.
 ## Vérification
 
 Depuis la racine du dépôt avec Node 22 ou plus récent, lance
-`node --test tests/*.cjs`. Les tests chargent les modèles et calculent les
-chemins sur les deux cartes. Le DOM, le rendu GPU et les connexions réseau
-sont simulés. Pour la recette sur téléphone, utiliser HTTPS et tester les
+`node --test tests/*.cjs` puis `DH_MAP=0 node --test tests/scene.cjs`
+pour vérifier aussi la scène d’origine. Les tests chargent les modèles 3D,
+contrôlent les trajets, les cachettes et les objets à ramasser. Le DOM,
+le rendu GPU et les connexions réseau sont simulés. Pour la recette sur téléphone, utiliser HTTPS et tester les
 points suivants avec au moins trois appareils.
 
 1. Tester Safari et Chrome, dans les deux orientations. Démarrer avec un micro refusé et un autre autorisé.
@@ -75,9 +78,10 @@ python3 -m http.server 8000
   les survivants se cachent pendant que les chasseurs regardent la vidéo
   d’intro ; le décompte s’affiche en haut au centre et le chrono de la
   partie ne démarre qu’à la libération des chasseurs.
-- **SOLO** — même phase de cachette contre le chasseur IA : chrono, bruits
-  (pas, portes qui grincent), lampe torche à batterie limitée, niches de
-  cachette, clé à trouver, cellule du sous-sol, trois impacts et c'est fini.
+- **SOLO** — cache-toi pendant le décompte puis échappe au chasseur IA.
+  Trouve la clé pour libérer les prisonniers. Au troisième impact, tu perds.
+- **VISITER** — explore librement, ouvre les portes et essaie les cachettes.
+  Le bandeau de visite indique la pièce où tu te trouves.
 - **PERSONNAGES ET TENUES** — le vestiaire 3D.
 
 ## Contrôles
@@ -94,20 +98,23 @@ python3 -m http.server 8000
 cave, cellule au sous-sol et cachettes dans les meubles (armoires, lits,
 canapés). La disposition de meubles enregistrée s'y applique.
 
-**Maison vide — 4 niveaux** : sans meubles, quatre niveaux reliés par des
-escaliers :
+**Les Ormes** est une maison familiale meublée sur quatre niveaux.
+Trois escaliers relient les pièces sans écran de chargement.
 
-- **Sous-sol** : cellule (grille, prisonniers, caméras), chaufferie,
-  buanderie, rangement et couloir.
-- **Rez-de-chaussée** : entrée, salon, salle à manger, cuisine, bureau,
-  WC et couloir.
-- **Étage** : trois chambres, salle de bain et palier.
-- **Grenier** : grand espace sous toit en pente et rangement.
+- Au **sous-sol**, la salle de garde fait face à la cellule. La buanderie
+  offre un deuxième chemin. La chaufferie et la cave à vin communiquent.
+- Au **rez-de-chaussée**, le vestibule donne sur le salon avec son piano
+  et sa cheminée en pierre. La salle à manger relie la cuisine au bureau.
+  La galerie mène aux WC et au grand escalier.
+- À **l’étage**, le palier dessert trois chambres, une salle de bain et
+  une bibliothèque. Le dressing offre une autre sortie à la chambre parentale.
+- Au **grenier**, les poutres apparentes surplombent un atelier de peinture,
+  des archives, des caisses et un vieux canapé.
 
-Les portes s’ouvrent et se ferment, les sols changent selon les pièces
-(parquet, moquette, carrelage, béton, vieux plancher du grenier) et les
-cachettes sont des niches dans les murs. La clé, les batteries, la trousse
-de soins et les munitions apparaissent au sol, répartis sur les niveaux.
+Les 25 cachettes se trouvent dans les armoires, sous les lits, sous les tables
+et bureaux ou derrière les canapés. Les vases peuvent tomber et trahir un
+passage. Cherche aussi la clé et les piles sur les meubles, à tous les étages.
+Les pas changent selon le sol et les marches peuvent grincer.
 
 ## À propos du projet
 
@@ -123,6 +130,7 @@ relatifs, et le jeu tourne tel quel sur n'importe quel hébergement statique
 
 ```
 index.html                  interface, rendu, audio, IA et éditeur
+ormes.js                    plan, escaliers, mobilier et objets des Ormes
 canvas.js                   rendu logiciel de secours si WebGL 2 est indisponible
 match.js                    règles de manche et collisions
 network.js                  salons et commandes WebRTC

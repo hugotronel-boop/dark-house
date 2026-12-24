@@ -7,13 +7,13 @@ const number=x=>Number.isFinite(x)?x:0;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const free=p=>!p.hunter&&!p.jailed;
 const labels={battery:'une batterie',key:'la clé',med:'une trousse',ammo:'des cartouches',drum:'un barillet'};
-const maps=['Maison meublée','Maison vide — 4 niveaux'];
+const maps=['Maison meublée','Les Ormes · 4 niveaux'];
 // Phase de cachette au lancement : les survivants se cachent pendant que
 // les chasseurs regardent la vidéo d'intro (28 s). Le chrono de la manche
 // ne démarre qu'à leur libération. s.hide = secondes restantes, partagé
 // dans l'état synchronisé pour que tous les clients soient d'accord.
 const hideTime=28;
-/* Données par maison : 0 meublée, 1 vide 4 niveaux. */
+/* Données par maison : 0 meublée, 1 Les Ormes. */
 const MAPDATA=[
  {guards:[[12.2,7.15],[9,9.15],[11.68,10.67]],
   starts:[[3.4,11],[-12.75,-7.25],[2.25,-6.25],[-15.45,1.2],[-2.25,2.75],[-11.25,8.35],[2.25,1.25]],
@@ -22,10 +22,10 @@ const MAPDATA=[
   release:[[12.6,9.7],[12.5,8.8],[12.55,10.55],[11.65,9.67],[11.68,8.55],[11.68,10.65],[12.35,7.49]],
   cellYaw:-Math.PI/2,
   jailedOut:(x,z)=>x<13.9||z<8.42, freeIn:(x,z)=>x>13.19&&z>7.69},
- {guards:[[-5,-4.5],[-8,-4.5],[-5,-6.5]],
-  starts:[[5.5,-1.6],[3,-10],[9,-10],[6,-5],[14,-5],[2.5,4.5],[11.75,6.75]],
-  cells:[[-15.5,-10.8],[-16.4,-9.6],[-14.6,-9.4],[-16.8,-11.8],[-14.8,-12],[-17,-10],[-15,-9]],
-  gate:{x:-13,z:-10.5},med:[11.75,6.75,3.65],
+ {guards:[[-9.75,-10.25],[-8.75,-9],[-10.25,-11.75]],
+  starts:[[6.25,-1.6],[4.75,-10.25],[9,-8.25],[6.25,-5.25],[14.25,-4.75],[4.25,5.5],[11.75,7.75]],
+  cells:[[-15.5,-10.8],[-16.4,-9.6],[-14.6,-9.4],[-16.8,-11.8],[-14.8,-12],[-16.35,-10.57],[-15,-9]],
+  gate:{x:-13,z:-10.5},med:[14.7,3.92,4.7],
   release:[[-12.3,-10.5],[-12.3,-9.4],[-12.3,-11.6],[-11.4,-10.5],[-11.4,-9.2],[-11.4,-11.8],[-10.6,-10.5]],
   cellYaw:Math.PI/2,
   jailedOut:(x,z)=>x>-13.4||z>-8.4, freeIn:(x,z)=>x<-13.19&&z<-7.69}
