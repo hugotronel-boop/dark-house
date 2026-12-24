@@ -40,7 +40,7 @@ class Room{
     this.ui=ui;this.profile=profile;this.id=resume||prefix+code();
     this.leader=host?prefix+host:this.id;
     this.peers=new Map();this.waiting=new Map();this.seen=new Map();this.commands=new Map();
-    this.s=M.lobby();this.term=0;this.closed=false;this.connected=false;
+    this.s=M.lobby();this.s.map=profile.map?1:0;this.term=0;this.closed=false;this.connected=false;
     this.born=this.last=performance.now();this.lastPing=this.lastFrame=this.sent=0;
     this.pc=new Peer(this.id,{secure:true,debug:0});
     this.tabs=new Map();
@@ -192,9 +192,13 @@ class Room{
       }
     })
   }
-  start(count,duration){
+  setMap(map){
+    if(!this.lead||this.s.phase!=='lobby')return;
+    this.s.map=map?1:0;this.publish()
+  }
+  start(count,duration,map){
     if(!this.lead||this.s.phase!=='lobby'||this.s.players.length<2||count>=this.s.players.length)return false;
-    const map=Math.floor(Math.random()*M.maps.length);
+    map=typeof map==='number'?map:(this.s.map?1:0);this.s.map=map;
     this.ui.prepare(map);this.commands.clear();
     if(!M.start(this.s,this.ui.world(),count,duration,map))return false;
     this.last=performance.now();this.publish();return true

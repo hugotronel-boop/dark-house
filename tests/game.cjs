@@ -11,9 +11,9 @@ function lobby(n=4){
   for(let i=0;i<n;i++)assert(M.join(s,i,'Test '+i,i%6));
   return s
 }
-function match(n=4,world=w){
+function match(n=4,world=w,map=0){
   const s=lobby(n);
-  assert(M.start(s,world,1,300,0));
+  assert(M.start(s,world,1,300,map));
   s.hide=0; // la phase de cachette a son propre test ci-dessous
   s.players.forEach((p,i)=>Object.assign(p,{x:0,z:i*2,yaw:0}));
   return s
@@ -64,7 +64,7 @@ test('les parois, les meubles, les portes et les barreaux arrêtent les tirs',()
   }
 });
 test('soin personnel annulable, trois impacts, clé unique, caméra et libération collective',()=>{
-  const s=match(),[a,t,u,v]=s.players;
+  const s=match(4,w,1),[a,t,u,v]=s.players;
   shoot(s);assert(t.slow>0);assert.equal(t.stamina,1);
   act(s,1,'heal');step(s,2);step(s,.03,{x:1,mode:'stand'});assert(!t.heal&&t.med&&t.hits===1);
   act(s,1,'heal');step(s,4.99);assert(t.med);step(s,.02);assert(!t.med&&!t.hits);
@@ -175,7 +175,7 @@ test('un survivant revient avant la fin du délai et reprend ses commandes',asyn
 test('ramper sous un obstacle, entrer et sortir, objet brisé et bruit, verrouillage des caméras',()=>{
   const W={...w,boxes:[{x1:1,x2:2,z1:1,z2:3,y1:.65,y2:.8,low:true}],
     hides:[{x:1.5,z:2,ix:.44,iz:2,yaw:-Math.PI/2,veil:'underbed',eye:.29,name:'bureau'}],clutter:[{x:.09,z:2}]};
-  const s=match(3,W),p=s.players[1];
+  const s=match(3,W,1),p=s.players[1];
   assert(M.floorBlocked(s,W,p,1.5,2));assert(!M.floorBlocked(s,W,p,1.5,2,'crawl'));
   step(s,.04,{x:-1,run:true,mode:'stand'},W);assert.equal(s.broken[0],2);assert(s.events.some(e=>e.type==='clatter'));
   use(s,1,W);assert.equal(p.hiding,0);
@@ -207,4 +207,19 @@ test('deux onglets sans liaison ICE échangent une vraie trame locale, puis se s
   b.act({type:'lamp'});await until(()=>!a.member(b.id).lamp);
   b.stop(true);await until(()=>a.s.phase==='results');
   assert.equal(a.s.winner,'hunters');assert.equal(a.tabs.size,0)
+});
+
+test('deux maisons : spawns, cellule et noms par carte',()=>{
+  assert.deepEqual(M.maps,['Maison meublée','Maison vide — 4 niveaux']);
+  for(const map of [0,1]){
+    const s=lobby(8);assert(M.start(s,w,1,300,map));assert.equal(s.map,map);
+    const h=s.players.find(p=>p.hunter);
+    assert(M.MAPDATA[map].guards.some(([x,z])=>x===h.x&&z===h.z),'spawn chasseur carte '+map);
+    const t=s.players.find(p=>!p.hunter);
+    assert(M.MAPDATA[map].starts.some(([x,z])=>x===t.x&&z===t.z),'spawn survivant carte '+map);
+    assert(s.items.some(i=>i.type==='med'&&i.x===M.MAPDATA[map].med[0]));
+    assert(M.floorBlocked(s,w,{jailed:true},0,0,'stand')===true);
+    for(const [x,z] of M.MAPDATA[map].cells)
+      assert(!M.floorBlocked(s,w,{jailed:true},x,z,'stand'),'cellule carte '+map);
+  }
 });

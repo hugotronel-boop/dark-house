@@ -13,7 +13,7 @@ dans l’onglet pendant la manche. Le micro se lance uniquement via **Micro**.
 Il se coupe en arrière-plan et en fin de partie.
 
 - L’hôte choisit de 1 à 3 chasseurs pour 2 à 8 joueurs, en gardant au moins un survivant. Durées de 5, 8, 10 ou 15 minutes. Chacun prend la chasse à tour de rôle.
-- La partie se joue dans la nouvelle maison vide sur quatre niveaux : sous-sol, rez-de-chaussée, étage et grenier, reliés par trois escaliers. Aucun meuble : seuls les murs, portes, fenêtres et niches architecturales servent de cachettes.
+- Deux maisons au choix : la **maison meublée** d'origine (garage, cave et cellule) et la **maison vide sur quatre niveaux** (sous-sol, rez-de-chaussée, étage, grenier, sans meubles, niches architecturales comme cachettes). L'hôte choisit la carte du salon ; en solo, le choix se fait sur l'accueil. Changer de maison recharge la page avec l'autre maison, le salon est conservé.
 - La chasse commence au sous-sol avec six balles. **+1 balle** consomme une cartouche et **Barillet** utilise un barillet de remplacement. Les deux se trouvent dans la maison. Les obstacles arrêtent les tirs. Un chasseur peut vérifier les niches de cachette.
 - Les survivants ont une lampe permanente et une trousse au départ. Le bouton d’interaction s’adapte à la direction du regard. **Sac** permet de laisser une batterie, la clé ou une trousse au sol. Le soin prend cinq secondes et s’annule en bougeant ou en appuyant une deuxième fois.
 - Au troisième impact, le survivant part en cellule. Il y garde sa lampe et peut sélectionner quatre vues fixes avec **Vidéo**. Les conversations restent localisées près de son personnage. Un voyant s’allume sur chaque caméra consultée.
@@ -88,9 +88,14 @@ python3 -m http.server 8000
 - **Clavier/souris** : ZQSD ou WASD, Maj pour courir, C accroupi, X ramper,
   E interagir, F lampe, H soin, glisser la souris pour regarder.
 
-## La maison
+## Les maisons
 
-Maison vide, sans meubles, sur quatre niveaux reliés par des escaliers :
+**Maison meublée** : la maison d'origine, entièrement meublée, avec garage,
+cave, cellule au sous-sol et cachettes dans les meubles (armoires, lits,
+canapés). La disposition de meubles enregistrée s'y applique.
+
+**Maison vide — 4 niveaux** : sans meubles, quatre niveaux reliés par des
+escaliers :
 
 - **Sous-sol** : cellule (grille, prisonniers, caméras), chaufferie,
   buanderie, rangement et couloir.

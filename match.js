@@ -7,16 +7,31 @@ const number=x=>Number.isFinite(x)?x:0;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const free=p=>!p.hunter&&!p.jailed;
 const labels={battery:'une batterie',key:'la clé',med:'une trousse',ammo:'des cartouches',drum:'un barillet'};
-const maps=['Maison vide','Maison vide'];
+const maps=['Maison meublée','Maison vide — 4 niveaux'];
 // Phase de cachette au lancement : les survivants se cachent pendant que
 // les chasseurs regardent la vidéo d'intro (28 s). Le chrono de la manche
 // ne démarre qu'à leur libération. s.hide = secondes restantes, partagé
 // dans l'état synchronisé pour que tous les clients soient d'accord.
 const hideTime=28;
-const guards=[[-5,-4.5],[-8,-4.5],[-5,-6.5]];
-const starts=[[5.5,-1.6],[3,-10],[9,-10],[6,-5],[14,-5],[2.5,4.5],[11.75,6.75]];
-const cells=[[-15.5,-10.8],[-16.4,-9.6],[-14.6,-9.4],[-16.8,-11.8],[-14.8,-12],[-17,-10],[-15,-9]];
-const gate={x:-13,z:-10.5};
+/* Données par maison : 0 meublée, 1 vide 4 niveaux. */
+const MAPDATA=[
+ {guards:[[12.2,7.15],[9,9.15],[11.68,10.67]],
+  starts:[[3.4,11],[-12.75,-7.25],[2.25,-6.25],[-15.45,1.2],[-2.25,2.75],[-11.25,8.35],[2.25,1.25]],
+  cells:[[14.42,9.18],[15.48,10.28],[16.65,10.25],[14.38,11.72],[14.34,10.41],[17.31,9.97],[14.34,9.8]],
+  gate:{x:13.5,z:9.7},med:[-3.7,-5.47,1.55],
+  release:[[12.6,9.7],[12.5,8.8],[12.55,10.55],[11.65,9.67],[11.68,8.55],[11.68,10.65],[12.35,7.49]],
+  cellYaw:-Math.PI/2,
+  jailedOut:(x,z)=>x<13.9||z<8.42, freeIn:(x,z)=>x>13.19&&z>7.69},
+ {guards:[[-5,-4.5],[-8,-4.5],[-5,-6.5]],
+  starts:[[5.5,-1.6],[3,-10],[9,-10],[6,-5],[14,-5],[2.5,4.5],[11.75,6.75]],
+  cells:[[-15.5,-10.8],[-16.4,-9.6],[-14.6,-9.4],[-16.8,-11.8],[-14.8,-12],[-17,-10],[-15,-9]],
+  gate:{x:-13,z:-10.5},med:[11.75,6.75,3.65],
+  release:[[-12.3,-10.5],[-12.3,-9.4],[-12.3,-11.6],[-11.4,-10.5],[-11.4,-9.2],[-11.4,-11.8],[-10.6,-10.5]],
+  cellYaw:Math.PI/2,
+  jailedOut:(x,z)=>x>-13.4||z>-8.4, freeIn:(x,z)=>x<-13.19&&z<-7.69}
+];
+const md=s=>MAPDATA[s&&s.map?1:0];
+const cells=MAPDATA[1].cells,guards=MAPDATA[1].guards; /* compat tests */
 const height=p=>p.mode==='crawl'?.38:p.mode==='crouch'?1.04:1.62;
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function sample(a,n){
@@ -40,8 +55,8 @@ function init(p){
     flash:0,power:0,shots:0,tags:0,captures:0,rescues:0,loot:0,ack:0})
 }
 function spawn(p,xy){[p.x,p.z]=xy;p.pitch=0;p.yaw=Math.PI;p.speed=0;p.hiding=-1;p.cam=-1;p.mode='stand'}
-function arm(p,i){
-  spawn(p,guards[i%3]);p.hunter=true;p.jailed=false;p.hits=0;p.lamp=false;p.battery=100;
+function arm(p,i,s){
+  spawn(p,md(s).guards[i%3]);p.hunter=true;p.jailed=false;p.hits=0;p.lamp=false;p.battery=100;
   p.tired=false;p.stamina=1;p.rounds=6;p.key=false;p.batteryStock=0;p.med=0;p.slow=p.heal=0;
   p.yaw=i===0?0:Math.PI
 }
@@ -62,11 +77,11 @@ function start(s,w,count,duration,map){
     ![1,2,3].includes(count)||count>=s.players.length||![300,480,600,900].includes(duration))return false;
   Object.assign(s,{phase:'play',count,duration,map,round:s.round+1,time:0,hide:hideTime,doors:w.doors.map(()=>false),
     items:[],next:0,events:[],history:[],winner:'',broken:{},gate:0});
-  const n=s.players.length,order=sample(starts,n-count);
+  const n=s.players.length,order=sample(md(s).starts,n-count);
   s.players.forEach(init);
   for(let i=0;i<n;i++){
     const p=s.players[(s.rotation+i)%n];
-    if(i<count)arm(p,i);else spawn(p,order.pop())
+    if(i<count)arm(p,i,s);else spawn(p,order.pop())
   }
   s.rotation=(s.rotation+count)%n;
   newKey(s,w);
@@ -74,7 +89,7 @@ function start(s,w,count,duration,map){
   if(w.batteries.length>4&&s.lastBatteries===batteries.map(a=>a[0]).sort().join(','))batteries[0]=w.batteries.find(a=>!batteries.includes(a));
   s.lastBatteries=batteries.map(a=>a[0]).sort().join(',');
   batteries.forEach(a=>place(s,'battery',a));
-  place(s,'med',[11.75,6.75,3.65]);
+  place(s,'med',md(s).med);
   const supply=sample(w.supplies,w.supplies.length);
   supply.forEach((v,i)=>place(s,i<Math.min(3,count+1)?'drum':'ammo',v));
   return true
@@ -85,8 +100,8 @@ function overlaps(c,x,z,r){
 function solid(s,c){return c.doorIndex!==undefined?!s.doors[c.doorIndex]:!c.gate||s.gate<=0}
 function floorBlocked(s,w,p,x,z,mode=p.mode){
   if(Math.abs(x)>17.54||Math.abs(z)>12.54)return true;
-  if(p.jailed&&(x>-13.4||z>-8.4))return true;
-  if(!p.jailed&&x<-13.19&&z<-7.69)return true;
+  if(p.jailed&&md(s).jailedOut(x,z))return true;
+  if(!p.jailed&&md(s).freeIn(x,z))return true;
   return w.boxes.some(c=>!c.leg&&solid(s,c)&&!(mode==='crawl'&&c.low)&&overlaps(c,x,z,.33))
 }
 function move(s,w,p,x,z){
@@ -151,7 +166,7 @@ function interact(s,w,p){
       if(s.players.some(q=>q.hiding===i))return;
       offer({x:h.ix,z:h.iz},'hide',i,'Se cacher · '+h.name,1.52)
     });
-    if(!s.gate&&Math.hypot(p.x-gate.x,p.z-gate.z)<2.2&&s.players.some(q=>q.jailed))offer(gate,'gate',0,p.key?'Libérer les prisonniers':'Grille · clé requise',2,w.gate)
+    if(!s.gate&&Math.hypot(p.x-md(s).gate.x,p.z-md(s).gate.z)<2.2&&s.players.some(q=>q.jailed))offer(md(s).gate,'gate',0,p.key?'Libérer les prisonniers':'Grille · clé requise',2,w.gate)
   }
   for(const it of s.items){
     if(p.hunter?(it.dropped||!['battery','drum','ammo'].includes(it.type)):['drum','ammo'].includes(it.type))continue;
@@ -220,8 +235,8 @@ function use(s,w,p,a){
   if(it.type==='gate'&&p.key){
     p.key=false;s.gate=2.1;let i=0;
     for(const q of s.players)if(q.jailed){
-      q.jailed=false;q.hits=0;q.slow=0;spawn(q,[[-12.3,-10.5],[-12.3,-9.4],[-12.3,-11.6],[-11.4,-10.5],[-11.4,-9.2],[-11.4,-11.8],[-10.6,-10.5]][i++]);
-      q.yaw=Math.PI/2;p.rescues++
+      q.jailed=false;q.hits=0;q.slow=0;spawn(q,md(s).release[i++]);
+      q.yaw=md(s).cellYaw;p.rescues++
     }
     newKey(s,w);event(s,p,'rescue')
   }
@@ -246,9 +261,9 @@ function impact(s,w,p,target){
   event(s,target,'hit');
   if(target.hits<3)return;
   if(target.key){target.key=false;newKey(s,w)}
-  const spots=cells.filter(([x,z])=>!s.players.some(q=>q.jailed&&Math.hypot(q.x-x,q.z-z)<.55));
-  spawn(target,spots[0]||cells[0]);
-  Object.assign(target,{jailed:true,yaw:Math.PI/2,med:0,batteryStock:0,slow:0,flash:0});
+  const spots=md(s).cells.filter(([x,z])=>!s.players.some(q=>q.jailed&&Math.hypot(q.x-x,q.z-z)<.55));
+  spawn(target,spots[0]||md(s).cells[0]);
+  Object.assign(target,{jailed:true,yaw:md(s).cellYaw,med:0,batteryStock:0,slow:0,flash:0});
   p.captures++;event(s,target,'capture');victory(s)
 }
 function fire(s,w,p){
@@ -383,8 +398,8 @@ function disconnect(s,w,id,voluntary){
     const replacement=order.find(q=>free(q)&&!q.offline);
     if(!replacement){finish(s,'survivors');return}
     dropAll(s,w,replacement);
-    const slot=guards.findIndex(([x,z])=>!s.players.some(q=>q.hunter&&Math.hypot(q.x-x,q.z-z)<.7));
-    arm(replacement,Math.max(0,slot));s.rotation=(s.players.indexOf(replacement)+1)%s.players.length;
+    const slot=md(s).guards.findIndex(([x,z])=>!s.players.some(q=>q.hunter&&Math.hypot(q.x-x,q.z-z)<.7));
+    arm(replacement,Math.max(0,slot),s);s.rotation=(s.players.indexOf(replacement)+1)%s.players.length;
     event(s,replacement,'replace')
   }
   if(!s.players.some(q=>q.key)&&!s.items.some(o=>o.type==='key'))newKey(s,w);
@@ -411,5 +426,5 @@ function tick(s,w,commands,dt){
     else for(let t=0;t<dt-1e-8;t+=.04)update(s,w,p,cmd,Math.min(dt-t,.04))
   }
 }
-root.DarkMatch={lobby,join,start,action,tick,interact,disconnect,floorBlocked,ray,trace,aim,gain,dist,height,reward,maps,labels,free,cells,guards,hideTime};
+root.DarkMatch={lobby,join,start,action,tick,interact,disconnect,floorBlocked,ray,trace,aim,gain,dist,height,reward,maps,labels,free,cells,guards,hideTime,MAPDATA};
 })(globalThis);
