@@ -88,6 +88,8 @@ python3 -m http.server 8000
 
 ## Contrôles
 
+Maintiens **Vue 3e** et glisse le doigt sur le bouton pour tourner autour de ton personnage. Relâche pour retrouver ta vue et ta direction initiales.
+
 - **Tactile (pensé pour iPhone)** : joystick à gauche pour avancer, glisser sur
   l'écran pour diriger la caméra — les deux doigts en même temps fonctionnent.
   Boutons d'action à droite (interagir, lampe, accroupi, courir…).

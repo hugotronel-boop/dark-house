@@ -20,7 +20,7 @@ global.fetch=async req=>new Response(fs.readFileSync(require('node:path').join(_
 
 const html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
 const src=html.split('<script>')[1].split('</script>')[0]
-  .replace('resetGame();\nif(MAP){H.x=', 'window.db={prepareHouse,state,actors,setRoom:r=>room=r,drawOnline,camDots,scene,roomAt,models:()=>modelsReady,P,G,doors,playerSpot,playerCone,camera,cartons:()=>cartonWorld,poses:()=>cartonState.cartons,visuals:()=>layoutInstanceMap,circleHit,moveEntity,setMode,eyeHeight,startVisitNow,startGameNow,toggleLamp,rebuildLayoutMeshes,doInteract,findPath,patrolPoints,layout:()=>layoutItems,modelsLoaded:()=>modelGeos,CATALOG,hide:()=>hideSpots};resetGame();\nif(MAP){H.x=')
+  .replace('resetGame();\nif(MAP){H.x=', 'window.db={enterHide,exitHide,peek,peekView,orbitDrag,beginPeek,endPeek,prepareHouse,state,actors,setRoom:r=>room=r,drawOnline,camDots,scene,roomAt,models:()=>modelsReady,P,G,doors,playerSpot,playerCone,camera,cartons:()=>cartonWorld,poses:()=>cartonState.cartons,visuals:()=>layoutInstanceMap,circleHit,moveEntity,setMode,eyeHeight,startVisitNow,startGameNow,toggleLamp,rebuildLayoutMeshes,doInteract,findPath,patrolPoints,layout:()=>layoutItems,modelsLoaded:()=>modelGeos,CATALOG,hide:()=>hideSpots};resetGame();\nif(MAP){H.x=')
   .replace('setTimeout(__dhInit,30);','__dhInit();');
 require('node:vm').runInThisContext(src);
 const M=DarkMatch;
@@ -153,13 +153,21 @@ for(const map of [MAPSEL])test(M.maps[map]+' · huit joueurs, collisions, objets
  assert.equal(M.interact(s,w,free)?.type,'gate');
  for(const p of s.players){p.flash=.7;p.power=.4;p.mode='crawl'}
  M.tick(s,w,new Map(),.1);db.state(s);db.drawOnline(.05,1);
+ assert(!db.beginPeek(5,0,0),'introduction du chasseur');
+ const hideLeft=s.hide;s.hide=0;
+ assert(db.beginPeek(5,0,0));db.peekView(.016,1);
+ assert.equal(db.peek.rig.slot,3);db.endPeek();s.hide=hideLeft;
  host.me=s.players[2];host.id=2;
  for(let i=0;i<4;i++){
    host.me.cam=i;db.state(s);db.drawOnline(.05,2);
+   assert(!db.beginPeek(5,0,0));
    assert(db.camDots[i].visible);assert.equal(db.camDots.filter(o=>o.visible).length,1)
  }
  db.scene.updateMatrixWorld(true);db.scene.traverse(o=>assert(o.matrixWorld.elements.every(Number.isFinite)));
  host.me=free;host.id=1;free.hiding=0;db.state(s);db.drawOnline(.05,3);
+ assert(db.beginPeek(5,0,0));db.peekView(.016,1);
+ assert.equal(db.peek.rig.slot,1);assert.equal(db.peek.rig.peekDye,free.dye);
+ assert.equal(free.hiding,0);db.endPeek();
  M.tick(s,w,new Map(),340);db.state(s);frame();db.setRoom(null);
  night();
  assert.equal(db.actors.size,0);
@@ -268,4 +276,31 @@ test('cartons · collisions, déplacement visible et réinitialisation en visite
   }
   db.startVisitNow();
   for(const [i,c] of db.cartons().cartons.entries())assert.equal(db.poses()[i].x,c.homeX)
+});
+
+test('vue extérieure · maintien, rotation et retour dans chaque cachette',()=>{
+  db.startVisitNow();
+  const down=handlers['btnPeek-pointerdown'],up=handlers['btnPeek-pointerup'];
+  const touch={pointerId:8,button:0,clientX:42,clientY:100,preventDefault(){}};
+  for(const h of db.hide()){
+    db.enterHide(h);
+    const original=[db.P.x,db.P.z,db.P.yaw,db.P.pitch];
+    down(touch);
+    assert.equal(db.peek.pointer,8);
+    const view=db.peekView(.016,1);
+    assert.notEqual(view,db.camera,h.name+' '+h.x+','+h.z);
+    const rig=db.peek.rig;
+    assert.equal(rig.g.visible,h.veil!=='wardrobe');
+    for(let i=0;i<8;i++){
+      db.orbitDrag(85,8);
+      assert.notEqual(db.peekView(.016,1),db.camera,h.name);
+      assert.deepEqual([db.P.x,db.P.z,db.P.yaw,db.P.pitch],original)
+    }
+    up(touch);
+    assert.equal(db.peek.pointer,null);assert(!rig.g.visible);
+    assert.equal(db.P.hidden,h);
+    db.exitHide()
+  }
+  down(touch);handlers['btnPeek-pointercancel'](touch);
+  assert.equal(db.peek.pointer,null)
 });

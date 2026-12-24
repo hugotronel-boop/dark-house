@@ -53,7 +53,9 @@ class HouseCanvas{
       if(o.material.depthTest===false)glowing.push(o);
       else this.mesh(o,camera)
     });
-    this.shade(camera.matrixWorld.elements,scene.userData.moonPool);
+    const lampCamera=camera.userData.flashlightCamera;
+    const lampSpace=lampCamera&&this.light?this.mv.multiplyMatrices(lampCamera.matrixWorldInverse,camera.matrixWorld).elements:null;
+    this.shade(camera.matrixWorld.elements,scene.userData.moonPool,lampSpace);
     if(!this.ortho)for(const o of lights)this.halo(o,camera);
     for(const g of glowing)this.mesh(g,camera);
     this.ctx.putImageData(this.img,0,0)
@@ -191,7 +193,7 @@ class HouseCanvas{
       }
     }
   }
-  shade(m,pool){
+  shade(m,pool,lampSpace){
     if(this.ortho)return;
     const power=Math.min(1.6,this.light/19);
     for(let y=0,i=0;y<this.h;y++){
@@ -200,7 +202,13 @@ class HouseCanvas{
         const inv=this.depth[i],kind=this.surface[i];if(!inv||kind===1||kind===3)continue;
         const dist=1/inv,col=this.pixels[i];
         const u=(x-this.cx)/this.fx;
-        const beam=power*Math.max(0,1-2.55*(dy+u*u))**2*Math.max(0,1-dist/8);
+        let beam=power*Math.max(0,1-2.55*(dy+u*u))**2*Math.max(0,1-dist/8);
+        if(lampSpace){
+          const a=lampSpace,px=u*dist,py=v*dist;
+          const lx=a[0]*px+a[4]*py-a[8]*dist+a[12],ly=a[1]*px+a[5]*py-a[9]*dist+a[13];
+          const forward=-(a[2]*px+a[6]*py-a[10]*dist+a[14]);
+          beam=forward>.02?power*Math.max(0,1-2.55*(lx*lx+ly*ly)/(forward*forward))**2*Math.max(0,1-forward/8):0
+        }
         let moon=0;
         if(kind===2&&pool){
           const wx=m[12]+dist*(u*m[0]+v*m[4]-m[8]),wz=m[14]+dist*(u*m[2]+v*m[6]-m[10]);

@@ -202,6 +202,9 @@ h1 span{color:#fff3e2}
  #hud.multi #noise{bottom:calc(164px + env(safe-area-inset-bottom))}
 }
 @media(max-width:370px){#hud.multi .act{font-size:10px}#hud.multi #inv{font-size:10px}#hud.multi #battBar{width:50px}}
+#btnPeek{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 204px);width:56px;height:48px;pointer-events:auto;touch-action:none;-webkit-touch-callout:none}
+#hud.multi #btnPeek{height:48px}
+body.peeking #hideVeil,body.peeking #cross{visibility:hidden}
 </style>
 </head>
 <body>
@@ -232,6 +235,7 @@ h1 span{color:#fff3e2}
   <button id="interactBtn" class="hidden">Interagir</button>
   <div id="healWrap" class="plate hidden">Soin en cours… reste immobile<div id="healBar"><div id="healFill"></div></div></div>
   <div id="joy"><div id="joyKnob"></div></div>
+  <button type="button" class="act" id="btnPeek" aria-label="Vue 3e personne, maintenir et glisser pour pivoter" aria-pressed="false" title="Maintenir et glisser pour pivoter"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Vue 3e</button>
   <div id="btns">
 <button class="act net hidden" id="shoot">Tir</button>
 <button class="act net hidden" id="reload">+1 balle</button>
@@ -241,6 +245,7 @@ h1 span{color:#fff3e2}
 <button class="act net hidden" id="chat">Chat</button>
 <button class="act net hidden" id="pack">Sac</button>
 <button class="act net hidden" id="cams">Vidéo</button>
+    
     <button class="act" id="btnRun"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 18l4-6 3 3 4-8M15 7h5M17 12h4"/></svg>Courir</button>
     <button class="act" id="btnCrouch"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="15" cy="5" r="2.4"/><path d="M13 8l-4 5 4 3 1 5M9 13l-4 3"/></svg>Accroupi</button>
     <button class="act" id="btnCrawl"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="19" cy="13" r="2.4"/><path d="M17 15H7l-3 4M10 15l-2 5M15 15l1 5"/></svg>Ramper</button>
@@ -339,7 +344,7 @@ h1 span{color:#fff3e2}
 </div>
 
 <script src="assets/three.min.js"></script>
-<script src="canvas.js?v=ormes2"></script>
+<script src="canvas.js?v=vue3"></script>
 <script src="match.js?v=cartons1"></script>
 <script src="ormes.js?v=1"></script>
 <script src="alcyon.js?v=cartons1"></script>
@@ -2688,6 +2693,48 @@ function refreshHUD(){
 /* ================= ENTRÉES ================= */
 var input={joyX:0,joyY:0,run:false,keys:{}};
 var joyId=null,lookId=null,lastLook=null,lookSens=.0042;
+const peek={pointer:null,lastX:0,lastY:0,yaw:0,pitch:.16,rig:null};
+const peekCamera=new THREE.PerspectiveCamera(72,1,.05,90);
+const peekButton=$('btnPeek');
+function canPeek(){
+  return G.state==='playing'&&!sheetOpen&&(!multi||(room.me.cam<0&&!(room.me.hunter&&room.s.hide>0)))
+}
+function beginPeek(pointer,x,y){
+  if(peek.pointer!==null||!canPeek())return false;
+  const h=P.hidden;
+  peek.pointer=pointer;peek.safeYaw=NaN;peek.lastX=x;peek.lastY=y;
+  peek.yaw=h?Math.atan2(h.ix-h.x,h.iz-h.z):P.yaw+Math.PI;
+  peek.pitch=h?.veil==='underbed'||P.mode==='crawl'?.075:.16;
+  peekButton.classList.add('on');peekButton.setAttribute('aria-pressed','true');
+  return true
+}
+function endPeek(){
+  if(peek.pointer===null)return;
+  peek.pointer=null;
+  if(peek.rig)peek.rig.g.visible=false;
+  document.body.classList.remove('peeking');
+  peekButton.classList.remove('on');peekButton.setAttribute('aria-pressed','false')
+}
+function orbitDrag(dx,dy){
+  peek.yaw-=dx*.009;peek.pitch=clamp(peek.pitch+dy*.007,-.42,.97)
+}
+peekButton.addEventListener('pointerdown',e=>{
+  if(e.button!==0||!beginPeek(e.pointerId,e.clientX,e.clientY))return;
+  e.preventDefault();try{peekButton.setPointerCapture(e.pointerId)}catch(_){}
+});
+peekButton.addEventListener('contextmenu',e=>e.preventDefault());
+for(const event of ['pointerup','pointercancel','lostpointercapture']){
+  peekButton.addEventListener(event,e=>{if(e.pointerId===peek.pointer)endPeek()})
+}
+peekButton.addEventListener('keydown',e=>{
+  if(e.code==='Space'||e.code==='Enter'){
+    e.preventDefault();e.stopPropagation();if(!e.repeat)beginPeek('key',0,0)
+  }
+});
+peekButton.addEventListener('keyup',e=>{
+  if(peek.pointer==='key'&&(e.code==='Space'||e.code==='Enter')){e.preventDefault();endPeek()}
+});
+peekButton.addEventListener('blur',()=>{if(peek.pointer==='key')endPeek()});
 var joyEl=$('joy'),knob=$('joyKnob');
 function joyMove(e){var r=joyEl.getBoundingClientRect();
   var dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
@@ -2720,13 +2767,19 @@ window.addEventListener('pointerdown',function(e){
   if(t&&t.closest&&t.closest('button,input,textarea,select,a,#joy'))return;
   lookId=e.pointerId;lastLook={x:e.clientX,y:e.clientY};
   lookSens=e.pointerType==='touch'?.0052:.0042});
-window.addEventListener('pointermove',function(e){if(e.pointerId!==lookId||!lastLook)return;
+window.addEventListener('pointermove',function(e){
+  if(e.pointerId===peek.pointer){
+    orbitDrag(e.clientX-peek.lastX,e.clientY-peek.lastY);
+    peek.lastX=e.clientX;peek.lastY=e.clientY;return
+  }
+  if(e.pointerId!==lookId||!lastLook)return;
   var dx=e.clientX-lastLook.x,dy=e.clientY-lastLook.y;lastLook={x:e.clientX,y:e.clientY};
   if(G.state!=='playing')return;
+  if(peek.pointer!==null){orbitDrag(dx,dy);return}
   var lim=P.hidden?.85:9;
   P.yaw=clamp(P.yaw-dx*lookSens,P.hidden?P.hidden.yaw-lim:-1e9,P.hidden?P.hidden.yaw+lim:1e9);
   P.pitch=clamp(P.pitch-dy*lookSens,-1.37,1.35)});
-function lookEnd(e){if(e.pointerId===lookId){lookId=null;lastLook=null}}
+function lookEnd(e){if(e.pointerId===peek.pointer)endPeek();if(e.pointerId===lookId){lookId=null;lastLook=null}}
 window.addEventListener('pointerup',lookEnd);
 window.addEventListener('pointercancel',lookEnd);
 /* iOS : empêcher le scroll/bounce du webview d'annuler le geste en partie,
@@ -2826,7 +2879,7 @@ function freePrisoners(){prison.open=true;prison.target=1.9;P.hasKey=false;G.fre
 
 /* ================= PARTIE ================= */
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
-function resetGame(){
+function resetGame(){endPeek();
   cartonState={cartons:DarkMatch.resetCartons(cartonWorld)};
   DarkMatch.syncCartons(cartonWorld,cartonState.cartons);drawCartons(cartonState.cartons);
   P.x=ship?6.5:MAP?6.25:3.4;P.z=ship?-4.75:MAP?-1.6:11;P.yaw=MAP?Math.PI:2.74;P.pitch=0;P.mode='stand';P.hidden=null;P.impacts=0;
@@ -2879,12 +2932,12 @@ function startGameNow(){audioInit();loadLines();G.visit=false;resetGame();G.stat
   // Phase de cachette : le chasseur IA attend, invisible, le chrono ne tourne pas.
   G.hideLeft=HIDE_TIME;hunterVis.g.visible=false;hunterGlow.visible=false;
   toast('Cache-toi ! Le chasseur arrive dans '+HIDE_TIME+' secondes…')}
-function pauseGame(){if(multi)return controls();if(G.state!=='playing')return;G.state='paused';showHideCount(0);
+function pauseGame(){endPeek();if(multi)return controls();if(G.state!=='playing')return;G.state='paused';showHideCount(0);
   $('pauseTag').textContent=G.visit?'Visite en pause. Explore librement, sans chasseur.':'Le chasseur attend. Toi aussi, respire.';
   $('restartBtn').textContent=G.visit?'Recommencer la visite':'Recommencer la partie';
   $('pause').classList.remove('hidden')}
 function resumeGame(){if(G.state!=='paused')return;G.state='playing';$('pause').classList.add('hidden');audioInit()}
-function toMenu(){showHideCount(0);stopIntroVideo();fadeTo('#050201',1);
+function toMenu(){endPeek();showHideCount(0);stopIntroVideo();fadeTo('#050201',1);
   setTimeout(function(){G.state='menu';G.visit=false;applyVisitUI();
     $('pause').classList.add('hidden');$('end').classList.add('hidden');
     $('hud').classList.add('hidden');$('menu').classList.remove('hidden');resetGame();
@@ -3305,7 +3358,8 @@ function animate(){requestAnimationFrame(animate);frameNo++;
       hudTimer-=dt;if(hudTimer<=0){hudTimer=.18;refreshHUD()}
     }
   }catch(err){errBox.style.display='block';errBox.textContent='Erreur : '+err.message}
-  renderer.render(scene,camera)}
+  if(peek.pointer!==null&&!canPeek())endPeek();
+  renderer.render(scene,peek.pointer!==null?peekView(dt,time):camera)}
 /* Adaptateur de la scène. Les clients partagent les mêmes volumes même si
    leurs meubles enregistrés et la vitesse de chargement des GLB diffèrent. */
 const M=DarkMatch;
@@ -3562,21 +3616,25 @@ function removeActor(id){
   for(const g of [a.cone,a.glow]){scene.remove(g);g.material.dispose()}
   actors.delete(id)
 }
+function poseBody(rig,p,h,dt,time){
+  animPerson(rig,p.speed,dt,time,p.reload?'reload':p.mode==='crouch'||h?'hidden':p.hunter?'chase':p.jailed?'cell':'');
+  if(p.mode==='crawl'||h?.veil==='underbed'){
+    rig.body.position.y=.26;rig.body.rotation.x=Math.PI*.48;rig.head.rotation.x=-1.24
+  }else rig.body.rotation.x=(p.slow||0)*.13;
+  if(p.hunter)rig.pistol.rotation.x=-p.cool*.58
+}
 function drawActor(s,p,i,dt,time){
   const self=p===room.me,watch=room.me.cam>=0;
   if(self&&!watch){if(actors.has(p.id))removeActor(p.id);return}
   if(actors.has(p.id)&&actors.get(p.id).rig.hunt!==p.hunter)removeActor(p.id);
   const {rig,meshes,reveal,cone,glow}=actors.get(p.id)||addActor(p,i),g=rig.g;
   const lit=room.me.hunter&&!p.hunter&&p.flash>0;
-  const h=world.hides[p.hiding],low=p.mode==='crawl'||h?.veil==='underbed';
+  const h=world.hides[p.hiding];
   g.visible=(!h||h.veil!=='wardrobe'||lit)&&!(p.hunter&&s.hide>0);
   const k=M.dist(g.position,p)>1.5?1:Math.min(1,dt*15);
   g.position.x=lerp(g.position.x,p.x,k);g.position.z=lerp(g.position.z,p.z,k);
   g.position.y=groundY(p.x,p.z);g.rotation.y=h?.bodyYaw??p.yaw;
-  animPerson(rig,p.speed,dt,time,p.reload?'reload':p.mode==='crouch'||h?'hidden':p.hunter?'chase':p.jailed?'cell':'');
-  if(low){rig.body.position.y=.26;rig.body.rotation.x=Math.PI*.48;rig.head.rotation.x=-1.24}
-  else rig.body.rotation.x=p.slow*.13;
-  if(p.hunter)rig.pistol.rotation.x=-p.cool*.58;
+  poseBody(rig,p,h,dt,time);
   reveal.opacity=p.flash*(.3+.68*p.power);
   for(const [m,base] of meshes){m.material=lit?reveal:base;m.renderOrder=lit?12:0}
   const v=M.aim(p),o={x:p.x,y:g.position.y+M.height(p),z:p.z};
@@ -3589,6 +3647,71 @@ function drawActor(s,p,i,dt,time){
     cone.scale.setScalar(len/7);cone.quaternion.setFromUnitVectors(coneAxis,dir.negate());
     cone.material.opacity=.024+.056*p.battery/100
   }
+}
+// La vue orbitale utilise une seconde caméra. La visée et la lampe restent
+// attachées au joueur, y compris pendant la synchronisation du salon.
+function placePeekCamera(pivotPoint,ground,h,yaw,pitch){
+  const x=pivotPoint.x,z=pivotPoint.z;
+  const direction=new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch),
+    Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
+  let distance=2.65,own=null;
+  for(const c of colliders){
+    if(c.x1>x+2.9||c.x2<x-2.9||c.z1>z+2.9||c.z2<z-2.9)continue;
+    if(c.door&&(c===gateCol?prison.open:doorOfCol(c)?.open))continue;
+    if(h&&c.layoutId===h.itemId){own=c;continue}
+    const base=c.baseY??groundY((c.x1+c.x2)/2,(c.z1+c.z2)/2);
+    const box={x1:c.x1-.12,x2:c.x2+.12,z1:c.z1-.12,z2:c.z2+.12,
+      y1:base+(c.low?c.h-.14:0)-.1,y2:base+c.h+.1};
+    distance=Math.min(distance,DarkMatch.ray(pivotPoint,direction,box,distance))
+  }
+  // Vérifier aussi le plancher et le plafond le long du trajet dans les escaliers.
+  for(let d=.08;d<=distance+.08;d+=.08){
+    const t=Math.min(distance,d),floor=groundY(x+t*direction.x,z+t*direction.z);
+    const y=pivotPoint.y+t*direction.y;
+    if(y<floor+.13||y>floor+2.85){distance=Math.max(0,t-.08);break}
+  }
+  peekCamera.position.copy(pivotPoint).addScaledVector(direction,Math.max(0,distance-.035));
+  const eye=peekCamera.position;
+  if(distance<.42||(own&&eye.x>=own.x1-.06&&eye.x<=own.x2+.06&&
+    eye.z>=own.z1-.06&&eye.z<=own.z2+.06&&eye.y<=ground+own.h+.08)){
+    return 0
+  }
+  return distance
+}
+function peekView(dt,time){
+  const h=P.hidden,p=multi?room.me:{mode:P.mode,speed:P.speedNow,yaw:P.yaw};
+  const x=h?.x??P.x,z=h?.z??P.z,ground=groundY(x,z);
+  const height=h?.veil==='underbed'||p.mode==='crawl'?.27:h||p.mode==='crouch'?.79:1.04;
+  const pivotPoint=new THREE.Vector3(x,ground+height,z);
+  let distance=placePeekCamera(pivotPoint,ground,h,peek.yaw,peek.pitch);
+  if(!distance){
+    // Dans un angle, conserver le dernier côté dégagé de la cachette.
+    const facing=h?Math.atan2(h.ix-h.x,h.iz-h.z):P.yaw;
+    for(const yaw of [peek.safeYaw,facing,facing+Math.PI/2,facing-Math.PI/2,facing+Math.PI]){
+      if(!Number.isFinite(yaw))continue;
+      distance=placePeekCamera(pivotPoint,ground,h,yaw,.12);
+      if(distance){peek.safeYaw=yaw;break}
+    }
+  }else peek.safeYaw=peek.yaw;
+  if(!distance){
+    if(peek.rig)peek.rig.g.visible=false;
+    document.body.classList.remove('peeking');return camera
+  }
+  peekCamera.aspect=camera.aspect;peekCamera.updateProjectionMatrix();peekCamera.lookAt(pivotPoint);
+  document.body.classList.add('peeking');
+  const slot=p.hunter?3:multi?room.s.players.indexOf(p)%3:0;
+  if(peek.rig?.slot!==slot){
+    if(peek.rig)emptyGroup(peek.rig.g);
+    peek.rig=makePerson(slot);scene.add(peek.rig.g)
+  }
+  const rig=peek.rig,color=multi?p.dye:dyes[0];
+  if(!p.hunter&&rig.peekDye!==color){recolor(rig,color);rig.peekDye=color}
+  rig.g.position.set(x,ground,z);rig.g.rotation.y=h?.bodyYaw??p.yaw;
+  rig.g.visible=h?.veil!=='wardrobe'&&distance>.4;
+  poseBody(rig,p,h,dt,time);
+  viewArm.visible=viewArmL.visible=gun.visible=shoes.visible=false;
+  peekCamera.userData.flashlightCamera=camera;
+  return peekCamera
 }
 function drawOnline(dt,time){
   drawCartons(room.s.cartons,dt);
@@ -3648,6 +3771,7 @@ function hudOnline(){
   $('speak').disabled=!!p.phrase;
   show('mic',true);show('chat',!p.hunter);show('pack',M.free(p));show('cams',p.jailed);
   for(const b of ['joy','btnCrawl','btnCrouch','btnRun','btnLamp','cross'])show(b,!watch);
+  show('btnPeek',!watch&&!(p.hunter&&s.hide>0));
   show('interactBtn',!!it);if(it)$('interactBtn').textContent=it.label;
   $('timer').textContent=fmtTime(s.duration-s.time)
 }
@@ -3670,6 +3794,7 @@ function syncPose(p){
 /* Salons et actions tactiles */
 let sheetOpen=false,haptics=true,loadingPeer=null,attempt=0;
 function resetHands(){
+  endPeek();
   input.joyX=input.joyY=0;input.run=false;input.keys={};joyId=lookId=lastLook=null;knob.style.transform=''
 }
 function closeSheet(){
@@ -3756,13 +3881,14 @@ function enterPlay(s){
     'Survivant · cache-toi, le chasseur arrive !'))
 }
 function clearPlay(){
+  endPeek();
   if(!multi)return;
   multi=false;closeSheet();stopVoices();G.state='menu';show('hud',false);
   showHideCount(0);stopIntroVideo();
   actors.forEach((v,id)=>removeActor(id));props.forEach(emptyGroup);props.clear();extras.clear();
   gun.visible=shoes.visible=false;viewArm.scale.x=.58;playerSpot.distance=8;
   $('hud').classList.remove('multi','hunting');
-  for(const b of ['joy','btnHeal','btnBatt','btnRun','btnLamp','btnCrawl','btnCrouch','cross'])show(b,true);
+  for(const b of ['joy','btnHeal','btnBatt','btnRun','btnLamp','btnCrawl','btnCrouch','btnPeek','cross'])show(b,true);
   $('btnHeal').lastChild.textContent='Soigner';$('toast').style.opacity=$('subtitle').style.opacity=0;
   camDots.forEach(o=>o.visible=false);
   prisoners.forEach(p=>p.vis.g.visible=true);
@@ -3872,8 +3998,8 @@ bindBtn('launch',()=>{if(!room?.start(Number($('hunters').value),Number($('minut
 bindBtn('again',()=>room?.again());
 bindBtn('leaveRoom',()=>leave());
 bindBtn('copyCode',async()=>{if(!room)return;try{await navigator.clipboard.writeText(room.code);info('Code copié !')}catch(e){info('Code du salon · '+room.code)}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&multi){resetHands();mute()}});
-window.addEventListener('blur',()=>{if(multi)resetHands()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){endPeek();if(multi){resetHands();mute()}}});
+window.addEventListener('blur',()=>{endPeek();if(multi)resetHands()});
 
 /* Sélecteurs de carte (accueil + salon). Changer recharge la page avec
    la carte choisie ; le salon est conservé via sessionStorage. */
