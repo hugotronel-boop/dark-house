@@ -161,3 +161,28 @@ test('nuit · visite, lampe manuelle et nouvelle partie solo',()=>{
   const pool=db.scene.userData.moonPool;
   assert(pool.data.some((v,i)=>i%4===2&&v>50))
 });
+
+test('mode léger · détails du décor et découpe au bord de la caméra',()=>{
+  const canvas=new HouseCanvas(),scene=new THREE.Scene();
+  canvas.ctx.createImageData=(w,h)=>({data:new Uint8ClampedArray(w*h*4)});
+  const sample=new Uint8ClampedArray(128*128*4);
+  for(let i=0;i<128*128;i++){
+    sample[4*i]=(i%128)*2;sample[4*i+1]=(i>>7)*2;sample[4*i+3]=255
+  }
+  canvas.texture=map=>map?sample:null;
+  canvas.setSize(240,160);
+  const texture=new THREE.CanvasTexture(document.createElement('canvas'));
+  texture.userData.houseDetail=true;
+  const panel=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial({map:texture}));
+  scene.add(panel);
+  const camera=new THREE.PerspectiveCamera(60,1.5,.05,30);
+  panel.position.z=-2;
+  canvas.render(scene,camera);
+  const pixel=(x,y)=>canvas.pixels[y*240+x];
+  assert((pixel(78,55)&255)<(pixel(162,55)&255));
+  assert((pixel(78,55)>>8&255)<(pixel(78,105)>>8&255));
+  panel.rotation.y=.75;panel.position.z=-.42;
+  canvas.prev=0;canvas.render(scene,camera);
+  assert(new Set(canvas.pixels).size>500);
+  assert(canvas.depth.every(d=>Number.isFinite(d)&&d>=0&&d<=20.01))
+});

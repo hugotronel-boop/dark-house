@@ -423,4 +423,3 @@ function furnish({place,placeProc,dbox,mat,m,bookStack,mug,bottle,crate,barrel,c
 }
 root.Ormes={ground,stairs,flight,name,surface,windows,structure,furnish,keys,batteries,supplies,patrol,cameras,rooms}
 })(globalThis);
-
