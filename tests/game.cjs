@@ -147,7 +147,10 @@ test('salon simulé, chat privé, migration, relance et rotation',async t=>{
   }
   const [a,b,c,d]=clients;
   for(const r of clients){r.lastPing=-1000;r.loop()}await flush();
-  assert(clients.every(r=>r.peers.size===3));assert(a.start(1,300));await flush();
+  assert(clients.every(r=>r.peers.size===3));a.setMap(2);await flush();
+  assert(clients.every(r=>r.s.map===2));
+  assert(a.start(1,300));await flush();
+  assert.equal(a.s.map,2);
   assert(clients.every(r=>r.s.phase==='play'&&r.s.map===a.s.map));
   b.chat('cellule');a.chat('interdit');await flush();assert.deepEqual(chats,[[],['cellule'],['cellule'],['cellule']]);
   a.s.time=42;a.publish();await flush();a.stop(true);await flush();
@@ -209,9 +212,9 @@ test('deux onglets sans liaison ICE échangent une vraie trame locale, puis se s
   assert.equal(a.s.winner,'hunters');assert.equal(a.tabs.size,0)
 });
 
-test('deux maisons : spawns, cellule et noms par carte',()=>{
-  assert.deepEqual(M.maps,['Maison meublée','Les Ormes · 4 niveaux']);
-  for(const map of [0,1]){
+test('trois cartes · spawns, cellule et noms par carte',()=>{
+  assert.deepEqual(M.maps,['Maison meublée','Les Ormes · 4 niveaux','Paquebot · L’Alcyon']);
+  for(const map of [0,1,2]){
     const s=lobby(8);assert(M.start(s,w,1,300,map));assert.equal(s.map,map);
     const h=s.players.find(p=>p.hunter);
     assert(M.MAPDATA[map].guards.some(([x,z])=>x===h.x&&z===h.z),'spawn chasseur carte '+map);

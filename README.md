@@ -1,8 +1,8 @@
 # DARK HOUSE
 
-[Ouvrir le jeu](https://hugotronel-boop.github.io/dark-house/) · [Découvrir Les Ormes](https://hugotronel-boop.github.io/dark-house/?maison=ormes)
+[Ouvrir le jeu](https://hugotronel-boop.github.io/dark-house/) · [Découvrir Les Ormes](https://hugotronel-boop.github.io/dark-house/?maison=ormes) · [Monter à bord de L’Alcyon](https://hugotronel-boop.github.io/dark-house/?maison=alcyon)
 
-Pour explorer les quatre niveaux sans chasseur ni chronomètre, choisis **Les Ormes** puis **Visiter**.
+Pour explorer sans chasseur ni chronomètre, choisis une carte puis **Visiter**.
 
 Le clair de lune passe par les fenêtres. Les luminaires, les écrans et la cheminée restent éteints.
 En visite comme en partie, tu démarres dans le noir. Appuie sur **Lampe** pour allumer ou éteindre ta torche.
@@ -15,8 +15,8 @@ dans l’onglet pendant la manche. Le micro se lance uniquement via **Micro**.
 Il se coupe en arrière-plan et en fin de partie.
 
 - L’hôte choisit de 1 à 3 chasseurs pour 2 à 8 joueurs, en gardant au moins un survivant. Durées de 5, 8, 10 ou 15 minutes. Chacun prend la chasse à tour de rôle.
-- Deux maisons sont disponibles, la **maison meublée** d’origine et **Les Ormes**. L’hôte choisit la carte du salon. En solo ou en visite, le choix se fait sur l’accueil. Changer de maison recharge la page et conserve le salon.
-- La chasse commence au sous-sol avec six balles. **+1 balle** consomme une cartouche et **Barillet** utilise un barillet de remplacement. Les deux se trouvent dans la maison. Les obstacles arrêtent les tirs. Un chasseur peut fouiller les cachettes.
+- Choisis entre la maison meublée d’origine, **Les Ormes** et le paquebot **L’Alcyon**. L’hôte choisit la carte du salon. En solo ou en visite, le choix se fait sur l’accueil. Changer de maison recharge la page et conserve le salon.
+- La chasse commence près de la cellule avec six balles. **+1 balle** consomme une cartouche et **Barillet** utilise un barillet de remplacement. Les deux se trouvent dans la maison. Les obstacles arrêtent les tirs. Un chasseur peut fouiller les cachettes.
 - Les survivants ont une lampe permanente et une trousse au départ. Le bouton d’interaction s’adapte à la direction du regard. **Sac** permet de laisser une batterie, la clé ou une trousse au sol. Le soin prend cinq secondes et s’annule en bougeant ou en appuyant une deuxième fois.
 - Au troisième impact, le survivant part en cellule. Il y garde sa lampe et peut sélectionner quatre vues fixes avec **Vidéo**. Les conversations restent localisées près de son personnage. Un voyant s’allume sur chaque caméra consultée.
 - La clé délivre toute la cellule. Elle change de place après une capture ou une libération et tombe lors d’un départ volontaire. Si un survivant reste libre à la fin, les prisonniers gagnent aussi.
@@ -52,8 +52,9 @@ protection contre la modification. Les vibrations dépendent du navigateur.
 ## Vérification
 
 Depuis la racine du dépôt avec Node 22 ou plus récent, lance
-`node --test tests/*.cjs` puis `DH_MAP=0 node --test tests/scene.cjs`
-pour vérifier aussi la scène d’origine. Les tests chargent les modèles 3D,
+`node --test tests/*.cjs` pour les règles et le paquebot.
+Complète avec `DH_MAP=0 node --test tests/scene.cjs` et
+`DH_MAP=1 node --test tests/scene.cjs` pour les deux maisons. Les tests chargent les modèles 3D,
 contrôlent les trajets, les cachettes et les objets à ramasser. Le DOM,
 le rendu GPU et les connexions réseau sont simulés. Pour la recette sur téléphone, utiliser HTTPS et tester les
 points suivants avec au moins trois appareils.
@@ -92,7 +93,7 @@ python3 -m http.server 8000
 - **Clavier/souris** : ZQSD ou WASD, Maj pour courir, C accroupi, X ramper,
   E interagir, F lampe, H soin, glisser la souris pour regarder.
 
-## Les maisons
+## Les cartes
 
 **Maison meublée** : la maison d'origine, entièrement meublée, avec garage,
 cave, cellule au sous-sol et cachettes dans les meubles (armoires, lits,
@@ -116,6 +117,23 @@ et bureaux ou derrière les canapés. Les vases peuvent tomber et trahir un
 passage. Cherche aussi la clé et les piles sur les meubles, à tous les étages.
 Les pas changent selon le sol et les marches peuvent grincer.
 
+### L’Alcyon
+
+Le paquebot comporte quatre ponts. Deux escaliers relient chaque paire de
+ponts voisins. Les panneaux au-dessus des marches indiquent la destination.
+
+- Le **pont A** abrite la cellule, le poste de garde, la soute à bagages, les vestiaires et les moteurs.
+- Le **pont B** réunit la réception, le restaurant, l’office, les cuisines et le salon panoramique. En visite, tourne le dos au comptoir pour monter aux cabines.
+- Le **pont C** dessert l’infirmerie et cinq cabines. Une porte relie les cabines 202 et 204.
+- Le **pont D** donne sur la piscine intérieure, la passerelle et la cabine du capitaine.
+
+Chacune des six cabines propose au moins une armoire et une cachette sous
+le lit. Les 30 cachettes du navire comprennent aussi les recoins derrière
+les canapés et sous les tables et bureaux. En multijoueur, le chasseur peut
+ouvrir une armoire et forcer le joueur qui s’y cache à sortir.
+Les prisonniers peuvent observer la cellule, la réception, la coursive et
+la piscine depuis les quatre caméras.
+
 ## À propos du projet
 
 Le jeu vient d’un export de Muse du 23 décembre 2026. La nouvelle maison est
@@ -130,6 +148,7 @@ relatifs, et le jeu tourne tel quel sur n'importe quel hébergement statique
 
 ```
 index.html                  interface, rendu, audio, IA et éditeur
+alcyon.js                   ponts, aménagements, hublots et objets du paquebot
 ormes.js                    plan, escaliers, mobilier et objets des Ormes
 canvas.js                   rendu logiciel de secours si WebGL 2 est indisponible
 match.js                    règles de manche et collisions

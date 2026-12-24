@@ -7,13 +7,14 @@ const number=x=>Number.isFinite(x)?x:0;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const free=p=>!p.hunter&&!p.jailed;
 const labels={battery:'une batterie',key:'la clé',med:'une trousse',ammo:'des cartouches',drum:'un barillet'};
-const maps=['Maison meublée','Les Ormes · 4 niveaux'];
+const maps=['Maison meublée','Les Ormes · 4 niveaux','Paquebot · L’Alcyon'];
+const mapId=v=>Number.isInteger(v)&&v>=0&&v<maps.length?v:0;
 // Phase de cachette au lancement : les survivants se cachent pendant que
 // les chasseurs regardent la vidéo d'intro (28 s). Le chrono de la manche
 // ne démarre qu'à leur libération. s.hide = secondes restantes, partagé
 // dans l'état synchronisé pour que tous les clients soient d'accord.
 const hideTime=28;
-/* Données par maison : 0 meublée, 1 Les Ormes. */
+/* Apparaître, libérer et rejoindre la cellule sur chaque carte. */
 const MAPDATA=[
  {guards:[[12.2,7.15],[9,9.15],[11.68,10.67]],
   starts:[[3.4,11],[-12.75,-7.25],[2.25,-6.25],[-15.45,1.2],[-2.25,2.75],[-11.25,8.35],[2.25,1.25]],
@@ -30,7 +31,12 @@ const MAPDATA=[
   cellYaw:Math.PI/2,
   jailedOut:(x,z)=>x>-13.4||z>-8.4, freeIn:(x,z)=>x<-13.19&&z<-7.69}
 ];
-const md=s=>MAPDATA[s&&s.map?1:0];
+// Même implantation de la grille sur le pont des machines et au sous-sol des Ormes.
+MAPDATA.push({...MAPDATA[1],
+  starts:[[6.5,-4.75],[4.5,-9.25],[12,-6.25],[14.5,-2.25],[8.75,6.5],[3.74,9.25],[-9.5,5.75]],
+  guards:[[-9.75,-10.25],[-8.75,-9],[-10.5,-11.75]],med:[2.45,3.2,4.49]
+});
+const md=s=>MAPDATA[mapId(s?.map)];
 const cells=MAPDATA[1].cells,guards=MAPDATA[1].guards; /* compat tests */
 const height=p=>p.mode==='crawl'?.38:p.mode==='crouch'?1.04:1.62;
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -75,7 +81,7 @@ function newKey(s,w){
 function start(s,w,count,duration,map){
   if(s.phase!=='lobby'||s.players.length<2||s.players.length>8||s.players.some(p=>p.offline)||
     ![1,2,3].includes(count)||count>=s.players.length||![300,480,600,900].includes(duration))return false;
-  Object.assign(s,{phase:'play',count,duration,map,round:s.round+1,time:0,hide:hideTime,doors:w.doors.map(()=>false),
+  Object.assign(s,{phase:'play',count,duration,map:mapId(map),round:s.round+1,time:0,hide:hideTime,doors:w.doors.map(()=>false),
     items:[],next:0,events:[],history:[],winner:'',broken:{},gate:0});
   const n=s.players.length,order=sample(md(s).starts,n-count);
   s.players.forEach(init);
@@ -426,5 +432,5 @@ function tick(s,w,commands,dt){
     else for(let t=0;t<dt-1e-8;t+=.04)update(s,w,p,cmd,Math.min(dt-t,.04))
   }
 }
-root.DarkMatch={lobby,join,start,action,tick,interact,disconnect,floorBlocked,ray,trace,aim,gain,dist,height,reward,maps,labels,free,cells,guards,hideTime,MAPDATA};
+root.DarkMatch={mapId,lobby,join,start,action,tick,interact,disconnect,floorBlocked,ray,trace,aim,gain,dist,height,reward,maps,labels,free,cells,guards,hideTime,MAPDATA};
 })(globalThis);

@@ -1,4 +1,4 @@
-require('../canvas.js');require('../ormes.js');
+require('../canvas.js');require('../ormes.js');require('../alcyon.js');
 // Charge les modèles et les volumes réels sans carte graphique. Le DOM et
 // le rendu GPU sont simulés. Aucune requête au serveur de signalisation.
 const test=require('node:test');
@@ -8,8 +8,8 @@ const fs=require('fs');require('../assets/three.min.js');global.window=global;gl
 const nothing=()=>{};global.addEventListener=nothing;global.matchMedia=()=>({matches:false});
 global.requestAnimationFrame=f=>global.frame=f;
 let stub=()=>new Proxy(function(){return stub()},{get(o,k){if(k===Symbol.toPrimitive)return ()=>0;if(k==='then')return;if(k==='length')return 0;if(k in o)return o[k];return stub()}});
-let handlers={},saved={'dh.map':process.env.DH_MAP==='0'?'0':'1'};
-const MAPSEL=saved['dh.map']==='0'?0:1;
+let handlers={},saved={'dh.map':process.env.DH_MAP??'2'};
+const MAPSEL=Number(saved['dh.map']),plan=MAPSEL===2?Alcyon:Ormes;
 let el=k=>{let ref=stub();ref.addEventListener=(key,cb)=>{handlers[k+'-'+key]=cb};ref.getBoundingClientRect=()=>({left:0,top:60,width:390,height:490});return ref}
 let els={};global.document={createElement:stub,createElementNS:stub,body:stub(),getElementById:k=>els[k]??=el(k),querySelectorAll:()=>[],addEventListener:nothing,documentElement:stub()};
 global.localStorage={getItem:k=>saved[k],setItem:(k,v)=>saved[k]=v};global.ProgressEvent=class{};
@@ -32,7 +32,7 @@ function night(){
     if(o.material?.emissive?.getHex()&&o.material.emissiveIntensity>0)lit.push(o.type+'@'+o.getWorldPosition(new THREE.Vector3()).toArray().map(v=>v.toFixed(1)).join(',')+'#'+o.material.emissive.getHex().toString(16));
     if(o.isSprite&&o.material.opacity>0&&o.material.color.getHex()!==0x6f9be0)lit.push('halo')
   });
-  assert.equal(windows.length,MAPSEL?Ormes.windows.length:6);assert.deepEqual(lit,[]);
+  assert.equal(windows.length,MAPSEL?plan.windows.length:6);assert.deepEqual(lit,[]);
   assert(!db.playerCone.visible&&!db.P.lamp);
   assert(db.doors.every(d=>!d.glowMat.opacity))
 }
@@ -50,7 +50,7 @@ for(const map of [MAPSEL])test(M.maps[map]+' · huit joueurs, collisions, objets
  for(const [x,z] of [...M.MAPDATA[map].guards,...s.players.map(p=>[p.x,p.z]),...w.supplies])
    assert(!blocked(x,z),'apparition bloquée '+[x,z]);
  for(const [x,z] of M.MAPDATA[map].cells)assert(!blocked(x,z,true),'cellule '+[x,z]);
- const paths=new Map(),queue=[map?[6.25,-1.5]:[12,7]];s.doors.fill(true);
+ const paths=new Map(),queue=[map===2?[6.5,-4.75]:map?[6.25,-1.5]:[12,7]];s.doors.fill(true);
  for(let i=0;i<queue.length;i++){
    const [x,z]=queue[i];if(paths.has(x+'#'+z)||blocked(x,z))continue;
    paths.set(x+'#'+z,{x,z});
@@ -60,9 +60,9 @@ for(const map of [MAPSEL])test(M.maps[map]+' · huit joueurs, collisions, objets
  const visited=new Set(points.map(q=>db.roomAt(q.x,q.z)));
  if(map){
    const data=M.MAPDATA[map];
-   for(const r of Ormes.rooms)if(r[5]!=='Cellule')assert(visited.has(r[5]),'pièce inaccessible '+r[5]);
+   for(const r of plan.rooms)if(r[5]!=='Cellule')assert(visited.has(r[5]),'pièce inaccessible '+r[5]);
    assert(!visited.has('Cellule'));
-   for(const stair of Ormes.stairs){
+   for(const stair of plan.stairs){
      const {x,z,dx,dz,name}=stair;
      assert(visited.has(name));
      let y=w.ground(x-dx*4,z-dz*4);
@@ -79,15 +79,41 @@ for(const map of [MAPSEL])test(M.maps[map]+' · huit joueurs, collisions, objets
      const d=db.CATALOG[it.type];
      if(!d.proc)for(const part of d.parts||[it])assert(db.modelsLoaded()[part.type],part.type)
    }
-   assert.equal(w.hides.length,25);
+   if(map===1)assert.equal(w.hides.length,25);
+   if(map===2){
+     const cabins=plan.rooms.filter(r=>r[5].startsWith('Cabine'));
+     assert.equal(cabins.length,6);
+     assert.equal(w.hides.length,30);
+     assert.equal(plan.stairs.length,6);
+     for(const stair of plan.stairs)for(const end of [-4,4]){
+       const x=stair.x+end*stair.dx,z=stair.z+end*stair.dz;
+       assert(points.some(a=>M.dist(a,{x,z})<.26),'palier inaccessible '+stair.name)
+     }
+     for(const r of cabins)for(const kind of ['sous le lit','l’armoire'])
+       assert(w.hides.some(h=>db.roomAt(h.x,h.z)===r[5]&&h.name===kind),r[5]+' · '+kind)
+   }
    assert.deepEqual(db.hide().map(h=>h.itemId),w.hides.map(h=>h.itemId));
    assert.equal(new Set(w.hides.map(h=>w.ground(h.x,h.z))).size,4);
-   for(const [i,h] of w.hides.entries()){
-     assert(points.some(q=>{
+   const copy=structuredClone(s),survivor=copy.players[1],hunter=copy.players[0];
+   copy.hide=0;
+   for(const [id,h] of w.hides.entries()){
+     const spot=points.find(q=>{
        if(Math.hypot(q.x-h.ix,q.z-h.iz)>1.42)return false;
-       const interaction=M.interact(s,w,{...s.players[1],...q,yaw:Math.atan2(h.ix-q.x,h.iz-q.z)});
-       return interaction?.type==='hide'&&interaction.id===i
-     }),'cachette inaccessible '+[h.name,h.ix,h.iz])
+       const interaction=M.interact(copy,w,{...survivor,...q,yaw:Math.atan2(h.ix-q.x,h.iz-q.z)});
+       return interaction?.type==='hide'&&interaction.id===id
+     });
+     assert(spot,'cachette inaccessible '+[h.name,h.ix,h.iz]);
+     if(map!==2)continue;
+     // Utiliser les commandes de manche, y compris la fouille par le chasseur.
+     Object.assign(survivor,spot,{yaw:Math.atan2(h.ix-spot.x,h.iz-spot.z)});
+     M.action(copy,w,survivor.id,{type:'use',kind:'hide',id});
+     assert.equal(survivor.hiding,id);
+     if(h.veil==='wardrobe'){
+       Object.assign(hunter,{x:h.ix,z:h.iz,yaw:h.yaw+Math.PI});
+       M.action(copy,w,hunter.id,{type:'use',kind:'open',id})
+     }else M.action(copy,w,survivor.id,{type:'use',kind:'out'});
+     assert.equal(survivor.hiding,-1);
+     assert.equal(survivor.x,h.ix);assert.equal(survivor.z,h.iz)
    }
  }else assert.equal(visited.size,14);
  for(const q of [...w.hides.map(h=>[h.ix,h.iz]),...s.players.map(p=>[p.x,p.z])])
@@ -123,7 +149,7 @@ test('rendu de secours · tampons de couleur et de profondeur',()=>{
   const canvas=new HouseCanvas();
   canvas.ctx.createImageData=(w,h)=>({data:new Uint8ClampedArray(w*h*4)});
   canvas.texture=()=>null;canvas.setSize(400,220);
-  if(MAPSEL){db.camera.position.set(1,1.7,-3.6);db.camera.lookAt(6,1,-6.5)}else{db.camera.position.set(-7,1.7,10);db.camera.lookAt(-2,1,5)}canvas.render(db.scene,db.camera);
+  if(MAPSEL===2){db.camera.position.set(6.5,1.62,-4.75);db.camera.lookAt(6.5,1.65,-7)}else if(MAPSEL){db.camera.position.set(1,1.7,-3.6);db.camera.lookAt(6,1,-6.5)}else{db.camera.position.set(-7,1.7,10);db.camera.lookAt(-2,1,5)}canvas.render(db.scene,db.camera);
   assert(new Set(canvas.pixels).size>50);assert(canvas.depth.some(x=>x>0))
 });
 
@@ -140,7 +166,7 @@ test('nuit · visite, lampe manuelle et nouvelle partie solo',()=>{
     }
     db.startVisitNow();frame()
   }
-  const canvas=new HouseCanvas(),camera=db.camera;if(MAPSEL){camera.position.set(6.25,1.62,-1.6);camera.lookAt(6.25,1.62,-7)}
+  const canvas=new HouseCanvas(),camera=db.camera;
   canvas.ctx.createImageData=(w,h)=>({data:new Uint8ClampedArray(w*h*4)});
   canvas.texture=()=>null;canvas.setSize(400,220);
   const brightness=()=>{
