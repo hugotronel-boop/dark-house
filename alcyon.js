@@ -322,7 +322,7 @@ function furnish({place,placeProc,dbox,mat,bookStack,mug,bottle,crate,barrel,wal
     ['bookcaseClosedDoors',-12.72,-3.64,-R],['washer',-15.42,-7.25],['washer',-14.41,-7.25],
     ['bathroomSinkSquare',-16.94,-4.75,R,0,1.09,1,.61],['bookcaseClosedDoors',-9.61,-.74,P]]);
   for(const [x,z,n] of [[-6.3,-12.02],[-5.39,-12.02,2],[-4.55,-8.84],[-6.23,-8.92,2],
-      [-1.95,-6.7],[-1,-6.74,2],[-1.15,-5.65],[-1.1,-9.25,2],[-2.13,-9.29]])crateAt(x,z,n);
+      [-1.95,-6.7],[-1,-6.74,2],[-1.1,-9.25,2],[-2.13,-9.29]])crateAt(x,z,n);
   bag(-4.55,-8.84,.86);bag(-2.13,-9.29,.86);
   barrel(-11.09,-.9,-H);barrel(-.9,-3.59,-H);
   sign('CELLULE',-12.78,-10.5,R,2.86);sign('SOUTE',-5,-7.76);
@@ -347,7 +347,8 @@ function furnish({place,placeProc,dbox,mat,bookStack,mug,bottle,crate,barrel,wal
     for(const shift of [-.69,.69])put('chair_C',x+shift,z+1.12,P);
     put('chair_C',x+1.59,z,-R)
   }
-  crateAt(1.08,-9.06);crateAt(17.29,-6.06);crateAt(-14.65,6.65);
+  put('cardboardBoxClosed',1.08,-9.06);crateAt(17.29,-6.06);
+  crateAt(-14.65,6.65);put('cardboardBoxOpen',-1.15,-5.65);
   bag(1.71,-7.68,.82);rug(6.5,-5.14,3.59,2.11);rug(10.49,-1.97,3.39,2.54);
   bookStack(3.64,.56,-4.9,3,.12);bookStack(9.67,.56,-1,2,.19);
   sign('ALCYON',6.5,-6.55,0,.57,1.47);sign('CUISINES',9.58,-8.01);

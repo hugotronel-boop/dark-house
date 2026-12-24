@@ -20,7 +20,7 @@ global.fetch=async req=>new Response(fs.readFileSync(require('node:path').join(_
 
 const html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
 const src=html.split('<script>')[1].split('</script>')[0]
-  .replace('resetGame();\nif(MAP){H.x=', 'window.db={prepareHouse,state,actors,setRoom:r=>room=r,drawOnline,camDots,scene,roomAt,models:()=>modelsReady,P,G,doors,playerSpot,playerCone,camera,circleHit,moveEntity,setMode,eyeHeight,startVisitNow,startGameNow,toggleLamp,rebuildLayoutMeshes,doInteract,findPath,patrolPoints,layout:()=>layoutItems,modelsLoaded:()=>modelGeos,CATALOG,hide:()=>hideSpots};resetGame();\nif(MAP){H.x=')
+  .replace('resetGame();\nif(MAP){H.x=', 'window.db={prepareHouse,state,actors,setRoom:r=>room=r,drawOnline,camDots,scene,roomAt,models:()=>modelsReady,P,G,doors,playerSpot,playerCone,camera,cartons:()=>cartonWorld,poses:()=>cartonState.cartons,visuals:()=>layoutInstanceMap,circleHit,moveEntity,setMode,eyeHeight,startVisitNow,startGameNow,toggleLamp,rebuildLayoutMeshes,doInteract,findPath,patrolPoints,layout:()=>layoutItems,modelsLoaded:()=>modelGeos,CATALOG,hide:()=>hideSpots};resetGame();\nif(MAP){H.x=')
   .replace('setTimeout(__dhInit,30);','__dhInit();');
 require('node:vm').runInThisContext(src);
 const M=DarkMatch;
@@ -243,4 +243,29 @@ test('mode léger · détails du décor et découpe au bord de la caméra',()=>{
   canvas.prev=0;canvas.render(scene,camera);
   assert(new Set(canvas.pixels).size>500);
   assert(canvas.depth.every(d=>Number.isFinite(d)&&d>=0&&d<=20.01))
+});
+
+test('cartons · collisions, déplacement visible et réinitialisation en visite',()=>{
+  db.startVisitNow();
+  const world=db.cartons(),poses=db.poses(),p=db.P;
+  assert(world.cartons.length>0);
+  for(const [i,c] of world.cartons.entries()){
+    const origin={x:c.homeX,z:c.homeZ};
+    let pushed=false;
+    for(const [axis,sign] of [['x',1],['x',-1],['z',1],['z',-1]]){
+      const offset=(axis==='x'?c.hx:c.hz)+.365;
+      Object.assign(p,origin);p[axis]-=sign*offset;
+      if(db.circleHit(p.x,p.z,.36,false,false))continue;
+      for(let j=0;j<4;j++)db.moveEntity(p,axis==='x'?sign*.035:0,axis==='z'?sign*.035:0,.36,false,.025);
+      if(Math.abs(poses[i][axis]-origin[axis])>.045){pushed=true;break}
+    }
+    assert(pushed,'carton inaccessible ou coincé '+[origin.x,origin.z]);
+    frame();
+    const entry=db.visuals()[c.layoutId][0],matrix=new THREE.Matrix4();
+    entry.mesh.getMatrixAt(entry.index,matrix);
+    assert(Math.abs(matrix.elements[12]-poses[i].x)<.001);
+    assert(Math.abs(matrix.elements[14]-poses[i].z)<.001)
+  }
+  db.startVisitNow();
+  for(const [i,c] of db.cartons().cartons.entries())assert.equal(db.poses()[i].x,c.homeX)
 });

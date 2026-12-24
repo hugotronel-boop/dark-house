@@ -83,6 +83,7 @@ function start(s,w,count,duration,map){
     ![1,2,3].includes(count)||count>=s.players.length||![300,480,600,900].includes(duration))return false;
   Object.assign(s,{phase:'play',count,duration,map:mapId(map),round:s.round+1,time:0,hide:hideTime,doors:w.doors.map(()=>false),
     items:[],next:0,events:[],history:[],winner:'',broken:{},gate:0});
+  s.cartons=resetCartons(w);syncCartons(w,s.cartons);
   const n=s.players.length,order=sample(md(s).starts,n-count);
   s.players.forEach(init);
   for(let i=0;i<n;i++){
@@ -110,9 +111,74 @@ function floorBlocked(s,w,p,x,z,mode=p.mode){
   if(!p.jailed&&md(s).freeIn(x,z))return true;
   return w.boxes.some(c=>!c.leg&&solid(s,c)&&!(mode==='crawl'&&c.low)&&overlaps(c,x,z,.33))
 }
-function move(s,w,p,x,z){
-  if(!floorBlocked(s,w,p,p.x+x,p.z))p.x+=x;
-  if(!floorBlocked(s,w,p,p.x,p.z+z))p.z+=z
+// Les positions sont envoyées par l’hôte dans l’ordre des cartons du plan.
+function resetCartons(w){
+  return (w.cartons||[]).map(c=>({x:c.homeX,z:c.homeZ,vx:0,vz:0}))
+}
+function positionCarton(c,x,z,ground){
+  c.x1=x-c.hx;c.x2=x+c.hx;c.z1=z-c.hz;c.z2=z+c.hz;
+  c.baseY=c.y1=ground(x,z);c.y2=c.y1+c.h
+}
+function syncCartons(w,poses){
+  (poses||[]).forEach((p,i)=>{if(w.cartons[i])positionCarton(w.cartons[i],p.x,p.z,w.ground)})
+}
+function intersects(a,b){
+  return a.x1<b.x2&&a.x2>b.x1&&a.z1<b.z2&&a.z2>b.z1
+}
+function slideCarton(s,w,index,axis,delta,pusher){
+  const chain=new Set(),poses=s.cartons;
+  function canSlide(i){
+    if(chain.has(i))return true;
+    chain.add(i);
+    const c=w.cartons[i],p=poses[i];
+    const x=p.x+(axis==='x'?delta:0),z=p.z+(axis==='z'?delta:0);
+    const next={x1:x-c.hx,x2:x+c.hx,z1:z-c.hz,z2:z+c.hz};
+    if(next.x1< -18||next.x2>18||next.z1< -13||next.z2>13||
+       Math.abs(w.ground(x,z)-w.ground(p.x,p.z))>.23)return false;
+    for(const obstacle of w.boxes){
+      if(obstacle===c||obstacle.leg||!solid(s,obstacle)||!intersects(next,obstacle))continue;
+      // Certains meubles se touchent dès le départ. On peut les écarter.
+      const center=(obstacle[axis+'1']+obstacle[axis+'2'])/2;
+      if(intersects(c,obstacle)&&(p[axis]-center)*delta>0)continue;
+      if(obstacle.carton===undefined||!canSlide(obstacle.carton))return false
+    }
+    return !(s.players||[]).some(q=>q!==pusher&&overlaps(next,q.x,q.z,.33)&&
+      (!overlaps(c,q.x,q.z,.33)||(q[axis]-p[axis])*delta>0))
+  }
+  if(!canSlide(index))return false;
+  for(const i of chain){
+    const p=poses[i];p[axis]+=delta;positionCarton(w.cartons[i],p.x,p.z,w.ground)
+  }
+  return true
+}
+function coastCartons(s,w,dt){
+  if(!s.cartons)return;
+  for(let i=0;i<s.cartons.length;i++)for(const axis of ['x','z']){
+    const p=s.cartons[i],v='v'+axis;
+    if(!p[v])continue;
+    const decay=Math.exp(-10*dt);
+    if(slideCarton(s,w,i,axis,p[v]*(1-decay)/10,null))p[v]*=decay;
+    else p[v]=0;
+    if(Math.abs(p[v])<.025)p[v]=0
+  }
+}
+function pushAxis(s,w,p,axis,delta,r,dt){
+  if(!delta)return delta;
+  const x=p.x+(axis==='x'?delta:0),z=p.z+(axis==='z'?delta:0);
+  const c=w.cartons?.find(c=>overlaps(c,x,z,r));
+  if(!c||!s.cartons||(p[axis]-s.cartons[c.carton][axis])*delta>0)return delta;
+  if(w.boxes.some(b=>b.carton===undefined&&!b.leg&&solid(s,b)&&
+    !(p.mode==='crawl'&&b.low)&&overlaps(b,x,z,r)))return 0;
+  const amount=delta*.79;
+  if(!slideCarton(s,w,c.carton,axis,amount,p))return 0;
+  s.cartons[c.carton]['v'+axis]=clamp(amount/Math.max(.001,dt)*.24,-1.2,1.2);
+  return amount
+}
+function move(s,w,p,x,z,dt){
+  for(const [axis,delta] of [['x',x],['z',z]]){
+    const next=pushAxis(s,w,p,axis,delta,.33,dt);
+    if(!floorBlocked(s,w,p,p.x+(axis==='x'?next:0),p.z+(axis==='z'?next:0)))p[axis]+=next
+  }
 }
 // Intersection rayon / boîte. Les meubles bas laissent passer les tirs au-dessus.
 function ray(o,v,b,max){
@@ -214,7 +280,7 @@ function use(s,w,p,a){
   if(it.type==='out'){exit(s,w,p);event(s,p,'rustle')}
   if(it.type==='door'){
     const d=w.doors[i];
-    if(s.doors[i]&&s.players.some(q=>overlaps(d.box,q.x,q.z,.34)))return;
+    if(s.doors[i]&&(s.players.some(q=>overlaps(d.box,q.x,q.z,.34))||w.cartons?.some(c=>intersects(c,d.box))))return;
     s.doors[i]=!s.doors[i];event(s,p,'door',{x:d.x,z:d.z,loud:Math.random()<.25,closed:!s.doors[i]})
   }
   if(it.type==='open'){
@@ -352,7 +418,7 @@ function update(s,w,p,i,dt){
     const base=p.mode==='crawl'?.95:p.mode==='crouch'?1.45:run?4.6:2.65;
     const step=base*(p.hunter?.92:1)*(1-.45*p.slow/2.2)*dt/Math.max(1,mag);
     const a=p.x,b=p.z,sn=Math.sin(p.yaw),cs=Math.cos(p.yaw);
-    move(s,w,p,(-z*sn-x*cs)*step,(-z*cs+x*sn)*step);
+    move(s,w,p,(-z*sn-x*cs)*step,(-z*cs+x*sn)*step,dt);
     const travel=Math.hypot(p.x-a,p.z-b);
     p.speed=travel/dt;
     if(travel>.0001){
@@ -423,6 +489,7 @@ function tick(s,w,commands,dt){
   }
   s.time=Math.min(s.duration,s.time+hunt);s.gate=Math.max(0,s.gate-dt);
   if(s.hide<=0&&s.time>=s.duration){finish(s,'survivors');return}
+  coastCartons(s,w,Math.min(dt,.25));
   for(const p of [...s.players]){
     if(p.offline&&(p.offline+=dt)>=60){disconnect(s,w,p.id,false);if(s.phase!=='play')return;continue}
     // Le chasseur est figé devant sa vidéo pendant la cachette.
@@ -432,5 +499,5 @@ function tick(s,w,commands,dt){
     else for(let t=0;t<dt-1e-8;t+=.04)update(s,w,p,cmd,Math.min(dt-t,.04))
   }
 }
-root.DarkMatch={mapId,lobby,join,start,action,tick,interact,disconnect,floorBlocked,ray,trace,aim,gain,dist,height,reward,maps,labels,free,cells,guards,hideTime,MAPDATA};
+root.DarkMatch={resetCartons,syncCartons,pushAxis,coastCartons,intersects,mapId,lobby,join,start,action,tick,interact,disconnect,floorBlocked,ray,trace,aim,gain,dist,height,reward,maps,labels,free,cells,guards,hideTime,MAPDATA};
 })(globalThis);

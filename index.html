@@ -340,9 +340,9 @@ h1 span{color:#fff3e2}
 
 <script src="assets/three.min.js"></script>
 <script src="canvas.js?v=ormes2"></script>
-<script src="match.js?v=alcyon1"></script>
+<script src="match.js?v=cartons1"></script>
 <script src="ormes.js?v=1"></script>
-<script src="alcyon.js?v=1"></script>
+<script src="alcyon.js?v=cartons1"></script>
 <script src="network.js?v=alcyon1"></script>
 <script>
 function __dhInit(){
@@ -1101,7 +1101,13 @@ function door(x,z,orient,name){ /* orient 'v': mur vertical (x const), charnièr
   d.glow.position.set(d.x,gy2+.03,d.z);d.glow.renderOrder=2;scene.add(d.glow);
   colliders.push(d.col);structuralColliders.push(d.col);doors.push(d);return d}
 openings.forEach(function(a){door(a[0],a[1],a[2],a[3])});
-function setDoor(d,open,byHunter){if(d.open===open)return;d.open=open;d.target=open?-1.85:0;
+function setDoor(d,open,byHunter){if(d.open===open)return;
+  if(!open){
+    const hx=d.orient==='v'?.09:.6,hz=.69-hx;
+    const doorway={x1:d.x-hx,x2:d.x+hx,z1:d.z-hz,z2:d.z+hz};
+    if(cartonWorld.cartons.some(c=>DarkMatch.intersects(c,doorway)))return
+  }
+  d.open=open;d.target=open?-1.85:0;
   var pv=panVol(d.x,d.z,26);var loud=Math.random()<.25;
   sndDoor(pv.pan,Math.max(.15,pv.vol));if(!sfxBuffers.door&&(loud||Math.random()<.6))sndCreak(loud,pv.pan,Math.max(.2,pv.vol));
   if(!byHunter)noiseEvent(d.x,d.z,loud?13:7.5,loud?'La porte grince fort !':'');
@@ -1214,8 +1220,27 @@ function itemFootprint(it,shrink){
   var s=shrink||1,c=Math.abs(Math.cos(it.ry)),sn=Math.abs(Math.sin(it.ry));
   var hx=(c*it.tw+sn*it.td)*s/2,hz=(sn*it.tw+c*it.td)*s/2;
   return{x1:it.x-hx,x2:it.x+hx,z1:it.z-hz,z2:it.z+hz,hx:hx,hz:hz}}
+var cartonWorld,cartonState,cartonLayout,cartonVisuals=[];
+function isCarton(it){return it.type==='cardboardBoxOpen'||it.type==='cardboardBoxClosed'}
+function drawCartons(poses,dt){
+  if(!poses)return;
+  poses.forEach((p,i)=>{
+    const v=cartonVisuals[i];
+    if(!v||p.x===v.lastX&&p.z===v.lastZ)return;
+    let x=p.x,z=p.z;
+    const distance=Math.hypot(x-v.lastX,z-v.lastZ);
+    if(dt&&distance>.002&&distance<1.5){
+      const blend=1-Math.exp(-24*dt);
+      x=lerp(v.lastX,x,blend);z=lerp(v.lastZ,z,blend)
+    }
+    const dx=x-v.item.x,dz=z-v.item.z,dy=groundY(x,z)-groundY(v.item.x,v.item.z);
+    for(const it of v.parts)updateItemVisual({...it,x:it.x+dx,y:it.y+dy,z:it.z+dz});
+    v.lastX=x;v.lastZ=z;walkGrid=null
+  })
+}
 function rebuildColliders(){
-  var cols=structuralColliders.slice();
+  var cols=structuralColliders.slice(),cartons=[];
+  cartonVisuals=[];
   layoutItems.forEach(function(it){
     var d=CATALOG[it.type];if(!d||!d.collider)return;
     var baseY=itemBaseY(it);
@@ -1224,8 +1249,22 @@ function rebuildColliders(){
       it.type.indexOf('cardboard')===0?.9:.96;
     var fp=itemFootprint(it,shrink);
     cols.push({x1:fp.x1,z1:fp.z1,x2:fp.x2,z2:fp.z2,h:it.th,
-      low:d.hide==='table',tall:it.th>1.05,baseY:baseY,layoutId:it.id})});
-  colliders=cols;walkGrid=null}
+      low:d.hide==='table',tall:it.th>1.05,baseY:baseY,layoutId:it.id});
+    if(isCarton(it)){
+      const c=cols[cols.length-1];
+      cartons.push(c);
+      Object.assign(c,{carton:cartonVisuals.length,homeX:it.x,homeZ:it.z,hx:fp.hx,hz:fp.hz});
+      const parts=[it,...layoutItems.filter(o=>o.type==='bear'&&Math.abs(o.x-it.x)<fp.hx&&Math.abs(o.z-it.z)<fp.hz)];
+      cartonVisuals.push({item:it,parts})
+    }
+  });
+  colliders=cols;walkGrid=null;
+  cartonWorld={boxes:cols,cartons,ground:groundY};
+  if(layoutItems!==cartonLayout||!cartonState||cartonState.cartons.length!==cartons.length){
+    cartonLayout=layoutItems;cartonState={cartons:DarkMatch.resetCartons(cartonWorld)}
+  }
+  DarkMatch.syncCartons(cartonWorld,cartonState.cartons);drawCartons(cartonState.cartons)
+}
 function addTableHide(hides,it,c){
   const {x,z}=it;
   const exits=[];
@@ -1530,7 +1569,7 @@ function rebuildLayoutMeshes(){
         if(!modelGeos[en.type])return;
         var matrix=itemMatrix(it,en.part);
         var kind=KAY_MODELS[en.type]?'kay':'ken';
-        if(instanced){
+        if(instanced||isCarton(it)||it.type==='bear'){
           var key=en.type+'|'+it.tint;
           if(!instModels[key])instModels[key]={type:en.type,kind:kind,tint:it.tint,list:[]};
           instModels[key].list.push({itemId:it.id,matrix:matrix,part:en.part,kind:'model'});
@@ -1547,7 +1586,7 @@ function rebuildLayoutMeshes(){
       specials.forEach(function(obj){
         obj.userData.itemId=it.id;positionSpecial(it,obj);layoutGroup.add(obj)})}
   });
-  if(instanced){
+  {
     Object.keys(instModels).forEach(function(key){
       var b=instModels[key];
       var mesh=new THREE.InstancedMesh(modelGeos[b.type],
@@ -1569,7 +1608,8 @@ function rebuildLayoutMeshes(){
         (layoutInstanceMap[e.itemId]=layoutInstanceMap[e.itemId]||[])
           .push({mesh:mesh,index:i,kind:'box',local:e.local})});
       mesh.instanceMatrix.needsUpdate=true;layoutGroup.add(mesh)});
-  }else{
+  }
+  if(!instanced){
     Object.keys(mergedModels).forEach(function(key){
       var b=mergedModels[key];
       var geo=THREE.BufferGeometryUtils.mergeGeometries(b.geos,false);
@@ -1818,7 +1858,7 @@ garage(0,.65,.14,.66,.07,.07,MAT.black);
 item('proc_estate',12.58,-8.41);
 wardrobe(7.7,-11.4,R);shelf(7.57,-8.49,R);
 crate(7.86,-6.14,0,1.18);crate(8.99,-6.23,0,.86,.06);
-item('cardboardBoxOpen',7.9,-6.13,.22,1.015);
+item('cardboardBoxOpen',8.89,-4.96,.22);
 item('washerDryerStacked',17.24,-11.82,-R);
 item('washer',17.24,-10.73,-R);item('cardboardBoxClosed',16.12,-11.95);
 table(17.16,-7.35,1.14,3.24,.93,'table_medium_long',-R,'dark');
@@ -1848,11 +1888,11 @@ dbox(12.52,BASE+1.87,3.16,.23,.09,.05,cmat(0xf54c27,.4,0));
 dbox(12.52,BASE+2.9,1.84,.45,.93,.45,pipe);
 shelf(12.56,-1.49,0,BASE);barrel(10.83,-1.19,BASE);
 item('bookcaseClosedDoors',14.21,-1.31);
-crate(7.87,8.48,BASE,1.26);item('cardboardBoxClosed',7.88,8.5,.1,BASE+1.085);
+crate(7.87,8.48,BASE,1.26);item('cardboardBoxClosed',8.92,7.77,.1);
 shelf(7.56,10.26,R,BASE);
 crate(10.27,9.67,BASE,1.38);crate(10.29,9.65,BASE+1.187,.92,.16);
 barrel(10.42,10.83,BASE);barrel(7.95,12.15,BASE);
-item('cardboardBoxOpen',9.25,12.32);item('cardboardBoxClosed',10.18,12.29);
+item('cardboardBoxOpen',9.25,12.32);item('cardboardBoxClosed',11.33,6.4);
 item('wardrobe_double',12.15,12.31,BACK);
 dbox(13.5,BASE+2.95,9.67,.19,.9,1.56,steel);
 plaque('CELLULE',13.36,BASE+2.91,9.67,-R);
@@ -2264,10 +2304,10 @@ keySpots=plan.keys;battSpots=plan.batteries;
 }else{
 keySpots=[[-14.09,-4.56,1.18],[-13.23,2.44,1.37],[-13.92,9.63,1.12],
   [17.12,-7.27,1.27],[4.18,-8.39,.95],[-4.47,4.57,.82],
-  [-9.83,-10.07,1.32],[9.25,12.32,BASE+1.01]];
+  [-9.83,-10.07,1.32],[7.87,8.48,BASE+1.34]];
 battSpots=[[-17.42,7.19,1.19],[6.45,9.01,1.22],[-17.43,-2.07,1.2],
   [-16.95,.01,1.41],[-3.18,11.67,.96],[2.83,4.93,1.13],
-  [7.85,-6.17,2.01],[-1.85,-4.55,1.15],[7.88,8.5,BASE+2.21],
+  [7.85,-6.17,1.22],[-1.85,-4.55,1.15],[10.29,9.65,BASE+2.16],
   [-14.56,-9.27,.82]];
 }
 var items=[];
@@ -2430,8 +2470,12 @@ function circleHit(x,z,r,ignoreDoors,forHunter,mode){for(var i=0;i<colliders.len
     if(dist2(x,z,nx,nz)<r*r)return c}
   if(forHunter&&inCell(x+.15,z+.15))return{cell:true};
   return null}
-function moveEntity(e,dx,dz,r,forHunter){var nx=e.x+dx;if(!circleHit(nx,e.z,r,false,forHunter,e.mode))e.x=nx;
-  var nz=e.z+dz;if(!circleHit(e.x,nz,r,false,forHunter,e.mode))e.z=nz;
+function moveEntity(e,dx,dz,r,forHunter,dt){
+  for(const [axis,delta] of [['x',dx],['z',dz]]){
+    const step=dt?DarkMatch.pushAxis(cartonState,cartonWorld,e,axis,delta,r,dt):delta;
+    const x=e.x+(axis==='x'?step:0),z=e.z+(axis==='z'?step:0);
+    if(!circleHit(x,z,r,false,forHunter,e.mode))e[axis]+=step
+  }
   e.x=clamp(e.x,-17.5,17.5);e.z=clamp(e.z,-12.5,12.5)}
 function segHitsBox(x1,z1,x2,z2,c){var dx=x2-x1,dz=z2-z1,t0=0,t1=1;
   var p=[-dx,dx,-dz,dz],q=[x1-c.x1,c.x2-x1,z1-c.z1,c.z2-z1];
@@ -2783,6 +2827,8 @@ function freePrisoners(){prison.open=true;prison.target=1.9;P.hasKey=false;G.fre
 /* ================= PARTIE ================= */
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
 function resetGame(){
+  cartonState={cartons:DarkMatch.resetCartons(cartonWorld)};
+  DarkMatch.syncCartons(cartonWorld,cartonState.cartons);drawCartons(cartonState.cartons);
   P.x=ship?6.5:MAP?6.25:3.4;P.z=ship?-4.75:MAP?-1.6:11;P.yaw=MAP?Math.PI:2.74;P.pitch=0;P.mode='stand';P.hidden=null;P.impacts=0;
   P.battery=100;P.lamp=false;P.batteries=0;P.medkit=1;P.hasKey=false;P.endurance=1;P.exhausted=false;
   P.healing=0;P.noiseLevel=0;input.run=false;input.joyX=0;input.joyY=0;
@@ -2973,7 +3019,7 @@ function updateHunter(dt,time){
       var sp=speed*(Math.abs(dy)>1.1?.35:1);
       /* Le regard pivote progressivement, les pas suivent le passage libre. */
       var step=Math.min(d,sp*dt);
-      moveEntity(H,dx/d*step,dz/d*step,.36,true);
+      moveEntity(H,dx/d*step,dz/d*step,.36,true,dt);
       H.speedNow=sp;
       H.stepAcc+=sp*dt;
       if(H.stepAcc>1.9){H.stepAcc=0;var pv=panVol(H.x,H.z,17);
@@ -3084,7 +3130,7 @@ function updatePlayer(dt,time){
     var right={x:-Math.cos(P.yaw),z:Math.sin(P.yaw)};
     vx=fwd.x*(-mz)+right.x*mx;vz=fwd.z*(-mz)+right.z*mx;
     var vl=Math.hypot(vx,vz)||1;
-    moveEntity(P,vx/vl*speed*mag*dt,vz/vl*speed*mag*dt,.36,false);
+    moveEntity(P,vx/vl*speed*mag*dt,vz/vl*speed*mag*dt,.36,false,dt);
     P.bob+=dt*speed*2.1;
     /* pas + bruit selon déplacement et sol */
     P.stepAcc+=speed*mag*dt;
@@ -3247,8 +3293,11 @@ function animate(){requestAnimationFrame(animate);frameNo++;
         }
       }else if(!multi)showHideCount(0);
       if(G.hideLeft<=0||G.visit){G.elapsed+=dt;if(!G.visit)G.timeLeft-=dt}
+      cartonState.players=G.visit?[P]:[P,H,...prisoners];
+      DarkMatch.coastCartons(cartonState,cartonWorld,dt);
       updatePlayer(dt,time);
       if(!G.visit&&G.hideLeft<=0)updateHunter(dt,time);
+      drawCartons(cartonState.cartons);
       updatePrisoners(dt,time);
       if(!G.visit&&G.timeLeft<=0){G.timeLeft=0;
         endGame(true,'Le chrono est écoulé et tu es toujours libre. Même les prisonniers gagnent.'+
@@ -3274,7 +3323,7 @@ function prepareHouse(map){
   if(MAP){gate.x1=-13.08;gate.x2=-12.92}else{gate.x1=13.42;gate.x2=13.58}
   const boxes=[gate],hides=[];
   const surface=map?plan.surface:(x,z,m)=>onStairs(x,z)?'stairs':surfaceAt(x,z)==='parquet'&&(m||z>6)?'old':surfaceAt(x,z);
-  world={boxes,gate,hides,keys:keySpots,batteries:battSpots,clutter,ground:groundY,surface,
+  world={boxes,cartons:[],gate,hides,keys:keySpots,batteries:battSpots,clutter,ground:groundY,surface,
     supplies:map?plan.supplies:[[8.48,6.53],[12,3.54],[11.55,9.30],[16.4,6.72],[9.2,-9.17],[14.67,-4.24],
       [4.1,10.15],[-7.35,10.15],[-15.46,3.21],[-10.46,-8.56],[-1.42,-2.72],[5.01,-10.51]]
       .map(([x,z])=>[x,z,groundY(x,z)+.2])};
@@ -3290,6 +3339,7 @@ function prepareHouse(map){
     const low=!!c.low;
     const bed=it&&CATALOG[it.type].hide==='bed';
     boxes.push({...c,y1:y+(low?c.h-.14:bed?.33:0),y2:y+c.h,low,structure:!it,bars:!it&&!c.wall&&!c.fixed});
+    if(c.carton!==undefined)world.cartons.push(boxes[boxes.length-1]);
     if(low){
       // Les pieds bloquent les balles sans boucher tout l'espace sous la table.
       for(const x of [c.x1+.075,c.x2-.075])for(const z of [c.z1+.075,c.z2-.075]){
@@ -3325,6 +3375,10 @@ function lootModel(type){
   return g
 }
 function syncHouse(s){
+  if(s.cartons){
+    DarkMatch.syncCartons(world,s.cartons);
+    DarkMatch.syncCartons(cartonWorld,s.cartons)
+  }
   for(const [id,g] of props)if(!s.items.some(it=>it.id===id)){emptyGroup(g);props.delete(id)}
   for(const it of s.items)if(!props.has(it.id)){
     const g=lootModel(it.type);g.position.set(it.x,it.y,it.z);props.set(it.id,g)
@@ -3537,6 +3591,7 @@ function drawActor(s,p,i,dt,time){
   }
 }
 function drawOnline(dt,time){
+  drawCartons(room.s.cartons,dt);
   const p=room.me,s=room.s,watch=p.cam>=0,h=world.hides[p.hiding];
   muzzle.intensity=Math.max(0,muzzle.intensity-260*dt);
   camDots.forEach((dot,i)=>{dot.visible=s.phase==='play'&&s.players.some(q=>q.jailed&&q.cam===i&&!q.offline);dot.material.emissiveIntensity=3});

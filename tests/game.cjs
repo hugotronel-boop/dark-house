@@ -226,3 +226,32 @@ test('trois cartes · spawns, cellule et noms par carte',()=>{
       assert(!M.floorBlocked(s,w,{jailed:true},x,z,'stand'),'cellule carte '+map);
   }
 });
+
+test('cartons · poussée, inertie, file, porte, réplication et remise en place',()=>{
+  function scene(){
+    const cartons=[0,.91].map((x,i)=>({carton:i,homeX:x,homeZ:0,hx:.4,hz:.4,h:.8}));
+    const door={doorIndex:0,x1:2.2,x2:2.3,z1:-1,z2:1};
+    return {...w,cartons,boxes:[...cartons,door],doors:[{box:door,x:2.25,z:0}]}
+  }
+  const world=scene(),s=match(2,world),p=s.players[1],cmd={x:-1,z:0,yaw:0,mode:'stand'};
+  Object.assign(p,{x:-.75,z:0});s.players[0].z=-6;
+  step(s,.09,cmd,world);
+  assert(s.cartons[0].x>0&&p.x>-.75);
+  const pushed=s.cartons[0].x;
+  step(s,.04,null,world);assert(s.cartons[0].x>pushed);
+  for(let i=0;i<60;i++)step(s,.04,null,world);
+  assert.equal(s.cartons[0].vx,0);
+  for(let i=0;i<100;i++)step(s,.04,cmd,world);
+  assert(s.cartons[1].x>1.6&&world.cartons[1].x2<=2.2);
+  assert(world.cartons[0].x2<=world.cartons[1].x1);
+  assert(p.x+.33<=world.cartons[0].x1+.005);
+  s.doors[0]=true;
+  for(let i=0;i<20;i++)step(s,.04,cmd,world);
+  assert(s.cartons[1].x>2.3);
+  const peer=scene();
+  M.syncCartons(peer,JSON.parse(JSON.stringify(s)).cartons);
+  assert.deepEqual(peer.cartons,world.cartons);
+  s.phase='lobby';assert(M.start(s,world,1,300,0));
+  assert.deepEqual(s.cartons.map(p=>p.x),[0,.91]);
+  assert.equal(world.cartons[0].x1,-.4)
+});
