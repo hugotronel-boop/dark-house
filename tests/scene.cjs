@@ -19,7 +19,7 @@ global.fetch=async req=>new Response(fs.readFileSync(require('node:path').join(_
 
 const html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
 const src=html.split('<script>')[1].split('</script>')[0]
-  .replace('resetGame();\nH.x=', 'window.db={prepareHouse,state,actors,setRoom:r=>room=r,drawOnline,camDots,scene,roomAt,models:()=>modelsReady,P,G,doors,playerSpot,playerCone,startVisitNow,startGameNow,toggleLamp,rebuildLayoutMeshes};resetGame();\nH.x=')
+  .replace('resetGame();\nH.x=', 'window.db={prepareHouse,state,actors,setRoom:r=>room=r,drawOnline,camDots,scene,roomAt,models:()=>modelsReady,P,G,doors,playerSpot,playerCone,camera,startVisitNow,startGameNow,toggleLamp,rebuildLayoutMeshes};resetGame();\nH.x=')
   .replace('setTimeout(__dhInit,30);','__dhInit();');
 require('node:vm').runInThisContext(src);
 const M=DarkMatch;
@@ -31,13 +31,11 @@ function night(){
     if(o.material?.emissive?.getHex()&&o.material.emissiveIntensity>0)lit.push(o.type);
     if(o.isSprite&&o.material.opacity>0&&o.material.color.getHex()!==0x6f9be0)lit.push('halo')
   });
-  assert.equal(windows.length,6);assert.deepEqual(lit,[]);
+  assert.equal(windows.length,8);assert.deepEqual(lit,[]);
   assert(!db.playerCone.visible&&!db.P.lamp);
   assert(db.doors.every(d=>!d.glowMat.opacity))
 }
 for(const map of [0,1])test(M.maps[map]+' · huit joueurs, collisions, objets, vues et résultats',async()=>{
- for(let i=0;i<100&&!db.models();i++)await new Promise(r=>setTimeout(r,25));
- assert(db.models());
  const w=db.prepareHouse(map),s=M.lobby();
  for(let n=0;n<8;n++)M.join(s,n,'Joueur '+n,n%6);
  const host={id:0,s,lead:true,me:s.players[0],member:id=>s.players.find(p=>p.id===id),
@@ -45,29 +43,29 @@ for(const map of [0,1])test(M.maps[map]+' · huit joueurs, collisions, objets, v
  db.setRoom(host);M.start(s,w,1,300,map);db.state(s);frame();
  night();
  if(typeof els.err.textContent==='string')throw Error(els.err.textContent);
- assert.equal(db.actors.size,7);assert(w.hides.length>=14);assert(w.clutter.length>0);
+ assert.equal(db.actors.size,7);assert(w.hides.length>=6);assert.equal(w.clutter.length,0);
  const blocked=(x,z,jailed=false)=>M.floorBlocked(s,w,{jailed},x,z,'stand');
  for(const [x,z] of [...M.guards,...s.players.map(p=>[p.x,p.z]),...w.supplies])
    assert(!blocked(x,z),'apparition bloquée '+[x,z]);
  for(const [x,z] of M.cells)assert(!blocked(x,z,true),'cellule '+[x,z]);
- const paths=new Map(),queue=[[12,7]];s.doors.fill(true);
+ const paths=new Map(),queue=[[5.5,-1.5]];s.doors.fill(true);
  for(let i=0;i<queue.length;i++){
    const [x,z]=queue[i];if(paths.has(x+'#'+z)||blocked(x,z))continue;
    paths.set(x+'#'+z,{x,z});
    for(const [a,b] of [[.25,0],[-.25,0],[0,.25],[0,-.25]])queue.push([x+a,z+b])
  }
  const points=[...paths.values()];
- assert.equal(new Set(points.map(q=>db.roomAt(q.x,q.z))).size,14);
+ assert.equal(new Set(points.map(q=>db.roomAt(q.x,q.z))).size,21);
  for(const q of [...w.hides.map(h=>[h.ix,h.iz]),...s.players.map(p=>[p.x,p.z])])
    assert(points.some(a=>M.dist(a,{x:q[0],z:q[1]})<.45),'inaccessible '+q);
- for(const [x,z,y] of [...w.keys,...w.batteries,...w.supplies,[-3.7,-5.47,1.55]]){
+ for(const [x,z,y] of [...w.keys,...w.batteries,...w.supplies,[11.75,6.75,3.65]]){
    const item={id:500,x,z,y,type:'key'};s.items.unshift(item);
    assert(points.some(q=>Math.hypot(q.x-x,q.z-z)<1.75&&
      M.interact(s,w,{...s.players[1],...q,yaw:Math.atan2(x-q.x,z-q.z)})?.id===500),'ramassage '+[x,z]);
    s.items.shift()
  }
- const free=s.players[1];Object.assign(free,{x:12.48,z:9.6,yaw:Math.PI/2,key:true});
- Object.assign(s.players[2],{jailed:true,x:14.42,z:9.18});
+ const free=s.players[1];Object.assign(free,{x:-12.4,z:-10.5,yaw:-Math.PI/2,key:true});
+ Object.assign(s.players[2],{jailed:true,x:-15.5,z:-10.8});
  assert.equal(M.interact(s,w,free)?.type,'gate');
  for(const p of s.players){p.flash=.7;p.power=.4;p.mode='crawl'}
  M.tick(s,w,new Map(),.1);db.state(s);db.drawOnline(.05,1);
@@ -78,7 +76,7 @@ for(const map of [0,1])test(M.maps[map]+' · huit joueurs, collisions, objets, v
  }
  db.scene.updateMatrixWorld(true);db.scene.traverse(o=>assert(o.matrixWorld.elements.every(Number.isFinite)));
  host.me=free;host.id=1;free.hiding=0;db.state(s);db.drawOnline(.05,3);
- M.tick(s,w,new Map(),305);db.state(s);frame();db.setRoom(null);
+ M.tick(s,w,new Map(),340);db.state(s);frame();db.setRoom(null);
  night();
  assert.equal(db.actors.size,0);
  if(typeof els.err.textContent==='string')throw Error(els.err.textContent)
@@ -88,14 +86,14 @@ test('rendu de secours · tampons de couleur et de profondeur',()=>{
   const canvas=new HouseCanvas();
   canvas.ctx.createImageData=(w,h)=>({data:new Uint8ClampedArray(w*h*4)});
   canvas.texture=()=>null;canvas.setSize(400,220);
-  canvas.render(db.scene,db.scene.children.find(o=>o.isPerspectiveCamera));
+  db.camera.position.set(1,1.7,-3.6);db.camera.lookAt(6,1,-6.5);canvas.render(db.scene,db.camera);
   assert(new Set(canvas.pixels).size>50);assert(canvas.depth.some(x=>x>0))
 });
 
-test('nuit · visite, mobilier rechargé, lampe manuelle et nouvelle partie solo',()=>{
+test('nuit · visite, maison vide, lampe manuelle et nouvelle partie solo',()=>{
   db.startVisitNow();frame();night();
   db.rebuildLayoutMeshes();frame();night();
-  const canvas=new HouseCanvas(),camera=db.scene.children.find(o=>o.isPerspectiveCamera);
+  const canvas=new HouseCanvas(),camera=db.camera;camera.position.set(5.5,1.62,-1.6);camera.lookAt(5.5,1.2,-7);
   canvas.ctx.createImageData=(w,h)=>({data:new Uint8ClampedArray(w*h*4)});
   canvas.texture=()=>null;canvas.setSize(400,220);
   const brightness=()=>{

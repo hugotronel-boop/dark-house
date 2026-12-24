@@ -13,8 +13,8 @@ dans l’onglet pendant la manche. Le micro se lance uniquement via **Micro**.
 Il se coupe en arrière-plan et en fin de partie.
 
 - L’hôte choisit de 1 à 3 chasseurs pour 2 à 8 joueurs, en gardant au moins un survivant. Durées de 5, 8, 10 ou 15 minutes. Chacun prend la chasse à tour de rôle.
-- Le tirage choisit la maison familiale ou l’ancienne pension. Cette dernière réutilise le bâtiment avec des cloisons, passages, meubles et sols différents. Les meubles personnalisés restent réservés au solo et à la visite.
-- La chasse commence au sous-sol avec six balles. **+1 balle** consomme une cartouche et **Barillet** utilise un barillet de remplacement. Les deux se trouvent dans la maison. Les obstacles arrêtent les tirs. Un chasseur peut ouvrir les armoires pour vérifier leur contenu.
+- La partie se joue dans la nouvelle maison vide sur quatre niveaux : sous-sol, rez-de-chaussée, étage et grenier, reliés par trois escaliers. Aucun meuble : seuls les murs, portes, fenêtres et niches architecturales servent de cachettes.
+- La chasse commence au sous-sol avec six balles. **+1 balle** consomme une cartouche et **Barillet** utilise un barillet de remplacement. Les deux se trouvent dans la maison. Les obstacles arrêtent les tirs. Un chasseur peut vérifier les niches de cachette.
 - Les survivants ont une lampe permanente et une trousse au départ. Le bouton d’interaction s’adapte à la direction du regard. **Sac** permet de laisser une batterie, la clé ou une trousse au sol. Le soin prend cinq secondes et s’annule en bougeant ou en appuyant une deuxième fois.
 - Au troisième impact, le survivant part en cellule. Il y garde sa lampe et peut sélectionner quatre vues fixes avec **Vidéo**. Les conversations restent localisées près de son personnage. Un voyant s’allume sur chaque caméra consultée.
 - La clé délivre toute la cellule. Elle change de place après une capture ou une libération et tombe lors d’un départ volontaire. Si un survivant reste libre à la fin, les prisonniers gagnent aussi.
@@ -56,7 +56,7 @@ sont simulés. Pour la recette sur téléphone, utiliser HTTPS et tester les
 points suivants avec au moins trois appareils.
 
 1. Tester Safari et Chrome, dans les deux orientations. Démarrer avec un micro refusé et un autre autorisé.
-2. Traverser chaque escalier, tester une porte fermée puis ouverte, écouter derrière le mur, tirer au-dessus et contre un meuble.
+2. Traverser chaque escalier, tester une porte fermée puis ouverte, écouter derrière le mur, tirer contre un mur et à travers une porte ouverte.
 3. Vérifier les communications d’un prisonnier, le voyant de chaque caméra, la libération collective et la fin au chrono.
 4. Couper brièvement le réseau d’un survivant, puis tester une coupure de plus de 60 secondes. Faire quitter l’hôte, vérifier le chrono, la relève et la rotation à la relance.
 
@@ -71,18 +71,14 @@ python3 -m http.server 8000
 
 ## Modes locaux
 
-- **SOLO** — la partie solo : chrono, chasseur IA qui patrouille, entend les
-  bruits (pas, portes qui grincent, objets) et voit ta lampe torche. Batterie
-  limitée, cachettes (armoires, sous les lits…), clé à trouver, cellule du
-  sous-sol, trois impacts de revolver et c'est fini.
-- **VISITER LA MAISON** — exploration libre, sans chasseur et sans chrono,
-  lampe illimitée. Toutes les pièces, sous-sol et cellule compris.
-- **PLACER LES MEUBLES** — l'éditeur : inventaire complet des meubles et décors,
-  placement au doigt (glisser, rotation, hauteur, duplication), vue haute,
-  annuler/rétablir. **ENREGISTRER** applique ta disposition en local (solo,
-  visite, collisions, cachettes, navigation du chasseur). **Exporter** produit un
-  fichier `dark-house-modele.json` que tu peux partager ou réimporter avec
-  **Importer un modèle JSON**.
+- **MULTIJOUEUR** — salons privés entre amis (voir plus haut). Au lancement,
+  les survivants se cachent pendant que les chasseurs regardent la vidéo
+  d’intro ; le décompte s’affiche en haut au centre et le chrono de la
+  partie ne démarre qu’à la libération des chasseurs.
+- **SOLO** — même phase de cachette contre le chasseur IA : chrono, bruits
+  (pas, portes qui grincent), lampe torche à batterie limitée, niches de
+  cachette, clé à trouver, cellule du sous-sol, trois impacts et c'est fini.
+- **PERSONNAGES ET TENUES** — le vestiaire 3D.
 
 ## Contrôles
 
@@ -92,29 +88,21 @@ python3 -m http.server 8000
 - **Clavier/souris** : ZQSD ou WASD, Maj pour courir, C accroupi, X ramper,
   E interagir, F lampe, H soin, glisser la souris pour regarder.
 
-## Ta disposition de meubles
-
-La disposition que tu enregistres dans l'éditeur vit **dans le navigateur de
-chaque joueur** (`localStorage`) : elle ne quitte pas ton appareil, ne se
-synchronise pas entre téléphones, et peut disparaître si le navigateur efface
-ses données de site. Pour la garder ou la partager, utilise **Exporter**.
-
 ## La maison
 
-Depuis l’entrée, la porte de gauche mène au salon. À droite, la galerie longe le
-bureau et rejoint le couloir des chambres. La salle de bain relie la chambre
-parentale à la chambre d’enfant. La cuisine communique avec le salon et la salle
-à manger.
+Maison vide, sans meubles, sur quatre niveaux reliés par des escaliers :
 
-Au bout du couloir, le palier donne sur le garage et le premier escalier de la
-cave. Un second escalier part du garage. Les deux débouchent près de la
-chaufferie et de la cellule. En visite libre, le bandeau en haut de l’écran
-indique le nom de la pièce.
+- **Sous-sol** : cellule (grille, prisonniers, caméras), chaufferie,
+  buanderie, rangement et couloir.
+- **Rez-de-chaussée** : entrée, salon, salle à manger, cuisine, bureau,
+  WC et couloir.
+- **Étage** : trois chambres, salle de bain et palier.
+- **Grenier** : grand espace sous toit en pente et rangement.
 
-Les meubles et brouillons de ce plan utilisent des sauvegardes distinctes
-(version 2). Les anciennes données restent dans le navigateur. Les exports
-version 1 correspondent à l’ancien plan et ne peuvent pas être importés
-dans cette maison.
+Les portes s’ouvrent et se ferment, les sols changent selon les pièces
+(parquet, moquette, carrelage, béton, vieux plancher du grenier) et les
+cachettes sont des niches dans les murs. La clé, les batteries, la trousse
+de soins et les munitions apparaissent au sol, répartis sur les niveaux.
 
 ## À propos du projet
 

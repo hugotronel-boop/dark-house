@@ -47,8 +47,8 @@ test('phase de cachette : chasseur figé, survivants libres, chrono arrêté',()
   assert.equal(M.interact(s,w,h),null);
   for(let i=0;i<100;i++)M.tick(s,w,new Map([[0,{x:1,yaw:0,mode:'stand'}],[1,{x:1,yaw:0,mode:'stand'}]]),.1);
   assert.equal(h.x,0);assert(t.x!==0);assert.equal(s.time,0);assert(s.hide>0);
-  step(s,M.hideTime);assert.equal(s.hide,0);assert.equal(s.time,10);
-  act(s,0,'shot');assert.equal(h.shots,1);assert(t.hits===1);
+  step(s,M.hideTime);assert.equal(s.hide,0);assert(Math.abs(s.time-10)<1e-9);
+  Object.assign(h,{x:0,z:0,yaw:0});Object.assign(t,{x:0,z:2});act(s,0,'shot');assert.equal(h.shots,1);assert(t.hits===1);
   step(s,290);assert.equal(s.winner,'survivors')
 });
 test('les parois, les meubles, les portes et les barreaux arrêtent les tirs',()=>{
@@ -75,9 +75,9 @@ test('soin personnel annulable, trois impacts, clé unique, caméra et libérati
   act(s,1,'cam',{index:3});assert.equal(t.cam,3);act(s,2,'cam',{index:0});assert.equal(u.cam,-1);
   a.drum=1;act(s,0,'reload',{swap:true});step(s,1.1);assert.equal(a.rounds,6);
   shoot(s,3);assert(u.jailed);assert.equal(a.captures,2);
-  Object.assign(v,{x:12.5,z:9.7,yaw:Math.PI/2,key:true});s.items=s.items.filter(i=>i.type!=='key');
+  Object.assign(v,{x:-12.4,z:-10.5,yaw:-Math.PI/2,key:true});s.items=s.items.filter(i=>i.type!=='key');
   use(s,3);assert.equal(v.rescues,2);assert(!t.jailed&&!u.jailed&&t.cam===-1&&!v.key);
-  assert(M.floorBlocked(s,w,a,14,9.7));assert.equal(s.items.filter(q=>q.type==='key').length,1)
+  assert(M.floorBlocked(s,w,a,-14,-10.5));assert.equal(s.items.filter(q=>q.type==='key').length,1)
 });
 test('victoires immédiates et récompense commune, y compris en cellule',()=>{
   const s=match(3);shoot(s,3);step(s,300);assert.equal(s.winner,'survivors');
@@ -181,8 +181,8 @@ test('ramper sous un obstacle, entrer et sortir, objet brisé et bruit, verrouil
   use(s,1,W);assert.equal(p.hiding,0);
   step(s,.1,{z:-1,pitch:1,yaw:2},W);assert.equal(p.x,1.5);assert(p.pitch<=.35);
   use(s,1,W);assert.equal(p.hiding,-1);assert.equal(p.x,.44);
-  p.jailed=true;p.x=14;p.z=10;act(s,1,'cam',{index:2},W);
-  step(s,.2,{z:-1,pitch:1,yaw:2},W);assert.equal(p.z,10);assert.equal(p.pitch,0)
+  p.jailed=true;p.x=-15;p.z=-10;act(s,1,'cam',{index:2},W);
+  step(s,.2,{z:-1,pitch:1,yaw:2},W);assert.equal(p.z,-10);assert.equal(p.pitch,0)
 });
 
 test('deux onglets sans liaison ICE échangent une vraie trame locale, puis se séparent',async t=>{

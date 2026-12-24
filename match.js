@@ -7,16 +7,16 @@ const number=x=>Number.isFinite(x)?x:0;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const free=p=>!p.hunter&&!p.jailed;
 const labels={battery:'une batterie',key:'la clé',med:'une trousse',ammo:'des cartouches',drum:'un barillet'};
-const maps=['Maison familiale','Ancienne pension'];
+const maps=['Maison vide','Maison vide'];
 // Phase de cachette au lancement : les survivants se cachent pendant que
 // les chasseurs regardent la vidéo d'intro (28 s). Le chrono de la manche
 // ne démarre qu'à leur libération. s.hide = secondes restantes, partagé
 // dans l'état synchronisé pour que tous les clients soient d'accord.
 const hideTime=28;
-const guards=[[12.2,7.15],[9,9.15],[11.68,10.67]];
-const starts=[[3.4,11],[-12.75,-7.25],[2.25,-6.25],[-15.45,1.2],[-2.25,2.75],[-11.25,8.35],[2.25,1.25]];
-const cells=[[14.42,9.18],[15.48,10.28],[16.65,10.25],[14.38,11.72],[14.34,10.41],[17.31,9.97],[14.34,9.8]];
-const gate={x:13.5,z:9.7};
+const guards=[[-5,-4.5],[-8,-4.5],[-5,-6.5]];
+const starts=[[5.5,-1.6],[3,-10],[9,-10],[6,-5],[14,-5],[2.5,4.5],[11.75,6.75]];
+const cells=[[-15.5,-10.8],[-16.4,-9.6],[-14.6,-9.4],[-16.8,-11.8],[-14.8,-12],[-17,-10],[-15,-9]];
+const gate={x:-13,z:-10.5};
 const height=p=>p.mode==='crawl'?.38:p.mode==='crouch'?1.04:1.62;
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function sample(a,n){
@@ -74,7 +74,7 @@ function start(s,w,count,duration,map){
   if(w.batteries.length>4&&s.lastBatteries===batteries.map(a=>a[0]).sort().join(','))batteries[0]=w.batteries.find(a=>!batteries.includes(a));
   s.lastBatteries=batteries.map(a=>a[0]).sort().join(',');
   batteries.forEach(a=>place(s,'battery',a));
-  place(s,'med',[-3.7,-5.47,1.55]);
+  place(s,'med',[11.75,6.75,3.65]);
   const supply=sample(w.supplies,w.supplies.length);
   supply.forEach((v,i)=>place(s,i<Math.min(3,count+1)?'drum':'ammo',v));
   return true
@@ -85,8 +85,8 @@ function overlaps(c,x,z,r){
 function solid(s,c){return c.doorIndex!==undefined?!s.doors[c.doorIndex]:!c.gate||s.gate<=0}
 function floorBlocked(s,w,p,x,z,mode=p.mode){
   if(Math.abs(x)>17.54||Math.abs(z)>12.54)return true;
-  if(p.jailed&&(x<13.9||z<8.42))return true;
-  if(!p.jailed&&x>13.19&&z>7.69)return true;
+  if(p.jailed&&(x>-13.4||z>-8.4))return true;
+  if(!p.jailed&&x<-13.19&&z<-7.69)return true;
   return w.boxes.some(c=>!c.leg&&solid(s,c)&&!(mode==='crawl'&&c.low)&&overlaps(c,x,z,.33))
 }
 function move(s,w,p,x,z){
@@ -151,7 +151,7 @@ function interact(s,w,p){
       if(s.players.some(q=>q.hiding===i))return;
       offer({x:h.ix,z:h.iz},'hide',i,'Se cacher · '+h.name,1.52)
     });
-    if(!s.gate&&p.z>=8&&s.players.some(q=>q.jailed))offer(gate,'gate',0,p.key?'Libérer les prisonniers':'Grille · clé requise',2,w.gate)
+    if(!s.gate&&Math.hypot(p.x-gate.x,p.z-gate.z)<2.2&&s.players.some(q=>q.jailed))offer(gate,'gate',0,p.key?'Libérer les prisonniers':'Grille · clé requise',2,w.gate)
   }
   for(const it of s.items){
     if(p.hunter?(it.dropped||!['battery','drum','ammo'].includes(it.type)):['drum','ammo'].includes(it.type))continue;
@@ -220,8 +220,8 @@ function use(s,w,p,a){
   if(it.type==='gate'&&p.key){
     p.key=false;s.gate=2.1;let i=0;
     for(const q of s.players)if(q.jailed){
-      q.jailed=false;q.hits=0;q.slow=0;spawn(q,[[12.6,9.7],[12.5,8.8],[12.55,10.55],[11.65,9.67],[11.68,8.55],[11.68,10.65],[12.35,7.49]][i++]);
-      q.yaw=-Math.PI/2;p.rescues++
+      q.jailed=false;q.hits=0;q.slow=0;spawn(q,[[-12.3,-10.5],[-12.3,-9.4],[-12.3,-11.6],[-11.4,-10.5],[-11.4,-9.2],[-11.4,-11.8],[-10.6,-10.5]][i++]);
+      q.yaw=Math.PI/2;p.rescues++
     }
     newKey(s,w);event(s,p,'rescue')
   }
@@ -248,7 +248,7 @@ function impact(s,w,p,target){
   if(target.key){target.key=false;newKey(s,w)}
   const spots=cells.filter(([x,z])=>!s.players.some(q=>q.jailed&&Math.hypot(q.x-x,q.z-z)<.55));
   spawn(target,spots[0]||cells[0]);
-  Object.assign(target,{jailed:true,yaw:-Math.PI/2,med:0,batteryStock:0,slow:0,flash:0});
+  Object.assign(target,{jailed:true,yaw:Math.PI/2,med:0,batteryStock:0,slow:0,flash:0});
   p.captures++;event(s,target,'capture');victory(s)
 }
 function fire(s,w,p){
