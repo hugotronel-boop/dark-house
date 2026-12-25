@@ -228,6 +228,20 @@ body.peeking #hideVeil,body.peeking #cross{visibility:hidden}
  #hud.multi #midBtns{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 154px)}
  #midBtns .act{width:62px;height:50px}
 }
+/* Bouton d'action contextuel en bas de l'écran, centré : au-dessus des
+   boutons bas-centre en multijoueur, dégagé du joystick et du cluster
+   Action/Sac/Lampe en solo comme en multijoueur. */
+#hud #interactBtn{left:50%;transform:translateX(-50%);white-space:normal;text-align:center}
+@media (orientation:landscape){
+ #hud:not(.multi) #interactBtn{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 18px);max-width:min(40vw,420px)}
+ #hud.multi #interactBtn{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 84px);max-width:min(40vw,420px)}
+}
+@media (orientation:portrait){
+ #hud:not(.multi) #interactBtn{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 168px);max-width:86vw}
+ #hud.multi #interactBtn{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 216px);max-width:86vw}
+ #hud:not(.multi) #subtitle{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 236px)}
+ #hud.multi #subtitle{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 284px)}
+}
 </style>
 </head>
 <body>
@@ -1141,8 +1155,8 @@ function setDoor(d,open,byHunter){if(d.open===open)return;
   d.open=open;d.target=open?-1.85:0;
   var pv=panVol(d.x,d.z,26);var loud=Math.random()<.25;
   sndDoor(pv.pan,Math.max(.15,pv.vol));if(!sfxBuffers.door&&(loud||Math.random()<.6))sndCreak(loud,pv.pan,Math.max(.2,pv.vol));
-  if(!byHunter)noiseEvent(d.x,d.z,loud?13:7.5,loud?'La porte grince fort !':'');
-  else if(pv.d<16&&loud){toast('Une porte grince quelque part…');hunterReveal=Math.max(hunterReveal,.9)}}
+  if(!byHunter)noiseEvent(d.x,d.z,loud?13:7.5,'');
+  else if(pv.d<16&&loud){hunterReveal=Math.max(hunterReveal,.9)}}
 
 /* ================= MODÈLES 3D CC0 + RENDU DE LA DISPOSITION =================
    Banques gratuites CC0, sources officielles des créateurs :
@@ -2864,7 +2878,7 @@ function toggleLamp(){if(multi)return sendAction('lamp');if(P.battery<=0&&!P.lam
   P.lamp=!P.lamp;sndClick(.22);refreshHUD()}
 function useBattery(){if(multi)return sendAction('battery');if(P.batteries<=0||P.battery>=92)return;P.batteries--;P.battery=100;P.lamp=true;
   sndClick(.3);setTimeout(function(){sndClick(.25)},160);
-  noiseEvent(P.x,P.z,5,'Batterie remplacée — petit bruit…');toast('Lampe rechargée.');refreshHUD()}
+  noiseEvent(P.x,P.z,5,'');toast('Lampe rechargée.');refreshHUD()}
 function startHeal(){if(multi)return sendAction('heal');if(P.medkit<=0||P.impacts<=0||P.hidden)return;if(P.healing){P.healing=0;$('healWrap').classList.add('hidden');refreshHUD();return}
   P.healing=5;$('healWrap').classList.remove('hidden');toast('Soin en cours : reste complètement immobile.');refreshHUD()}
 
@@ -3228,7 +3242,7 @@ function updatePlayer(dt,time){
       sndStep(surf,base*.5,0);
       var creak=(surf==='parquet'||surf==='old'||surf==='stairs')&&Math.random()<(surf==='old'?.44:wantRun?.3:.16);
       if(creak){sndCreak(wantRun,0,.8);
-        noiseEvent(P.x,P.z,wantRun?12:8.5,wantRun?'Le parquet grince fort sous ta course !':'Le parquet grince…')}
+        noiseEvent(P.x,P.z,wantRun?12:8.5,'')}
       else noiseEvent(P.x,P.z,(wantRun?13.5:P.mode==='crouch'?4.2:P.mode==='crawl'?2.2:7.5)*surfMul,'');
       /* objet renversé en courant */
       if(wantRun)clutter.forEach(function(c){if(!c.fallen&&G.elapsed>c.cool&&
@@ -3238,7 +3252,7 @@ function updatePlayer(dt,time){
           if(cit)updateItemVisual(cit)
           if(!sample('break',.45))playNoise(.25,1500,'bandpass',.4);
           spawnBurst(c.x,groundY(c.x,c.z)+.35,c.z,0xc9a06a,22,1.7,.9);
-          noiseEvent(c.x,c.z,11,'Objet renversé ! Le bruit porte loin.');
+          noiseEvent(c.x,c.z,11,'');
           setTimeout(function(){if(multi||!clutter.includes(c))return;c.fallen=false;delete clutterOverrides[c.itemId];
             var cit2=layoutItems.find(function(o){return o.id===c.itemId});
             if(cit2)updateItemVisual(cit2)},20000)}})}}
