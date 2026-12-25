@@ -2695,6 +2695,11 @@ var joyId=null,lookId=null,lastLook=null,lookSens=.0042;
 const peek={pointer:null,lastX:0,lastY:0,yaw:0,pitch:.16,rig:null};
 const peekCamera=new THREE.PerspectiveCamera(72,1,.05,90);
 const peekButton=$('btnPeek');
+/* Lumière locale de la Vue 3e : faible spot centré sur son propre personnage
+   pour vérifier sa cachette. Purement locale (aucun état réseau, aucun effet
+   sur la détection IA ni la batterie), éteinte dès qu'on relâche le bouton. */
+const peekLight=new THREE.SpotLight(0xffe2b8,0,4.5,.5,.9,1.6);
+scene.add(peekLight);scene.add(peekLight.target);
 function canPeek(){
   return G.state==='playing'&&!sheetOpen&&(!multi||(room.me.cam<0&&!(room.me.hunter&&room.s.hide>0)))
 }
@@ -2709,7 +2714,7 @@ function beginPeek(pointer,x,y){
 }
 function endPeek(){
   if(peek.pointer===null)return;
-  peek.pointer=null;
+  peek.pointer=null;peekLight.intensity=0;
   if(peek.rig)peek.rig.g.visible=false;
   document.body.classList.remove('peeking');
   peekButton.classList.remove('on');peekButton.setAttribute('aria-pressed','false')
@@ -2734,6 +2739,8 @@ peekButton.addEventListener('keyup',e=>{
   if(peek.pointer==='key'&&(e.code==='Space'||e.code==='Enter')){e.preventDefault();endPeek()}
 });
 peekButton.addEventListener('blur',()=>{if(peek.pointer==='key')endPeek()});
+window.addEventListener('blur',()=>endPeek());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)endPeek()});
 var joyEl=$('joy'),knob=$('joyKnob');
 function joyMove(e){var r=joyEl.getBoundingClientRect();
   var dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
@@ -3693,6 +3700,7 @@ function peekView(dt,time){
     }
   }else peek.safeYaw=peek.yaw;
   if(!distance){
+    peekLight.intensity=0;
     if(peek.rig)peek.rig.g.visible=false;
     document.body.classList.remove('peeking');return camera
   }
@@ -3708,6 +3716,11 @@ function peekView(dt,time){
   rig.g.position.set(x,ground,z);rig.g.rotation.y=h?.bodyYaw??p.yaw;
   rig.g.visible=h?.veil!=='wardrobe'&&distance>.4;
   poseBody(rig,p,h,dt,time);
+  /* Spot faible depuis la caméra orbitale vers le personnage, un peu plus
+     large que lui, pour voir s'il dépasse de sa cachette. */
+  peekLight.position.copy(peekCamera.position);peekLight.position.y+=.3;
+  peekLight.target.position.set(x,ground+height*.62,z);
+  peekLight.intensity=3.4;
   viewArm.visible=viewArmL.visible=gun.visible=shoes.visible=false;
   peekCamera.userData.flashlightCamera=camera;
   return peekCamera
