@@ -3807,7 +3807,7 @@ function hudOnline(){
   $('reload').disabled=p.rounds===6||!p.ammo||p.reload>0;
   $('swap').disabled=p.rounds===6||!p.drum||p.reload>0;
   $('speak').disabled=!!p.phrase;
-  show('mic',true);show('chat',!p.hunter);show('pack',M.free(p));show('cams',p.jailed);
+  show('mic',true);show('chat',!p.hunter);show('pack',p.hunter||M.free(p));show('cams',p.jailed);
   for(const b of ['joy','btnCrawl','btnCrouch','btnRun','btnLamp','cross'])show(b,!watch);
   show('btnAction',!watch);
   $('btnAction').classList.toggle('on',!!(input.run||p.mode!=='stand'));
@@ -3899,7 +3899,7 @@ function sacOptions(){
   if(!p.hunter)o.push({label:p.heal?'Annuler soin':'Soin',sub:'×'+p.med,
     disabled:!p.heal&&(!p.med||!p.hits),fn:startHeal});
   const droppable=['key','med','battery'].filter(k=>k==='battery'?p.batteryStock:p[k]);
-  if(droppable.length&&p.hiding<0)o.push({label:'Lâcher',sub:'déposer',fn:dropSheet});
+  if(!p.hunter&&droppable.length&&p.hiding<0)o.push({label:'Lâcher',sub:'déposer',fn:dropSheet});
   return o;
 }
 function actionOptions(){
