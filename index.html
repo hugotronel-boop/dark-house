@@ -205,6 +205,29 @@ h1 span{color:#fff3e2}
 #btnPeek{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 204px);width:56px;height:48px;pointer-events:auto;touch-action:none;-webkit-touch-callout:none}
 #hud.multi #btnPeek{height:48px}
 body.peeking #hideVeil,body.peeking #cross{visibility:hidden}
+/* Interface multijoueur : Tir/Action/Sac/Lampe en bas à droite,
+   Voix+Micro (chasseur) ou Chat+Micro (survivant) en bas au centre. */
+#hud.multi #btns{grid-template-columns:repeat(2,clamp(58px,15vw,70px))}
+#hud.multi #reload,#hud.multi #swap,#hud.multi #btnRun,#hud.multi #btnCrouch,#hud.multi #btnCrawl,#hud.multi #btnBatt,#hud.multi #btnHeal{display:none!important}
+#midBtns{display:none}
+#hud.multi #midBtns{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 16px);display:flex;gap:8px;pointer-events:auto}
+#midBtns .act{width:70px;height:54px}
+#pack,#btnAction{touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+#fan{position:fixed;inset:0;z-index:28;pointer-events:none}
+.fanOpt{position:absolute;width:72px;height:60px;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:16px;border:2px solid rgba(255,190,110,.65);background:linear-gradient(180deg,rgba(58,30,10,.92),rgba(26,13,4,.92));color:#ffe2bd;font-size:13px;font-weight:800;line-height:1.15;box-shadow:0 6px 0 rgba(0,0,0,.55);text-align:center;padding:2px}
+.fanOpt small{font-size:11px;color:#ffc23c;font-weight:800}
+.fanOpt.active{border-color:#ffe2b0;box-shadow:0 6px 0 rgba(0,0,0,.55),inset 0 0 0 2px #ff8a1e}
+.fanOpt.sel{background:linear-gradient(180deg,#ffb03c,#ff7d14);color:#2a1200;border-color:#ffe2b0;transform:translate(-50%,-50%) scale(1.12)}
+.fanOpt.sel small{color:#6b2d00}
+.fanOpt.dis{opacity:.38}
+@media (orientation:landscape){
+ #hud.multi #btns{grid-template-columns:repeat(2,clamp(58px,9vw,70px))}
+ #hud.multi #interactBtn{bottom:calc(84px + env(safe-area-inset-bottom))}
+}
+@media (orientation:portrait){
+ #hud.multi #midBtns{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 154px)}
+ #midBtns .act{width:62px;height:50px}
+}
 </style>
 </head>
 <body>
@@ -238,12 +261,10 @@ body.peeking #hideVeil,body.peeking #cross{visibility:hidden}
   <button type="button" class="act" id="btnPeek" aria-label="Vue 3e personne, maintenir et glisser pour pivoter" aria-pressed="false" title="Maintenir et glisser pour pivoter"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Vue 3e</button>
   <div id="btns">
 <button class="act net hidden" id="shoot">Tir</button>
+<button class="act net hidden" id="btnAction" aria-label="Action : maintenir et glisser vers Courir, Accroupi ou Ramper">Action</button>
 <button class="act net hidden" id="reload">+1 balle</button>
 <button class="act net hidden" id="swap">Barillet</button>
-<button class="act net hidden" id="speak">Voix</button>
-<button class="act net hidden" id="mic">Micro</button>
-<button class="act net hidden" id="chat">Chat</button>
-<button class="act net hidden" id="pack">Sac</button>
+<button class="act net hidden" id="pack" aria-label="Sac : maintenir et glisser vers l'objet voulu">Sac</button>
 <button class="act net hidden" id="cams">Vidéo</button>
     
     <button class="act" id="btnRun"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 18l4-6 3 3 4-8M15 7h5M17 12h4"/></svg>Courir</button>
@@ -252,6 +273,11 @@ body.peeking #hideVeil,body.peeking #cross{visibility:hidden}
     <button class="act" id="btnLamp"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 3h6l1 5H8zM10 8v12h4V8M4 5l-1.5-1M20 5l1.5-1"/></svg>Lampe</button>
     <button class="act" id="btnBatt"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="3" y="8" width="15" height="9" rx="2"/><path d="M21 11v3M11 9.5L8.5 13H11l-1 2.5"/></svg>Batterie</button>
     <button class="act" id="btnHeal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M12 10v6M9 13h6"/></svg>Soigner</button>
+  </div>
+  <div id="midBtns">
+    <button class="act net hidden" id="speak">Voix</button>
+    <button class="act net hidden" id="chat">Chat</button>
+    <button class="act net hidden" id="mic">Micro</button>
   </div>
 </div>
 
@@ -3783,6 +3809,8 @@ function hudOnline(){
   $('speak').disabled=!!p.phrase;
   show('mic',true);show('chat',!p.hunter);show('pack',M.free(p));show('cams',p.jailed);
   for(const b of ['joy','btnCrawl','btnCrouch','btnRun','btnLamp','cross'])show(b,!watch);
+  show('btnAction',!watch);
+  $('btnAction').classList.toggle('on',!!(input.run||p.mode!=='stand'));
   show('btnPeek',!watch&&!(p.hunter&&s.hide>0));
   show('interactBtn',!!it);if(it)$('interactBtn').textContent=it.label;
   $('timer').textContent=fmtTime(s.duration-s.time)
@@ -3803,10 +3831,92 @@ function syncPose(p){
   wasHealing=p.heal;refreshHUD()
 }
 
+
+/* Éventails Sac / Action (multijoueur) : maintenir le bouton, glisser le
+   doigt sur l'option voulue, relâcher pour valider. Relâcher au centre ou
+   hors des options annule, rien n'est consommé. */
+let fanState=null;
+function closeFan(){if(fanState){fanState.el.remove();fanState.btn.classList.remove('on');fanState=null}}
+function bindFan(id,getOptions){
+  const btn=$(id);
+  function update(e){
+    if(!fanState||e.pointerId!==fanState.id)return;
+    let best=-1,bd=56;
+    fanState.opts.forEach((o,i)=>{const d=Math.hypot(e.clientX-o.x,e.clientY-o.y);if(d<bd){bd=d;best=i}});
+    fanState.sel=best;
+    fanState.opts.forEach((o,i)=>o.el.classList.toggle('sel',i===best));
+  }
+  btn.addEventListener('pointerdown',e=>{
+    if(!multi||sheetOpen||fanState)return;
+    e.preventDefault();audioInit();
+    const opts=getOptions();if(!opts.length)return;
+    try{btn.setPointerCapture(e.pointerId)}catch(err){}
+    const r=btn.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+    const fan=document.createElement('div');fan.id='fan';$('hud').appendChild(fan);
+    const radius=Math.min(140,Math.max(100,innerWidth*.34));
+    const els=opts.map((o,i)=>{
+      const t=opts.length===1?.5:i/(opts.length-1);
+      const ang=Math.PI*(1-t*.5); /* de la gauche vers le haut, sous le pouce */
+      const x=clamp(cx+Math.cos(ang)*radius,44,innerWidth-44);
+      const y=clamp(cy-Math.sin(ang)*radius,44,innerHeight-44);
+      const el=document.createElement('div');
+      el.className='fanOpt'+(o.disabled?' dis':'')+(o.active?' active':'');
+      el.style.left=x+'px';el.style.top=y+'px';
+      el.innerHTML=o.label+(o.sub?'<small>'+o.sub+'</small>':'');
+      fan.appendChild(el);
+      return {o,el,x,y};
+    });
+    fanState={id:e.pointerId,opts:els,sel:-1,el:fan,btn};
+    btn.classList.add('on');
+    update(e);
+  });
+  btn.addEventListener('pointermove',update);
+  btn.addEventListener('pointerup',e=>{
+    if(!fanState||e.pointerId!==fanState.id)return;
+    update(e);
+    const s=fanState.sel>=0?fanState.opts[fanState.sel].o:null;
+    closeFan();
+    if(s&&!s.disabled)s.fn();
+  });
+  for(const ev of ['pointercancel','lostpointercapture'])
+    btn.addEventListener(ev,e=>{if(fanState&&e.pointerId===fanState.id)closeFan()});
+  btn.addEventListener('click',e=>e.preventDefault());
+}
+window.addEventListener('blur',closeFan);
+function dropSheet(){
+  const p=room.me;
+  const items=['key','med','battery'].filter(k=>k==='battery'?p.batteryStock:p[k]);
+  sheet(p.hiding>=0?'Sors pour déposer un objet':items.length?'Inventaire · lampe permanente':'Lampe permanente',
+    p.hiding>=0?[]:items.map(item=>['Lâcher '+M.labels[item],()=>sendAction('drop',{item})]))
+}
+function sacOptions(){
+  const p=room.me,o=[];
+  if(p.hunter){
+    o.push({label:'Balle',sub:'+'+p.ammo,disabled:p.rounds===6||!p.ammo||p.reload>0,fn:()=>sendAction('reload')});
+    o.push({label:'Barillet',sub:'×'+p.drum,disabled:p.rounds===6||!p.drum||p.reload>0,fn:()=>sendAction('reload',{swap:true})});
+  }
+  o.push({label:'Batterie',sub:'×'+p.batteryStock,disabled:!p.batteryStock||p.battery>=100,fn:useBattery});
+  if(!p.hunter)o.push({label:p.heal?'Annuler soin':'Soin',sub:'×'+p.med,
+    disabled:!p.heal&&(!p.med||!p.hits),fn:startHeal});
+  const droppable=['key','med','battery'].filter(k=>k==='battery'?p.batteryStock:p[k]);
+  if(droppable.length&&p.hiding<0)o.push({label:'Lâcher',sub:'déposer',fn:dropSheet});
+  return o;
+}
+function actionOptions(){
+  const p=room.me;
+  return [
+    {label:'Courir',active:!!input.run,fn:()=>{input.run=!input.run;if(input.run&&P.mode!=='stand')setMode('stand');refreshHUD()}},
+    {label:'Accroupi',active:p.mode==='crouch',fn:()=>setMode(P.mode==='crouch'?'stand':'crouch')},
+    {label:'Ramper',active:p.mode==='crawl',fn:()=>setMode(P.mode==='crawl'?'stand':'crawl')}
+  ];
+}
+bindFan('pack',sacOptions);
+bindFan('btnAction',actionOptions);
+
 /* Salons et actions tactiles */
 let sheetOpen=false,haptics=true,loadingPeer=null,attempt=0;
 function resetHands(){
-  endPeek();
+  endPeek();closeFan();
   input.joyX=input.joyY=0;input.run=false;input.keys={};joyId=lookId=lastLook=null;knob.style.transform=''
 }
 function closeSheet(){
@@ -3867,12 +3977,6 @@ $('messageForm').onsubmit=e=>{
 bindBtn('speak',()=>sheet('Parler à voix haute',lines.map((l,index)=>[l,()=>sendAction('phrase',{index})])));
 bindBtn('cams',()=>sheet('Surveillance', (MAP?[...plan.cameras.map(c=>c[6]),'Retour en cellule']:['Salle à manger','Chambre','Escalier','Sous-sol','Retour en cellule'])
   .map((l,i)=>[i===4?l:(i+1)+' · '+l,()=>sendAction('cam',{index:i===4?-1:i})])));
-bindBtn('pack',()=>{
-  const p=room.me;
-  const items=['key','med','battery'].filter(k=>k==='battery'?p.batteryStock:p[k]);
-  sheet(p.hiding>=0?'Sors pour déposer un objet':items.length?'Inventaire · lampe permanente':'Lampe permanente',
-    p.hiding>=0?[]:items.map(item=>['Lâcher '+M.labels[item],()=>sendAction('drop',{item})]))
-});
 bindBtn('mic',toggleMic);bindBtn('dismiss',closeSheet);
 bindBtn('shoot',()=>sendAction('shot'));bindBtn('reload',()=>sendAction('reload'));
 bindBtn('swap',()=>sendAction('reload',{swap:true}));
