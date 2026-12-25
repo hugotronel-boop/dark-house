@@ -49,7 +49,7 @@ button{font-family:inherit;cursor:pointer;touch-action:manipulation}
 #hud.visit #pauseBtn{top:calc(env(safe-area-inset-top,0px) + 10px)}
 #pauseBtn{position:absolute;top:calc(env(safe-area-inset-top,0px) + 108px);right:10px;width:44px;height:44px;border-radius:12px;pointer-events:auto;font-size:17px;color:#ffd9a0}
 #eye{position:absolute;top:calc(env(safe-area-inset-top,0px) + 66px);left:50%;transform:translateX(-50%);opacity:0;transition:opacity .15s;color:#ffcf9a;font-weight:800;letter-spacing:3px;font-size:13px;text-shadow:0 1px 3px #000}
-#noise{position:absolute;left:12px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 168px);padding:6px 10px;font-size:12px;font-weight:700;color:#ffcf9a}
+#noise{position:absolute;left:12px;text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.8);bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 168px);padding:6px 10px;font-size:12px;font-weight:700;color:#ffcf9a}
 #noiseBars{display:inline-flex;gap:3px;vertical-align:-2px;margin-left:6px}
 #noiseBars i{width:6px;height:12px;background:#3a2415;border-radius:2px;display:block}
 #noiseBars i.on{background:#ff8a1e}
@@ -184,7 +184,7 @@ h1 span{color:#fff3e2}
 #messages{max-height:36dvh;overflow:auto;touch-action:pan-y}
 #roster div,#messages div{padding:7px;border-top:1px solid #704323;overflow-wrap:anywhere;white-space:pre-line;font-size:14px}
 #names,#roomMessage{overflow-wrap:anywhere}
-#hud:not(.multi) .net,#hud.multi #eye,#hud.multi #objective,#hud.multi.hunting .invItem,#hud.multi.hunting .pip{display:none}
+#hud:not(.multi) .net,#hud:not(.multi) #status,#hud.multi #eye,#hud.multi #objective,#hud.multi.hunting .invItem,#hud.multi.hunting .pip{display:none}
 #hud.multi #status,#hud.multi #inv{font-size:12px;padding:5px 8px;max-width:38vw}
 #hud.multi #btns{grid-template-columns:repeat(3,clamp(46px,13vw,60px));gap:6px;right:max(9px,env(safe-area-inset-right))}
 #hud.multi .act{height:clamp(42px,8vh,56px);font-size:11px;padding:0;letter-spacing:0}
@@ -231,7 +231,7 @@ body.peeking #hideVeil,body.peeking #cross{visibility:hidden}
   <div id="toast" class="plate"></div>
   <div id="subtitle"></div>
   <div id="cross"></div>
-  <div id="noise" class="plate">Bruit<span id="noiseBars"><i></i><i></i><i></i><i></i></span> <span id="noiseTxt">silencieux</span></div>
+  <div id="noise">Bruit<span id="noiseBars"><i></i><i></i><i></i><i></i></span></div>
   <button id="interactBtn" class="hidden">Interagir</button>
   <div id="healWrap" class="plate hidden">Soin en cours… reste immobile<div id="healBar"><div id="healFill"></div></div></div>
   <div id="joy"><div id="joyKnob"></div></div>
@@ -2684,7 +2684,6 @@ function refreshHUD(){
   $('btnCrawl').className='act'+(P.mode==='crawl'?' on':'');
   var bars=$('noiseBars').children;
   for(var b=0;b<4;b++)bars[b].className=b<P.noiseLevel?'on':'';
-  $('noiseTxt').textContent=['silencieux','très faible','faible','moyen','FORT'][P.noiseLevel];
   $('eye').style.opacity=H.state==='chase'?1:(H.detect>.15?.45+H.detect*.55:0);
   if(multi)hudOnline();
   $('eye').textContent=H.state==='chase'?'◉ IL T’A VU !':'◉ IL TE CHERCHE';
