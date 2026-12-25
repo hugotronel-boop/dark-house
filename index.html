@@ -44,7 +44,7 @@ button{font-family:inherit;cursor:pointer;touch-action:manipulation}
 #visitBar{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);display:none;align-items:center;gap:12px;padding:7px 8px 7px 16px;font-size:15px;font-weight:800;letter-spacing:1.5px;color:#ffd9a0;white-space:nowrap}
 #exitVisitBtn{pointer-events:auto;padding:8px 14px;font-size:13px;font-weight:800;letter-spacing:.5px;color:#2a1200;background:linear-gradient(180deg,#ffc23c,#ff7d14);border:2px solid #ffe2b0;border-radius:10px;box-shadow:0 3px 0 #8a3c00}
 #exitVisitBtn:active{transform:translateY(2px);box-shadow:0 1px 0 #8a3c00}
-#hud.visit #timer,#hud.visit #status,#hud.visit #inv,#hud.visit #noise,#hud.visit #eye,#hud.visit #btnBatt,#hud.visit #btnHeal{display:none}
+#hud.visit #timer,#hud.visit #status,#hud.visit #inv,#hud.visit #noise,#hud.visit #eye,#hud.visit #btnBatt,#hud.visit #btnHeal,#hud.visit #pack{display:none}
 #hud.visit #visitBar{display:flex}
 #hud.visit #pauseBtn{top:calc(env(safe-area-inset-top,0px) + 10px)}
 #pauseBtn{position:absolute;top:calc(env(safe-area-inset-top,0px) + 108px);right:10px;width:44px;height:44px;border-radius:12px;pointer-events:auto;font-size:17px;color:#ffd9a0}
@@ -184,7 +184,7 @@ h1 span{color:#fff3e2}
 #messages{max-height:36dvh;overflow:auto;touch-action:pan-y}
 #roster div,#messages div{padding:7px;border-top:1px solid #704323;overflow-wrap:anywhere;white-space:pre-line;font-size:14px}
 #names,#roomMessage{overflow-wrap:anywhere}
-#hud:not(.multi) .net,#hud:not(.multi) #status,#hud.multi #eye,#hud.multi #objective,#hud.multi.hunting .invItem,#hud.multi.hunting .pip{display:none}
+#hud:not(.multi) .net:not(#pack):not(#btnAction),#hud:not(.multi) #status,#hud.multi #eye,#hud.multi #objective,#hud.multi.hunting .invItem,#hud.multi.hunting .pip{display:none}
 #hud.multi #status,#hud.multi #inv{font-size:12px;padding:5px 8px;max-width:38vw}
 #hud.multi #btns{grid-template-columns:repeat(3,clamp(46px,13vw,60px));gap:6px;right:max(9px,env(safe-area-inset-right))}
 #hud.multi .act{height:clamp(42px,8vh,56px);font-size:11px;padding:0;letter-spacing:0}
@@ -205,10 +205,10 @@ h1 span{color:#fff3e2}
 #btnPeek{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 204px);width:56px;height:48px;pointer-events:auto;touch-action:none;-webkit-touch-callout:none}
 #hud.multi #btnPeek{height:48px}
 body.peeking #hideVeil,body.peeking #cross{visibility:hidden}
-/* Interface multijoueur : Tir/Action/Sac/Lampe en bas à droite,
-   Voix+Micro (chasseur) ou Chat+Micro (survivant) en bas au centre. */
-#hud.multi #btns{grid-template-columns:repeat(2,clamp(58px,15vw,70px))}
-#hud.multi #reload,#hud.multi #swap,#hud.multi #btnRun,#hud.multi #btnCrouch,#hud.multi #btnCrawl,#hud.multi #btnBatt,#hud.multi #btnHeal{display:none!important}
+/* Interface en partie (solo et multijoueur) : Action/Sac/Lampe en bas à
+   droite (+ Tir pour le chasseur), Voix+Micro ou Chat+Micro en bas au centre. */
+#hud #btns{grid-template-columns:repeat(2,clamp(58px,15vw,70px))}
+#hud #reload,#hud #swap,#hud #btnRun,#hud #btnCrouch,#hud #btnCrawl,#hud #btnBatt,#hud #btnHeal{display:none!important}
 #midBtns{display:none}
 #hud.multi #midBtns{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 16px);display:flex;gap:8px;pointer-events:auto}
 #midBtns .act{width:70px;height:54px}
@@ -221,7 +221,7 @@ body.peeking #hideVeil,body.peeking #cross{visibility:hidden}
 .fanOpt.sel small{color:#6b2d00}
 .fanOpt.dis{opacity:.38}
 @media (orientation:landscape){
- #hud.multi #btns{grid-template-columns:repeat(2,clamp(58px,9vw,70px))}
+ #hud #btns{grid-template-columns:repeat(2,clamp(58px,9vw,70px))}
  #hud.multi #interactBtn{bottom:calc(84px + env(safe-area-inset-bottom))}
 }
 @media (orientation:portrait){
@@ -2711,7 +2711,8 @@ function refreshHUD(){
   var bars=$('noiseBars').children;
   for(var b=0;b<4;b++)bars[b].className=b<P.noiseLevel?'on':'';
   $('eye').style.opacity=H.state==='chase'?1:(H.detect>.15?.45+H.detect*.55:0);
-  if(multi)hudOnline();
+  if(multi)hudOnline();else{show('btnAction',true);show('pack',!G.visit);
+    $('btnAction').classList.toggle('on',!!(input.run||P.mode!=='stand'))}
   $('eye').textContent=H.state==='chase'?'◉ IL T’A VU !':'◉ IL TE CHERCHE';
 }
 
@@ -3832,7 +3833,7 @@ function syncPose(p){
 }
 
 
-/* Éventails Sac / Action (multijoueur) : maintenir le bouton, glisser le
+/* Éventails Sac / Action (solo et multijoueur) : maintenir le bouton, glisser le
    doigt sur l'option voulue, relâcher pour valider. Relâcher au centre ou
    hors des options annule, rien n'est consommé. */
 let fanState=null;
@@ -3847,7 +3848,7 @@ function bindFan(id,getOptions){
     fanState.opts.forEach((o,i)=>o.el.classList.toggle('sel',i===best));
   }
   btn.addEventListener('pointerdown',e=>{
-    if(!multi||sheetOpen||fanState)return;
+    if(sheetOpen||fanState||G.state!=='playing')return;
     e.preventDefault();audioInit();
     const opts=getOptions();if(!opts.length)return;
     try{btn.setPointerCapture(e.pointerId)}catch(err){}
@@ -3890,6 +3891,10 @@ function dropSheet(){
     p.hiding>=0?[]:items.map(item=>['Lâcher '+M.labels[item],()=>sendAction('drop',{item})]))
 }
 function sacOptions(){
+  if(!multi)return [
+    {label:'Batterie',sub:'×'+P.batteries,disabled:!(P.batteries>0&&P.battery<92),fn:useBattery},
+    {label:P.healing?'Annuler soin':'Soin',sub:'×'+P.medkit,
+      disabled:!P.healing&&!(P.medkit>0&&P.impacts>0),fn:startHeal}];
   const p=room.me,o=[];
   if(p.hunter){
     o.push({label:'Balle',sub:'+'+p.ammo,disabled:p.rounds===6||!p.ammo||p.reload>0,fn:()=>sendAction('reload')});
@@ -3903,7 +3908,7 @@ function sacOptions(){
   return o;
 }
 function actionOptions(){
-  const p=room.me;
+  const p=multi?room.me:{mode:P.mode};
   return [
     {label:'Courir',active:!!input.run,fn:()=>{input.run=!input.run;if(input.run&&P.mode!=='stand')setMode('stand');refreshHUD()}},
     {label:'Accroupi',active:p.mode==='crouch',fn:()=>setMode(P.mode==='crouch'?'stand':'crouch')},
