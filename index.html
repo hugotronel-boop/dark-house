@@ -433,6 +433,40 @@ function sample(name,vol,pan,rate){
 }
 function audioInit(){if(AC){if(AC.state==='suspended')AC.resume();return}
   try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.9;master.connect(AC.destination);loadSfx();}catch(e){}}
+/* Musique de menu (Watchful Silence) : boucle partout hors partie.
+   Coupée dès qu'une manche solo ou multijoueur commence (le son est le gameplay). */
+var menuMusic=new Audio('assets/musique-menu.mp3');
+menuMusic.loop=true;menuMusic.preload='auto';menuMusic.volume=0;
+var musicUnlocked=false,musicFade=null,MUSIC_VOL=.45;
+function musicWanted(){
+  if(!soundOn||!musicUnlocked||document.hidden)return false;
+  if(typeof G==='undefined')return true;
+  if(G.state==='playing'||G.state==='paused')return !!G.visit;
+  return true;
+}
+function fadeMusic(to,ms,done){
+  if(musicFade)clearInterval(musicFade);
+  var from=menuMusic.volume,t0=Date.now();
+  musicFade=setInterval(function(){
+    var k=ms?Math.min(1,(Date.now()-t0)/ms):1;
+    menuMusic.volume=from+(to-from)*k;
+    if(k>=1){clearInterval(musicFade);musicFade=null;if(done)done()}
+  },40);
+}
+function updateMenuMusic(fast){
+  if(musicWanted()){
+    if(menuMusic.paused){var pr=menuMusic.play();if(pr&&pr.catch)pr.catch(function(){})}
+    if(menuMusic.volume<MUSIC_VOL-.01)fadeMusic(MUSIC_VOL,fast?500:1200);
+  }else if(!menuMusic.paused){
+    fadeMusic(0,fast?450:800,function(){if(!musicWanted())menuMusic.pause()});
+  }
+}
+function stopMenuMusic(){if(!menuMusic.paused)fadeMusic(0,450,function(){if(!musicWanted())menuMusic.pause()})}
+function unlockMusic(){if(!musicUnlocked){musicUnlocked=true}updateMenuMusic()}
+['pointerdown','touchstart','keydown'].forEach(function(ev){
+  window.addEventListener(ev,unlockMusic,{passive:true})});
+document.addEventListener('visibilitychange',function(){updateMenuMusic(true)});
+setInterval(function(){updateMenuMusic()},600);
 function noiseBuf(dur){var b=AC.createBuffer(1,AC.sampleRate*dur,AC.sampleRate),d=b.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
 function playNoise(dur,freq,type,vol,pan){if(!AC||!soundOn)return;var s=AC.createBufferSource();s.buffer=noiseBuf(dur);
   var f=AC.createBiquadFilter();f.type=type||'lowpass';f.frequency.value=freq;
@@ -2957,7 +2991,7 @@ function resetGame(){endPeek();
   refreshHUD()}
 var transitioning=false;
 function fadeTo(color,opacity){var f=$('fade');f.style.background=color;f.style.opacity=opacity}
-function startGame(){if(transitioning)return;transitioning=true;audioInit();
+function startGame(){if(transitioning)return;transitioning=true;stopMenuMusic();audioInit();
   fadeTo('#050201',1);
   setTimeout(function(){startGameNow();fadeTo('#050201',0);transitioning=false},reduced?30:270)}
 function applyVisitUI(){
@@ -2973,7 +3007,7 @@ function startVisitNow(){audioInit();G.visit=true;resetGame();G.state='playing';
   $('menu').classList.add('hidden');$('end').classList.add('hidden');$('pause').classList.add('hidden');
   $('hud').classList.remove('hidden');
   toast(ship?'Bienvenue à bord · Touche Lampe pour explorer les quatre ponts.':'Visite libre · Touche Lampe pour éclairer la maison.')}
-function startGameNow(){audioInit();loadLines();G.visit=false;resetGame();G.state='playing';applyVisitUI();
+function startGameNow(){stopMenuMusic();audioInit();loadLines();G.visit=false;resetGame();G.state='playing';applyVisitUI();
   $('menu').classList.add('hidden');$('end').classList.add('hidden');$('pause').classList.add('hidden');
   $('hud').classList.remove('hidden');
   // Phase de cachette : le chasseur IA attend, invisible, le chrono ne tourne pas.
@@ -2985,7 +3019,7 @@ function pauseGame(){endPeek();if(multi)return controls();if(G.state!=='playing'
   $('pause').classList.remove('hidden')}
 function resumeGame(){if(G.state!=='paused')return;G.state='playing';$('pause').classList.add('hidden');audioInit()}
 function toMenu(){endPeek();showHideCount(0);stopIntroVideo();fadeTo('#050201',1);
-  setTimeout(function(){G.state='menu';G.visit=false;applyVisitUI();
+  setTimeout(function(){G.state='menu';G.visit=false;applyVisitUI();updateMenuMusic();
     $('pause').classList.add('hidden');$('end').classList.add('hidden');
     $('hud').classList.add('hidden');$('menu').classList.remove('hidden');resetGame();
     fadeTo('#050201',0)},reduced?30:240)}
@@ -3013,7 +3047,7 @@ bindBtn('playBtn',startGame);bindBtn('visitBtn',startVisit);bindBtn('againBtn',s
 bindBtn('exitVisitBtn',toMenu);
 bindBtn('resumeBtn',resumeGame);bindBtn('pauseBtn',pauseGame);
 bindBtn('restartBtn',function(){if(G.visit)startVisit();else startGame()});bindBtn('menuBtn',toMenu);bindBtn('endMenuBtn',toMenu);
-bindBtn('soundBtn',function(){soundOn=!soundOn;$('soundBtn').textContent='Son : '+(soundOn?'activé':'coupé')});
+bindBtn('soundBtn',function(){soundOn=!soundOn;$('soundBtn').textContent='Son : '+(soundOn?'activé':'coupé');updateMenuMusic(true)});
 
 /* accès de vérification */
 window.DARK_HOUSE={catalog:CATALOG_LIST,
@@ -4009,7 +4043,7 @@ function enterPlay(s){
   G.visit=false;applyVisitUI();
   for(const o of [hunterVis.g,hunterSpot,hunterCone,hunterGlow,...prisoners.map(p=>p.vis.g)])o.visible=false;
   for(const it of items){it.mesh.visible=false}
-  multi=true;G.state='playing';meterAt=kick=lastSound=wasHealing=0;poseKey='';
+  multi=true;G.state='playing';stopMenuMusic();meterAt=kick=lastSound=wasHealing=0;poseKey='';
   $('messages').replaceChildren();$('compose').value='';$('chat').textContent='Chat';
   $('hud').classList.add('multi');show('hud',true);show('online',false);loadLines();
   toast(M.maps[s.map]+' · '+(room.me.hunter?'Chasseur · regarde… puis capture les survivants':
