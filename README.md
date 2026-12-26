@@ -150,7 +150,8 @@ relatifs, et le jeu tourne tel quel sur n'importe quel hébergement statique
 ## Structure
 
 ```
-index.html                  interface, rendu, audio, IA et éditeur
+index.html                  coquille : musique de menu en boucle, cadre du jeu
+jeu.html                    interface, rendu, audio, IA et éditeur
 alcyon.js                   ponts, aménagements, hublots et objets du paquebot
 ormes.js                    plan, escaliers, mobilier et objets des Ormes
 canvas.js                   rendu logiciel de secours si WebGL 2 est indisponible

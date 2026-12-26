@@ -18,7 +18,7 @@ THREE.TextureLoader.prototype.load=function(url,success){let t=new THREE.Texture
 global.Request=class{constructor(url){this.url=url}}
 global.fetch=async req=>new Response(fs.readFileSync(require('node:path').join(__dirname,'..',req.url)),{status:200})
 
-const html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
+const html=fs.readFileSync(require('node:path').join(__dirname,'../jeu.html'),'utf8');
 const src=html.split('<script>')[1].split('</script>')[0]
   .replace('resetGame();\nif(MAP){H.x=', 'window.db={enterHide,exitHide,peek,peekView,orbitDrag,beginPeek,endPeek,prepareHouse,state,actors,setRoom:r=>room=r,drawOnline,camDots,scene,roomAt,models:()=>modelsReady,P,G,doors,playerSpot,playerCone,camera,cartons:()=>cartonWorld,poses:()=>cartonState.cartons,visuals:()=>layoutInstanceMap,circleHit,moveEntity,setMode,eyeHeight,startVisitNow,startGameNow,toggleLamp,rebuildLayoutMeshes,doInteract,findPath,patrolPoints,layout:()=>layoutItems,modelsLoaded:()=>modelGeos,CATALOG,hide:()=>hideSpots};resetGame();\nif(MAP){H.x=')
   .replace('setTimeout(__dhInit,30);','__dhInit();');
