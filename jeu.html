@@ -444,7 +444,7 @@ function audioInit(){if(AC){if(AC.state==='suspended')AC.resume();return}
 var menuMusic=!DH_EMBED&&typeof Audio!=='undefined'?new Audio('assets/dark-house-musique-menu.mp3')
   :{paused:true,volume:0,play:function(){},pause:function(){},addEventListener:function(){}};
 menuMusic.loop=true;menuMusic.preload='auto';menuMusic.volume=0;
-var musicUnlocked=false,musicFade=null,musicFadeTarget=null,MUSIC_VOL=.45;
+var musicUnlocked=false,musicFade=null,musicFadeTarget=null,MUSIC_VOL=.45,musicResumeAt=null;
 function musicStateWanted(){
   if(!soundOn||document.hidden)return false;
   if(typeof transitioning!=='undefined'&&transitioning)return false;
@@ -483,14 +483,28 @@ function updateMenuMusic(fast){
   if(DH_EMBED){postMusicState();return}
   if(musicWanted()){
     if(menuMusic.paused){var pr=menuMusic.play();if(pr&&pr.catch)pr.catch(function(){})}
+    /* Reprise sans play() hors geste (refusé par le navigateur, le
+       retour au menu arrive après le toucher) : l'élément n'a pas été
+       mis en pause, on revient à la position de coupure et on
+       remonte le volume. */
+    if(musicResumeAt!==null){try{menuMusic.currentTime=musicResumeAt}catch(e){}musicResumeAt=null}
     if(menuMusic.volume<MUSIC_VOL-.01)fadeMusic(MUSIC_VOL,fast?500:1200);
   }else if(!menuMusic.paused){
-    fadeMusic(0,fast?450:800,function(){if(!musicWanted())menuMusic.pause()});
+    if(document.hidden){
+      if(musicResumeAt===null)musicResumeAt=menuMusic.currentTime;
+      menuMusic.pause();
+    }else if(menuMusic.volume>0){
+      fadeMusic(0,fast?450:800,function(){
+        if(!musicWanted()&&musicResumeAt===null)musicResumeAt=menuMusic.currentTime});
+    }else if(musicResumeAt===null)musicResumeAt=menuMusic.currentTime;
   }
 }
 function stopMenuMusic(){
   if(DH_EMBED){postMusicState(true);return}
-  if(!menuMusic.paused)fadeMusic(0,450,function(){if(!musicWanted())menuMusic.pause()})}
+  /* Fondu à volume 0 sans pause : voir updateMenuMusic. */
+  if(!menuMusic.paused&&menuMusic.volume>0)
+    fadeMusic(0,450,function(){
+      if(!musicWanted()&&musicResumeAt===null)musicResumeAt=menuMusic.currentTime})}
 menuMusic.addEventListener('pause',function(){
   if(musicWanted())setTimeout(function(){if(musicWanted()&&menuMusic.paused)updateMenuMusic(true)},60)});
 function unlockMusic(){
@@ -3092,7 +3106,7 @@ function toMenu(){endPeek();showHideCount(0);stopIntroVideo();fadeTo('#050201',1
     $('pause').classList.add('hidden');$('end').classList.add('hidden');
     $('hud').classList.add('hidden');$('menu').classList.remove('hidden');resetGame();
     fadeTo('#050201',0)},reduced?30:240)}
-function endGame(win,reason){if(G.visit)return;G.state='ended';
+function endGame(win,reason){if(G.visit)return;G.state='ended';updateMenuMusic();
   if(!win){hunterReveal=1;P.shake=1}
   fadeTo(win?'#1a0d02':'#2a0200',.94);
   $('hud').classList.add('hidden');$('hideVeil').className='';
@@ -4122,7 +4136,7 @@ function enterPlay(s){
 function clearPlay(){
   endPeek();
   if(!multi)return;
-  multi=false;closeSheet();stopVoices();G.state='menu';show('hud',false);
+  multi=false;closeSheet();stopVoices();G.state='menu';updateMenuMusic();show('hud',false);
   showHideCount(0);stopIntroVideo();
   actors.forEach((v,id)=>removeActor(id));props.forEach(emptyGroup);props.clear();extras.clear();
   gun.visible=shoes.visible=false;viewArm.scale.x=.58;playerSpot.distance=8;

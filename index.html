@@ -27,7 +27,7 @@ var params=new URLSearchParams(location.search);
 frame.src='jeu.html'+(params.toString()?'?'+params.toString():'');
 var music=new Audio('assets/dark-house-musique-menu.mp3');
 music.loop=true;music.preload='auto';music.volume=0;
-var MUSIC_VOL=.45,unlocked=false,wanted=false,fade=null,fadeTarget=null;
+var MUSIC_VOL=.45,unlocked=false,wanted=false,fade=null,fadeTarget=null,resumeAt=null;
 function fadeMusic(to,ms,done){
   if(fade&&fadeTarget===to)return;
   if(fade)clearInterval(fade);
@@ -42,9 +42,24 @@ function fadeMusic(to,ms,done){
 function applyMusic(){
   if(unlocked&&wanted&&!document.hidden){
     if(music.paused){var pr=music.play();if(pr&&pr.catch)pr.catch(function(){})}
+    /* Reprise après manche/visite : l'élément n'a jamais été mis en
+       pause (voir ci-dessous), on revient à la position de la coupure
+       et on remonte le volume. Aucun play() à relancer hors geste :
+       le navigateur le refuserait dans cette coquille, qui ne reçoit
+       pas les touchers du cadre, et le menu resterait silencieux
+       jusqu'à un toucher de plus. */
+    if(resumeAt!==null){try{music.currentTime=resumeAt}catch(e){}resumeAt=null}
     if(music.volume<MUSIC_VOL-.01)fadeMusic(MUSIC_VOL,900);
   }else if(!music.paused){
-    fadeMusic(0,450,function(){if(!(unlocked&&wanted))music.pause()});
+    if(document.hidden){
+      if(resumeAt===null)resumeAt=music.currentTime;
+      music.pause();
+    }else if(music.volume>0){
+      /* Coupure manche/visite/Son : fondu à volume 0 SANS pause, en
+         mémorisant la position pour reprendre exactement là. */
+      fadeMusic(0,450,function(){
+        if(!(unlocked&&wanted)&&resumeAt===null)resumeAt=music.currentTime});
+    }else if(resumeAt===null)resumeAt=music.currentTime;
   }
 }
 /* Si le navigateur met la boucle en pause alors qu'elle est voulue
