@@ -406,7 +406,8 @@ if(typeof location!=='undefined'){
 }
 var ship=MAP===2,plan=ship?Alcyon:Ormes;
 function switchMap(m,pending){try{localStorage.setItem('dh.map',String(m));
-  if(pending)sessionStorage.setItem('dh.pending',JSON.stringify(pending))}catch(e){}
+  if(pending)sessionStorage.setItem('dh.pending',JSON.stringify(pending));
+  saveMusicForReload()}catch(e){}
   location.reload()}
 var clamp=function(v,a,b){return Math.max(a,Math.min(b,v))};
 var lerp=function(a,b,t){return a+(b-a)*t};
@@ -433,8 +434,8 @@ function sample(name,vol,pan,rate){
 }
 function audioInit(){if(AC){if(AC.state==='suspended')AC.resume();return}
   try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.9;master.connect(AC.destination);loadSfx();}catch(e){}}
-/* Musique de menu (Watchful Silence) : boucle partout hors partie.
-   Coupée dès qu'une manche solo ou multijoueur commence (le son est le gameplay). */
+/* Musique de menu (Watchful Silence) : boucle partout hors partie et hors visite.
+   Coupée dès qu'une manche solo ou multijoueur, ou une visite, commence. */
 var menuMusic=typeof Audio!=='undefined'?new Audio('assets/dark-house-musique-menu.mp3')
   :{paused:true,volume:0,play:function(){},pause:function(){},addEventListener:function(){}};
 menuMusic.loop=true;menuMusic.preload='auto';menuMusic.volume=0;
@@ -442,7 +443,7 @@ var musicUnlocked=false,musicFade=null,musicFadeTarget=null,MUSIC_VOL=.45;
 function musicWanted(){
   if(!soundOn||!musicUnlocked||document.hidden)return false;
   if(typeof G==='undefined')return true;
-  if(G.state==='playing'||G.state==='paused')return !!G.visit;
+  if(G.state==='playing'||G.state==='paused')return false;
   return true;
 }
 function fadeMusic(to,ms,done){
@@ -474,6 +475,37 @@ function unlockMusic(){
   if(musicWanted()&&menuMusic.paused)updateMenuMusic(true)}
 ['pointerdown','touchstart','keydown'].forEach(function(ev){
   window.addEventListener(ev,unlockMusic,{passive:true})});
+/* Continuité musicale au changement de carte : switchMap recharge la page
+   (une seule maison construite par chargement), donc on sauvegarde l'état
+   avant rechargement et on reprend au même endroit après, sans repartir
+   de zéro. Vaut pour l'accueil, l'entrée du salon, l'hôte et l'invité qui
+   suit le changement de carte, tous via switchMap. */
+function saveMusicForReload(){
+  try{sessionStorage.setItem('dh.music',JSON.stringify({
+    unlocked:musicUnlocked,playing:!menuMusic.paused,sound:soundOn,
+    t:menuMusic.currentTime||0,at:Date.now()}))}catch(e){}}
+(function restoreMusicAfterReload(){
+  var saved=null;
+  try{saved=JSON.parse(sessionStorage.getItem('dh.music')||'null');
+    sessionStorage.removeItem('dh.music')}catch(e){}
+  if(!saved)return;
+  if(saved.sound===false){soundOn=false;
+    var sb=document.getElementById('soundBtn');
+    if(sb)sb.textContent='Son : coupé';}
+  if(!saved.unlocked)return;
+  musicUnlocked=true;
+  var t=(saved.t||0)+Math.max(0,(Date.now()-(saved.at||Date.now()))/1000);
+  var seek=function(){try{
+    if(isFinite(menuMusic.duration)&&menuMusic.duration>0)
+      menuMusic.currentTime=t%menuMusic.duration;
+    else menuMusic.currentTime=t}catch(e){}};
+  if(menuMusic.readyState>=1)seek();
+  else menuMusic.addEventListener('loadedmetadata',seek,{once:true});
+  /* Reprise immédiate si le navigateur l'autorise après ce rechargement
+     déclenché par un geste ; sinon unlockMusic reprendra au premier
+     toucher, toujours à la position sauvegardée. */
+  if(saved.playing&&soundOn)updateMenuMusic(true);
+})();
 document.addEventListener('visibilitychange',function(){updateMenuMusic(true)});
 setInterval(function(){updateMenuMusic()},600);
 function noiseBuf(dur){var b=AC.createBuffer(1,AC.sampleRate*dur,AC.sampleRate),d=b.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
@@ -3009,10 +3041,10 @@ function applyVisitUI(){
   hunterVis.g.visible=hv;hunterSpot.visible=false;hunterCone.visible=false;
   hunterGlow.visible=hv;muzzleSprite.visible=hv;muzzle.intensity=0;
   if(G.visit)hunterReveal=0}
-function startVisit(){if(transitioning)return;transitioning=true;audioInit();
+function startVisit(){if(transitioning)return;transitioning=true;stopMenuMusic();audioInit();
   fadeTo('#050201',1);
   setTimeout(function(){startVisitNow();fadeTo('#050201',0);transitioning=false},reduced?30:270)}
-function startVisitNow(){audioInit();G.visit=true;resetGame();G.state='playing';applyVisitUI();
+function startVisitNow(){stopMenuMusic();audioInit();G.visit=true;resetGame();G.state='playing';applyVisitUI();
   $('menu').classList.add('hidden');$('end').classList.add('hidden');$('pause').classList.add('hidden');
   $('hud').classList.remove('hidden');
   toast(ship?'Bienvenue à bord · Touche Lampe pour explorer les quatre ponts.':'Visite libre · Touche Lampe pour éclairer la maison.')}
