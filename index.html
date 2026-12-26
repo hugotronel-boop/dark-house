@@ -13,79 +13,39 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0605}
 </style>
 </head>
 <body>
-<!-- Coquille : elle porte la musique de menu (Watchful Silence) en boucle.
-     Le jeu vit dans jeu.html ; changer de carte recharge ce cadre, jamais
-     cette page, donc la musique tourne sans coupure, sans redémarrage et
-     sans saut de position, quel que soit le bouton cliqué. Elle ne se
-     coupe que quand le jeu annonce une manche ou une visite, ou quand le
-     bouton Son du jeu est coupé. -->
+<!-- Le lecteur reste dans la page parente pendant les changements de carte. -->
 <iframe id="frame" title="DARK HOUSE" allow="microphone; camera; autoplay; fullscreen"></iframe>
 <script>
 "use strict";
 var frame=document.getElementById('frame');
 var params=new URLSearchParams(location.search);
-frame.src='jeu.html'+(params.toString()?'?'+params.toString():'');
+params.set('audioMenu','2');
+frame.src='jeu.html?'+params.toString();
 var music=new Audio('assets/dark-house-musique-menu.mp3');
 music.loop=true;music.preload='auto';music.volume=0;
-var MUSIC_VOL=.45,unlocked=false,wanted=false,fade=null,fadeTarget=null,resumeAt=null;
-function fadeMusic(to,ms,done){
-  if(fade&&fadeTarget===to)return;
-  if(fade)clearInterval(fade);
-  fadeTarget=to;
-  var from=music.volume,t0=Date.now();
-  fade=setInterval(function(){
-    var k=ms?Math.min(1,(Date.now()-t0)/ms):1;
-    music.volume=from+(to-from)*k;
-    if(k>=1){clearInterval(fade);fade=null;fadeTarget=null;if(done)done()}
-  },40);
-}
+var unlocked=false,wanted=false;
 function applyMusic(){
-  if(unlocked&&wanted&&!document.hidden){
-    if(music.paused){var pr=music.play();if(pr&&pr.catch)pr.catch(function(){})}
-    /* Reprise après manche/visite : l'élément n'a jamais été mis en
-       pause (voir ci-dessous), on revient à la position de la coupure
-       et on remonte le volume. Aucun play() à relancer hors geste :
-       le navigateur le refuserait dans cette coquille, qui ne reçoit
-       pas les touchers du cadre, et le menu resterait silencieux
-       jusqu'à un toucher de plus. */
-    if(resumeAt!==null){try{music.currentTime=resumeAt}catch(e){}resumeAt=null}
-    if(music.volume<MUSIC_VOL-.01)fadeMusic(MUSIC_VOL,900);
-  }else if(!music.paused){
-    if(document.hidden){
-      if(resumeAt===null)resumeAt=music.currentTime;
-      music.pause();
-    }else if(music.volume>0){
-      /* Coupure manche/visite/Son : fondu à volume 0 SANS pause, en
-         mémorisant la position pour reprendre exactement là. */
-      fadeMusic(0,450,function(){
-        if(!(unlocked&&wanted)&&resumeAt===null)resumeAt=music.currentTime});
-    }else if(resumeAt===null)resumeAt=music.currentTime;
+  if(!wanted||!unlocked||document.hidden){
+    music.muted=true;
+    music.pause();
+    return
   }
+  music.volume=.45;
+  music.muted=false;
+  if(music.paused)music.play().catch(function(){/* Réessayer au prochain geste. */})
 }
-/* Si le navigateur met la boucle en pause alors qu'elle est voulue
-   (menu, salon, vestiaire, résultats), on la reprend aussitôt. */
-music.addEventListener('pause',function(){
-  if(unlocked&&wanted&&!document.hidden)
-    setTimeout(function(){if(unlocked&&wanted&&music.paused)applyMusic()},60);
-});
+function setMenuMusic(source,state){
+  if(source!==frame.contentWindow||!state||state.dhMusic!==true)return;
+  unlocked=unlocked||state.unlocked===true;
+  wanted=state.wanted===true;
+  applyMusic()
+}
 window.addEventListener('message',function(e){
-  if(e.origin!==location.origin||e.source!==frame.contentWindow)return;
-  var d=e.data;
-  if(!d||d.dhMusic!==true)return;
-  if(d.unlocked)unlocked=true;
-  wanted=!!d.wanted;
-  applyMusic();
-});
-/* Premier toucher sur la coquille elle-même (le jeu annonce aussi les
-   siens) : déverrouille la lecture, sans jamais la redémarrer ensuite. */
-['pointerdown','touchstart','keydown'].forEach(function(ev){
-  window.addEventListener(ev,function(){
-    if(!unlocked){unlocked=true;applyMusic()}
-    else if(wanted&&music.paused)applyMusic();
-  },{passive:true});
+  if(e.origin===location.origin)setMenuMusic(e.source,e.data)
 });
 document.addEventListener('visibilitychange',applyMusic);
-setInterval(applyMusic,900);
+window.addEventListener('pagehide',function(){music.muted=true;music.pause()});
+window.addEventListener('pageshow',applyMusic);
 </script>
 </body>
 </html>

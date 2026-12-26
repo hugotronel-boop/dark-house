@@ -439,94 +439,53 @@ function sample(name,vol,pan,rate){
 }
 function audioInit(){if(AC){if(AC.state==='suspended')AC.resume();return}
   try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.9;master.connect(AC.destination);loadSfx();}catch(e){}}
-/* Musique de menu (Watchful Silence) : boucle partout hors partie et hors visite.
-   Coupée dès qu'une manche solo ou multijoueur, ou une visite, commence. */
-var menuMusic=!DH_EMBED&&typeof Audio!=='undefined'?new Audio('assets/dark-house-musique-menu.mp3')
-  :{paused:true,volume:0,play:function(){},pause:function(){},addEventListener:function(){}};
-menuMusic.loop=true;menuMusic.preload='auto';menuMusic.volume=0;
-var musicUnlocked=false,musicFade=null,musicFadeTarget=null,MUSIC_VOL=.45,musicResumeAt=null;
+/* La boucle appartient au menu principal et au vestiaire. Les effets de
+   jeu et les voix utilisent leurs propres lecteurs. */
+var menuMusic=!DH_EMBED&&typeof Audio!=='undefined'?new Audio('assets/dark-house-musique-menu.mp3'):null;
+if(menuMusic){menuMusic.loop=true;menuMusic.preload='auto';menuMusic.volume=.45;menuMusic.muted=true}
+var musicUnlocked=false,musicReady=false,lastMusicState=null;
 function musicStateWanted(){
-  if(!soundOn||document.hidden)return false;
-  if(typeof transitioning!=='undefined'&&transitioning)return false;
-  if(typeof G==='undefined')return true;
-  if(G.state==='playing'||G.state==='paused')return false;
-  return true;
+  if(!musicReady||!soundOn||document.hidden||transitioning||G.state!=='menu')return false;
+  function visible(id){return !document.getElementById(id).classList.contains('hidden')}
+  return !visible('online')&&(visible('menu')||visible('cast'))
 }
-function musicWanted(){return musicUnlocked&&musicStateWanted()}
-/* Dans la coquille, l'élément audio vit dans index.html : le jeu ne fait
-   qu'annoncer l'état voulu. Aucun clic de menu ne peut donc couper,
-   pauser ou redémarrer la boucle ; seuls le lancement d'une manche, la
-   visite et le bouton Son changent cet état. */
-var musicPosted=null;
-function postMusicState(force){
-  if(!DH_EMBED)return;
-  /* wanted sans le déverrouillage local : après un rechargement du cadre
-     (changement de carte), ce cadre-ci n'a pas encore vu de toucher, mais
-     la coquille, elle, joue déjà et ne doit pas être coupée. */
-  var wanted=musicStateWanted(),key=wanted+'/'+musicUnlocked+'/'+soundOn;
-  if(!force&&key===musicPosted)return;
-  musicPosted=key;
-  try{parent.postMessage({dhMusic:true,wanted:wanted,unlocked:musicUnlocked,sound:soundOn},location.origin)}catch(e){}
-}
-function fadeMusic(to,ms,done){
-  if(musicFade&&musicFadeTarget===to)return;
-  if(musicFade)clearInterval(musicFade);
-  musicFadeTarget=to;
-  var from=menuMusic.volume,t0=Date.now();
-  musicFade=setInterval(function(){
-    var k=ms?Math.min(1,(Date.now()-t0)/ms):1;
-    menuMusic.volume=from+(to-from)*k;
-    if(k>=1){clearInterval(musicFade);musicFade=null;musicFadeTarget=null;if(done)done()}
-  },40);
-}
-function updateMenuMusic(fast){
-  if(DH_EMBED){postMusicState();return}
-  if(musicWanted()){
-    if(menuMusic.paused){var pr=menuMusic.play();if(pr&&pr.catch)pr.catch(function(){})}
-    /* Reprise sans play() hors geste (refusé par le navigateur, le
-       retour au menu arrive après le toucher) : l'élément n'a pas été
-       mis en pause, on revient à la position de coupure et on
-       remonte le volume. */
-    if(musicResumeAt!==null){try{menuMusic.currentTime=musicResumeAt}catch(e){}musicResumeAt=null}
-    if(menuMusic.volume<MUSIC_VOL-.01)fadeMusic(MUSIC_VOL,fast?500:1200);
-  }else if(!menuMusic.paused){
-    if(document.hidden){
-      if(musicResumeAt===null)musicResumeAt=menuMusic.currentTime;
-      menuMusic.pause();
-    }else if(menuMusic.volume>0){
-      fadeMusic(0,fast?450:800,function(){
-        if(!musicWanted()&&musicResumeAt===null)musicResumeAt=menuMusic.currentTime});
-    }else if(musicResumeAt===null)musicResumeAt=menuMusic.currentTime;
+function applyMenuMusic(wanted,force){
+  if(DH_EMBED){
+    var key=wanted+'/'+musicUnlocked;
+    if(!force&&key===lastMusicState)return;
+    lastMusicState=key;
+    var state={dhMusic:true,wanted:wanted,unlocked:musicUnlocked};
+    try{
+      // Appel direct pour que play() bénéficie également du toucher sur iOS.
+      if(typeof parent.setMenuMusic==='function')parent.setMenuMusic(window,state);
+      else parent.postMessage(state,location.origin)
+    }catch(e){}
+    return
   }
+  if(!menuMusic)return;
+  if(!wanted||!musicUnlocked){
+    menuMusic.muted=true;menuMusic.pause();return
+  }
+  menuMusic.muted=false;
+  if(menuMusic.paused)menuMusic.play().catch(function(){/* Réessayer au prochain geste. */})
 }
-function stopMenuMusic(){
-  if(DH_EMBED){postMusicState(true);return}
-  /* Fondu à volume 0 sans pause : voir updateMenuMusic. */
-  if(!menuMusic.paused&&menuMusic.volume>0)
-    fadeMusic(0,450,function(){
-      if(!musicWanted()&&musicResumeAt===null)musicResumeAt=menuMusic.currentTime})}
-menuMusic.addEventListener('pause',function(){
-  if(musicWanted())setTimeout(function(){if(musicWanted()&&menuMusic.paused)updateMenuMusic(true)},60)});
-function unlockMusic(){
-  if(DH_EMBED){musicUnlocked=true;postMusicState(true);return}
-  if(!musicUnlocked){musicUnlocked=true;updateMenuMusic();return}
-  /* Clics suivants dans les menus : ne jamais relancer ni couper la boucle,
-     seulement la reprendre si le navigateur l'a mise en pause. */
-  if(musicWanted()&&menuMusic.paused)updateMenuMusic(true)}
-['pointerdown','touchstart','keydown'].forEach(function(ev){
-  window.addEventListener(ev,unlockMusic,{passive:true})});
+function updateMenuMusic(force){applyMenuMusic(musicStateWanted(),force)}
+function stopMenuMusic(){applyMenuMusic(false,true)}
+function unlockMusic(){musicUnlocked=true;updateMenuMusic(true)}
+for(const ev of ['pointerdown','pointerup','touchend','keydown'])
+  window.addEventListener(ev,unlockMusic,{passive:true});
 /* Continuité musicale au changement de carte : switchMap recharge la page
    (une seule maison construite par chargement), donc on sauvegarde l'état
    avant rechargement et on reprend au même endroit après, sans repartir
    de zéro. Vaut pour l'accueil, l'entrée du salon, l'hôte et l'invité qui
    suit le changement de carte, tous via switchMap. */
 function saveMusicForReload(){
-  if(DH_EMBED)return; /* la coquille garde la musique, rien à restaurer */
+  if(!menuMusic)return; /* la coquille garde la musique, rien à restaurer */
   try{sessionStorage.setItem('dh.music',JSON.stringify({
     unlocked:musicUnlocked,playing:!menuMusic.paused,sound:soundOn,
     t:menuMusic.currentTime||0,at:Date.now()}))}catch(e){}}
 (function restoreMusicAfterReload(){
-  if(DH_EMBED)return;
+  if(!menuMusic)return;
   var saved=null;
   try{saved=JSON.parse(sessionStorage.getItem('dh.music')||'null');
     sessionStorage.removeItem('dh.music')}catch(e){}
@@ -536,7 +495,7 @@ function saveMusicForReload(){
     if(sb)sb.textContent='Son : coupé';}
   if(!saved.unlocked)return;
   musicUnlocked=true;
-  var t=(saved.t||0)+Math.max(0,(Date.now()-(saved.at||Date.now()))/1000);
+  var t=(saved.t||0)+(saved.playing?Math.max(0,(Date.now()-(saved.at||Date.now()))/1000):0);
   var seek=function(){try{
     if(isFinite(menuMusic.duration)&&menuMusic.duration>0)
       menuMusic.currentTime=t%menuMusic.duration;
@@ -549,7 +508,7 @@ function saveMusicForReload(){
   if(saved.playing&&soundOn)updateMenuMusic(true);
 })();
 document.addEventListener('visibilitychange',function(){updateMenuMusic(true)});
-setInterval(function(){updateMenuMusic()},600);
+window.addEventListener('pageshow',function(){updateMenuMusic(true)});
 function noiseBuf(dur){var b=AC.createBuffer(1,AC.sampleRate*dur,AC.sampleRate),d=b.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
 function playNoise(dur,freq,type,vol,pan){if(!AC||!soundOn)return;var s=AC.createBufferSource();s.buffer=noiseBuf(dur);
   var f=AC.createBiquadFilter();f.type=type||'lowpass';f.frequency.value=freq;
@@ -4274,6 +4233,13 @@ var pending=null;try{pending=JSON.parse(sessionStorage.getItem('dh.pending')||'n
 if(pending&&pending.openOnline){show('menu',false);show('online',true)}
 if(pending&&pending.code){show('menu',false);show('online',true);
   connectRoom(pending.host?'':pending.code,pending.host?pending.code:null)}
+musicReady=true;
+if(typeof MutationObserver!=='undefined'){
+  const screens=new MutationObserver(function(){updateMenuMusic()});
+  for(const id of ['menu','cast','online'])
+    screens.observe(document.getElementById(id),{attributes:true,attributeFilter:['class']})
+}
+updateMenuMusic(true);
 resetGame();
 if(MAP){H.x=6;H.z=-6;H.yaw=2.6}else{H.x=-2.26;H.z=6.48;H.yaw=-.94}
 animate();
