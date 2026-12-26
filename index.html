@@ -435,7 +435,7 @@ function audioInit(){if(AC){if(AC.state==='suspended')AC.resume();return}
   try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.9;master.connect(AC.destination);loadSfx();}catch(e){}}
 /* Musique de menu (Watchful Silence) : boucle partout hors partie.
    Coupée dès qu'une manche solo ou multijoueur commence (le son est le gameplay). */
-var menuMusic=new Audio('assets/musique-menu.mp3');
+var menuMusic=new Audio('assets/dark-house-musique-menu.mp3');
 menuMusic.loop=true;menuMusic.preload='auto';menuMusic.volume=0;
 var musicUnlocked=false,musicFade=null,MUSIC_VOL=.45;
 function musicWanted(){
