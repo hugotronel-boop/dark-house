@@ -435,9 +435,10 @@ function audioInit(){if(AC){if(AC.state==='suspended')AC.resume();return}
   try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.9;master.connect(AC.destination);loadSfx();}catch(e){}}
 /* Musique de menu (Watchful Silence) : boucle partout hors partie.
    Coupée dès qu'une manche solo ou multijoueur commence (le son est le gameplay). */
-var menuMusic=new Audio('assets/dark-house-musique-menu.mp3');
+var menuMusic=typeof Audio!=='undefined'?new Audio('assets/dark-house-musique-menu.mp3')
+  :{paused:true,volume:0,play:function(){},pause:function(){},addEventListener:function(){}};
 menuMusic.loop=true;menuMusic.preload='auto';menuMusic.volume=0;
-var musicUnlocked=false,musicFade=null,MUSIC_VOL=.45;
+var musicUnlocked=false,musicFade=null,musicFadeTarget=null,MUSIC_VOL=.45;
 function musicWanted(){
   if(!soundOn||!musicUnlocked||document.hidden)return false;
   if(typeof G==='undefined')return true;
@@ -445,12 +446,14 @@ function musicWanted(){
   return true;
 }
 function fadeMusic(to,ms,done){
+  if(musicFade&&musicFadeTarget===to)return;
   if(musicFade)clearInterval(musicFade);
+  musicFadeTarget=to;
   var from=menuMusic.volume,t0=Date.now();
   musicFade=setInterval(function(){
     var k=ms?Math.min(1,(Date.now()-t0)/ms):1;
     menuMusic.volume=from+(to-from)*k;
-    if(k>=1){clearInterval(musicFade);musicFade=null;if(done)done()}
+    if(k>=1){clearInterval(musicFade);musicFade=null;musicFadeTarget=null;if(done)done()}
   },40);
 }
 function updateMenuMusic(fast){
@@ -462,7 +465,13 @@ function updateMenuMusic(fast){
   }
 }
 function stopMenuMusic(){if(!menuMusic.paused)fadeMusic(0,450,function(){if(!musicWanted())menuMusic.pause()})}
-function unlockMusic(){if(!musicUnlocked){musicUnlocked=true}updateMenuMusic()}
+menuMusic.addEventListener('pause',function(){
+  if(musicWanted())setTimeout(function(){if(musicWanted()&&menuMusic.paused)updateMenuMusic(true)},60)});
+function unlockMusic(){
+  if(!musicUnlocked){musicUnlocked=true;updateMenuMusic();return}
+  /* Clics suivants dans les menus : ne jamais relancer ni couper la boucle,
+     seulement la reprendre si le navigateur l'a mise en pause. */
+  if(musicWanted()&&menuMusic.paused)updateMenuMusic(true)}
 ['pointerdown','touchstart','keydown'].forEach(function(ev){
   window.addEventListener(ev,unlockMusic,{passive:true})});
 document.addEventListener('visibilitychange',function(){updateMenuMusic(true)});
@@ -2893,7 +2902,7 @@ window.addEventListener('keydown',function(e){
   }else if(G.state==='paused'&&e.code==='Escape')resumeGame();
   if(['ArrowUp','ArrowDown','Space'].indexOf(e.code)>=0)e.preventDefault()});
 window.addEventListener('keyup',function(e){input.keys[e.code]=false});
-function bindBtn(id,fn){$(id).addEventListener('click',function(e){e.preventDefault();audioInit();fn()})}
+function bindBtn(id,fn){$(id).addEventListener('click',function(e){e.preventDefault();fn()})}
 bindBtn('btnRun',function(){input.run=!input.run;if(input.run&&P.mode!=='stand')setMode('stand');refreshHUD()});
 bindBtn('btnCrouch',function(){setMode(P.mode==='crouch'?'stand':'crouch')});
 bindBtn('btnCrawl',function(){setMode(P.mode==='crawl'?'stand':'crawl')});
@@ -3042,7 +3051,7 @@ function endGame(win,reason){if(G.visit)return;G.state='ended';
   else{sndVoice(H.x,H.z,3);vibrate(220)}}
 document.querySelectorAll('.dur').forEach(function(b){b.addEventListener('click',function(){
   document.querySelectorAll('.dur').forEach(function(x){x.classList.remove('on')});
-  b.classList.add('on');G.duration=parseInt(b.dataset.dur,10);audioInit();sndClick(.15)})});
+  b.classList.add('on');G.duration=parseInt(b.dataset.dur,10);sndClick(.15)})});
 bindBtn('playBtn',startGame);bindBtn('visitBtn',startVisit);bindBtn('againBtn',startGame);
 bindBtn('exitVisitBtn',toMenu);
 bindBtn('resumeBtn',resumeGame);bindBtn('pauseBtn',pauseGame);
@@ -4043,7 +4052,7 @@ function enterPlay(s){
   G.visit=false;applyVisitUI();
   for(const o of [hunterVis.g,hunterSpot,hunterCone,hunterGlow,...prisoners.map(p=>p.vis.g)])o.visible=false;
   for(const it of items){it.mesh.visible=false}
-  multi=true;G.state='playing';stopMenuMusic();meterAt=kick=lastSound=wasHealing=0;poseKey='';
+  multi=true;G.state='playing';stopMenuMusic();audioInit();meterAt=kick=lastSound=wasHealing=0;poseKey='';
   $('messages').replaceChildren();$('compose').value='';$('chat').textContent='Chat';
   $('hud').classList.add('multi');show('hud',true);show('online',false);loadLines();
   toast(M.maps[s.map]+' · '+(room.me.hunter?'Chasseur · regarde… puis capture les survivants':
@@ -4145,7 +4154,7 @@ function peerLibrary(){
   return loadingPeer
 }
 async function connectRoom(code,resumeCode){
-  if(room)return;audioInit();
+  if(room)return;
   if(code&&!/^[A-HJ-NP-Z2-9]{8}$/.test(code))return info('Le code comporte huit caractères.');
   const name=$('alias').value.trim().slice(0,16)||'Joueur',ticket=++attempt;
   try{localStorage.setItem('dh.alias',name)}catch(e){}
